@@ -11,7 +11,8 @@ const SPIN_TO_2026_MS = 2400
 const DROP_TO_2006_DELAY_MS = 3000
 const SPIN_TO_2006_MS = 1400
 const ELEVATOR_DOOR_CLOSE_MS = 650
-const ELEVATOR_EXTRACTION_MS = 4400
+const INTRO_ELEVATOR_EXTRACTION_MS = 4400
+const FLOOR_ELEVATOR_MS = 1500
 
 type Phase = 'chat' | 'thinking' | 'glitch' | 'elevator-closing' | 'museum'
 type RoulettePhase =
@@ -19,6 +20,7 @@ type RoulettePhase =
   | 'to-2026'
   | 'waiting-2006'
   | 'to-2006'
+  | 'floor-transition'
   | 'opening-doors'
   | 'interactive'
 
@@ -53,44 +55,50 @@ function App() {
 
   const [elevatorLoading, setElevatorLoading] = useState(false)
   const [elevatorProgress, setElevatorProgress] = useState<number | null>(null)
+  const [extractionDurationMs, setExtractionDurationMs] = useState(
+    INTRO_ELEVATOR_EXTRACTION_MS,
+  )
 
   const dropTimerRef = useRef<number | undefined>(undefined)
+  const floorTimerRef = useRef<number | undefined>(undefined)
 
-  const clearDropTimer = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
       window.clearTimeout(dropTimerRef.current)
       dropTimerRef.current = undefined
     }
+    if (floorTimerRef.current !== undefined) {
+      window.clearTimeout(floorTimerRef.current)
+      floorTimerRef.current = undefined
+    }
   }, [])
 
   useEffect(() => {
-    return () => clearDropTimer()
-  }, [clearDropTimer])
+    return () => clearTimers()
+  }, [clearTimers])
 
   // Fausse réflexion de l'IA, puis glitch + démarrage de la roulette (2046 -> 2026).
   useEffect(() => {
     if (phase !== 'thinking') return
     const t = window.setTimeout(() => {
       setPhase('glitch')
-      clearDropTimer()
+      clearTimers()
       setRoulettePhase('to-2026')
       setYear(2026)
     }, THINKING_MS)
     return () => window.clearTimeout(t)
-  }, [clearDropTimer, phase])
+  }, [clearTimers, phase])
 
-  // Fait progresser le baromètre et la tasse pendant que l'ascenseur remonte le temps.
+  // Fait progresser le baromètre et la tasse pendant que l'ascenseur voyage.
   useEffect(() => {
     if (!elevatorLoading) return
 
     let rafId: number | null = null
     const startTimer = window.setTimeout(() => {
       const startTime = performance.now()
+      const duration = Math.max(150, extractionDurationMs)
       const tick = (now: number) => {
-        const pct = Math.min(
-          99,
-          ((now - startTime) / ELEVATOR_EXTRACTION_MS) * 99,
-        )
+        const pct = Math.min(99, ((now - startTime) / duration) * 99)
         setElevatorProgress(pct)
         if (pct < 99) {
           rafId = window.requestAnimationFrame(tick)
@@ -103,11 +111,12 @@ function App() {
       window.clearTimeout(startTimer)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
-  }, [elevatorLoading])
+  }, [elevatorLoading, extractionDurationMs])
 
   // À la fin du bug de l'IA : l'ascenseur temporel se ferme d'abord, puis le musée se place derrière les portes.
   const handleGlitchDone = useCallback(() => {
     setPhase('elevator-closing')
+    setExtractionDurationMs(INTRO_ELEVATOR_EXTRACTION_MS)
     setElevatorProgress(0)
     setElevatorLoading(true)
   }, [])
@@ -121,11 +130,35 @@ function App() {
     return () => window.clearTimeout(t)
   }, [navigate, phase])
 
+  // Au scroll d'un étage dans le musée : relance l'ascenseur pendant 1.5s.
+  const handleUserYearChange = useCallback(
+    (nextYear: number) => {
+      setYear(nextYear)
+      setLiveYear(nextYear)
+
+      if (roulettePhase !== 'interactive') return
+
+      clearTimers()
+      setRoulettePhase('floor-transition')
+      setExtractionDurationMs(FLOOR_ELEVATOR_MS - ELEVATOR_DOOR_CLOSE_MS)
+      setElevatorProgress(0)
+      setElevatorLoading(true)
+
+      floorTimerRef.current = window.setTimeout(() => {
+        floorTimerRef.current = undefined
+        setElevatorProgress(100)
+        setElevatorLoading(false)
+        setRoulettePhase('opening-doors')
+      }, FLOOR_ELEVATOR_MS)
+    },
+    [clearTimers, roulettePhase],
+  )
+
   const handleYearCommit = useCallback(
     (settledYear: number) => {
       if (roulettePhase === 'to-2026' && settledYear === 2026) {
         setRoulettePhase('waiting-2006')
-        clearDropTimer()
+        clearTimers()
         dropTimerRef.current = window.setTimeout(() => {
           dropTimerRef.current = undefined
           setRoulettePhase('to-2006')
@@ -138,7 +171,7 @@ function App() {
         setRoulettePhase('opening-doors')
       }
     },
-    [clearDropTimer, roulettePhase],
+    [clearTimers, roulettePhase],
   )
 
   const handleElevatorComplete = useCallback(() => {
@@ -148,7 +181,12 @@ function App() {
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
-  const maxYear = isInteractive ? 2047 : 2050
+  const isIntroSequence =
+    roulettePhase === 'intro' ||
+    roulettePhase === 'to-2026' ||
+    roulettePhase === 'waiting-2006' ||
+    roulettePhase === 'to-2006'
+  const maxYear = isIntroSequence ? 2050 : 2047
   const spinDurationMs =
     roulettePhase === 'to-2026'
       ? SPIN_TO_2026_MS
@@ -164,7 +202,9 @@ function App() {
   if (isMuseum) {
     pageContent = <MuseePage />
   } else if (phase === 'elevator-closing') {
-    pageContent = <div style={{ width: '100%', height: '100%', background: '#fff' }} />
+    pageContent = (
+      <div style={{ width: '100%', height: '100%', background: '#fff' }} />
+    )
   } else if (phase === 'glitch' && prompt) {
     pageContent = (
       <GlitchTransition prompt={prompt} onDone={handleGlitchDone} />
@@ -196,7 +236,7 @@ function App() {
           minYear={2006}
           maxYear={maxYear}
           value={year}
-          onChange={setYear}
+          onChange={handleUserYearChange}
           onYearCommit={handleYearCommit}
           onDisplayYearChange={setLiveYear}
           interactive={isInteractive}
