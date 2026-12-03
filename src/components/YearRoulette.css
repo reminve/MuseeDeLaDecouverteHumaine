@@ -3,8 +3,9 @@
   --yr-grid-line: rgba(154, 198, 218, 0.14);
   --yr-grid-overlay: rgba(31, 57, 70, 0.14);
   --yr-grid-size: 11px;
-  --yr-digit-color: #ffffff;
-  --yr-bar-color: #ffffff;
+  --yr-ink: #ffffff;
+  --yr-digit-color: var(--yr-ink);
+  --yr-bar-color: var(--yr-ink);
   --tick-step: 38px;
   --visible-ticks: 7;
 
@@ -51,8 +52,12 @@
 }
 
 .year-roulette:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--yr-ink);
   outline-offset: 4px;
+}
+
+.year-roulette--on-light {
+  --yr-ink: #111111;
 }
 
 .year-roulette__grid-overlay {
@@ -117,6 +122,7 @@
   height: 100%;
   display: block;
   color: var(--yr-digit-color);
+  transition: color 300ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -280,7 +286,7 @@
 
 .year-roulette__tick-btn[data-distance='0'] .year-roulette__bar {
   opacity: 1;
-  background-color: #ffffff;
+  background-color: var(--yr-bar-color);
 }
 
 .year-roulette__tick-btn[data-distance='1'] .year-roulette__bar {
@@ -300,7 +306,7 @@
 }
 
 .year-roulette__tick-btn:hover .year-roulette__bar {
-  background-color: #ffffff;
+  background-color: var(--yr-bar-color);
 }
 
 /* Compositor-driven 3D cylindrical wheel rotation via CSS Scroll-Driven Animations */

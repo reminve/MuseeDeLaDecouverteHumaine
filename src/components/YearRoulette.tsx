@@ -19,6 +19,7 @@ export interface YearRouletteProps {
   onYearCommit?: (year: number) => void
   globalWheel?: boolean
   interactive?: boolean
+  surface?: 'dark' | 'light'
   showGrid?: boolean
   ariaLabel?: string
   className?: string
@@ -103,6 +104,7 @@ export function YearRoulette({
   onYearCommit,
   globalWheel = false,
   interactive = true,
+  surface = 'dark',
   showGrid = false,
   ariaLabel = "Sélecteur d'année",
   className = '',
@@ -673,7 +675,7 @@ export function YearRoulette({
   return (
     <div
       ref={rootRef}
-      className={`year-roulette${showGrid ? ' year-roulette--grid' : ''}${!interactive ? ' year-roulette--locked' : ''}${isDragging ? ' year-roulette--dragging' : ''}${isSpinning ? ' year-roulette--spinning' : ''}${className ? ` ${className}` : ''}`}
+      className={`year-roulette${showGrid ? ' year-roulette--grid' : ''}${surface === 'light' ? ' year-roulette--on-light' : ''}${!interactive ? ' year-roulette--locked' : ''}${isDragging ? ' year-roulette--dragging' : ''}${isSpinning ? ' year-roulette--spinning' : ''}${className ? ` ${className}` : ''}`}
       role="spinbutton"
       tabIndex={interactive ? 0 : -1}
       aria-label={ariaLabel}

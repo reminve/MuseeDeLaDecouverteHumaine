@@ -1,0 +1,22 @@
+.roulette-overlay {
+  position: fixed;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.roulette-overlay > .year-roulette {
+  pointer-events: auto;
+}
+
+.roulette-overlay > .year-roulette--locked {
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .roulette-overlay {
+    right: 10px;
+  }
+}
