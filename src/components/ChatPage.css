@@ -104,8 +104,8 @@
 /* Logo de l'IA */
 .chat__logo {
   display: block;
-  width: min(461px, 80vw);
+  width: min(330px, 68vw);
   image-rendering: pixelated;
   height: auto;
-  margin: 0 auto;
+  margin: -38px auto 6px;
 }

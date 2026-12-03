@@ -6,18 +6,18 @@
   --yr-ink: #ffffff;
   --yr-digit-color: var(--yr-ink);
   --yr-bar-color: var(--yr-ink);
-  --tick-step: 38px;
+  --tick-step: 28px;
   --visible-ticks: 7;
 
   position: relative;
   display: grid;
-  grid-template-columns: auto 104px;
+  grid-template-columns: auto 72px;
   align-items: center;
   justify-content: end;
-  column-gap: 20px;
+  column-gap: 14px;
   width: fit-content;
-  height: calc(var(--tick-step) * var(--visible-ticks) + 20px);
-  padding-inline: 8px;
+  height: calc(var(--tick-step) * var(--visible-ticks) + 14px);
+  padding-inline: 6px;
   box-sizing: border-box;
   border-radius: 0;
   background: transparent;
@@ -96,16 +96,16 @@
 .year-roulette__digits {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .year-roulette__digit-slot {
   position: relative;
   display: block;
-  width: 22px;
-  height: 35px;
+  width: 16px;
+  height: 25px;
   overflow: hidden;
-  perspective: 200px;
+  perspective: 160px;
 }
 
 .year-roulette__digit-layer {
@@ -264,21 +264,23 @@
 .year-roulette__bar {
   display: block;
   width: 100%;
-  height: 6px;
+  height: 4px;
   background-color: var(--yr-bar-color);
-  /* Crisp 2px pixel-stepped corners */
-  clip-path: polygon(2px 0,
-      calc(100% - 2px) 0,
-      calc(100% - 2px) 2px,
-      100% 2px,
-      100% calc(100% - 2px),
-      calc(100% - 2px) calc(100% - 2px),
-      calc(100% - 2px) 100%,
-      2px 100%,
-      2px calc(100% - 2px),
-      0 calc(100% - 2px),
-      0 2px,
-      2px 2px);
+  /* Crisp 1px pixel-stepped corners */
+  clip-path: polygon(
+    1px 0,
+    calc(100% - 1px) 0,
+    calc(100% - 1px) 1px,
+    100% 1px,
+    100% calc(100% - 1px),
+    calc(100% - 1px) calc(100% - 1px),
+    calc(100% - 1px) 100%,
+    1px 100%,
+    1px calc(100% - 1px),
+    0 calc(100% - 1px),
+    0 1px,
+    1px 1px
+  );
   transform-origin: center center;
   will-change: transform, opacity;
   transition: background-color 140ms ease;
@@ -312,47 +314,47 @@
 /* Compositor-driven 3D cylindrical wheel rotation via CSS Scroll-Driven Animations */
 @keyframes year-roulette-drum {
   0% {
-    transform: perspective(360px) translateY(-12px) rotateX(-64deg) scaleX(0.92);
+    transform: perspective(280px) translateY(-9px) rotateX(-64deg) scaleX(0.92);
     opacity: 0;
   }
 
   8% {
-    transform: perspective(360px) translateY(-5px) rotateX(-46deg) scaleX(0.965);
+    transform: perspective(280px) translateY(-3.5px) rotateX(-46deg) scaleX(0.965);
     opacity: 0.1;
   }
 
   22% {
-    transform: perspective(360px) translateY(-2px) rotateX(-28deg) scaleX(0.985);
+    transform: perspective(280px) translateY(-1.5px) rotateX(-28deg) scaleX(0.985);
     opacity: 0.28;
   }
 
   36% {
-    transform: perspective(360px) translateY(-0.5px) rotateX(-12deg) scaleX(0.995);
+    transform: perspective(280px) translateY(-0.5px) rotateX(-12deg) scaleX(0.995);
     opacity: 0.6;
   }
 
   50% {
-    transform: perspective(360px) translateY(0) rotateX(0deg) scaleX(1);
+    transform: perspective(280px) translateY(0) rotateX(0deg) scaleX(1);
     opacity: 1;
   }
 
   64% {
-    transform: perspective(360px) translateY(0.5px) rotateX(12deg) scaleX(0.995);
+    transform: perspective(280px) translateY(0.5px) rotateX(12deg) scaleX(0.995);
     opacity: 0.6;
   }
 
   78% {
-    transform: perspective(360px) translateY(2px) rotateX(28deg) scaleX(0.985);
+    transform: perspective(280px) translateY(1.5px) rotateX(28deg) scaleX(0.985);
     opacity: 0.28;
   }
 
   92% {
-    transform: perspective(360px) translateY(5px) rotateX(46deg) scaleX(0.965);
+    transform: perspective(280px) translateY(3.5px) rotateX(46deg) scaleX(0.965);
     opacity: 0.1;
   }
 
   100% {
-    transform: perspective(360px) translateY(12px) rotateX(64deg) scaleX(0.92);
+    transform: perspective(280px) translateY(9px) rotateX(64deg) scaleX(0.92);
     opacity: 0;
   }
 }
@@ -368,16 +370,16 @@
 
 @media (max-width: 480px) {
   .year-roulette {
-    column-gap: 14px;
-    grid-template-columns: auto 84px;
+    column-gap: 10px;
+    grid-template-columns: auto 56px;
   }
 
   .year-roulette__digit-slot {
-    width: 19px;
-    height: 30px;
+    width: 14px;
+    height: 22px;
   }
 
   .year-roulette__digits {
-    gap: 4px;
+    gap: 3px;
   }
 }

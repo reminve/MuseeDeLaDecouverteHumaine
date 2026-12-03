@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LithaCoffeeComponent } from './components/litha-coffee/react'
 import ChatPage from './components/ChatPage'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
@@ -6,10 +7,20 @@ import MuseePage from './pages/MuseePage'
 import './App.css'
 
 const THINKING_MS = 1500
+const SPIN_TO_2026_MS = 2400
 const DROP_TO_2006_DELAY_MS = 3000
+const SPIN_TO_2006_MS = 1400
+const ELEVATOR_DOOR_CLOSE_MS = 650
+const ELEVATOR_EXTRACTION_MS = 4400
 
-type Phase = 'chat' | 'thinking' | 'glitch'
-type RoulettePhase = 'intro' | 'to-2026' | 'waiting-2006' | 'to-2006' | 'interactive'
+type Phase = 'chat' | 'thinking' | 'glitch' | 'elevator-closing' | 'museum'
+type RoulettePhase =
+  | 'intro'
+  | 'to-2026'
+  | 'waiting-2006'
+  | 'to-2006'
+  | 'opening-doors'
+  | 'interactive'
 
 function usePath() {
   const [path, setPath] = useState(window.location.pathname)
@@ -29,13 +40,20 @@ function App() {
   const { path, navigate } = usePath()
   const startsDirectlyOnMuseum = path === '/musee'
 
-  const [phase, setPhase] = useState<Phase>('chat')
+  const [phase, setPhase] = useState<Phase>(
+    startsDirectlyOnMuseum ? 'museum' : 'chat',
+  )
   const [prompt, setPrompt] = useState<string | null>(null)
 
   const [year, setYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
+  const [liveYear, setLiveYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
     startsDirectlyOnMuseum ? 'interactive' : 'intro',
   )
+
+  const [elevatorLoading, setElevatorLoading] = useState(false)
+  const [elevatorProgress, setElevatorProgress] = useState<number | null>(null)
+
   const dropTimerRef = useRef<number | undefined>(undefined)
 
   const clearDropTimer = useCallback(() => {
@@ -61,6 +79,48 @@ function App() {
     return () => window.clearTimeout(t)
   }, [clearDropTimer, phase])
 
+  // Fait progresser le baromètre et la tasse pendant que l'ascenseur remonte le temps.
+  useEffect(() => {
+    if (!elevatorLoading) return
+
+    let rafId: number | null = null
+    const startTimer = window.setTimeout(() => {
+      const startTime = performance.now()
+      const tick = (now: number) => {
+        const pct = Math.min(
+          99,
+          ((now - startTime) / ELEVATOR_EXTRACTION_MS) * 99,
+        )
+        setElevatorProgress(pct)
+        if (pct < 99) {
+          rafId = window.requestAnimationFrame(tick)
+        }
+      }
+      rafId = window.requestAnimationFrame(tick)
+    }, ELEVATOR_DOOR_CLOSE_MS)
+
+    return () => {
+      window.clearTimeout(startTimer)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [elevatorLoading])
+
+  // À la fin du bug de l'IA : l'ascenseur temporel se ferme d'abord, puis le musée se place derrière les portes.
+  const handleGlitchDone = useCallback(() => {
+    setPhase('elevator-closing')
+    setElevatorProgress(0)
+    setElevatorLoading(true)
+  }, [])
+
+  useEffect(() => {
+    if (phase !== 'elevator-closing') return
+    const t = window.setTimeout(() => {
+      navigate('/musee')
+      setPhase('museum')
+    }, ELEVATOR_DOOR_CLOSE_MS)
+    return () => window.clearTimeout(t)
+  }, [navigate, phase])
+
   const handleYearCommit = useCallback(
     (settledYear: number) => {
       if (roulettePhase === 'to-2026' && settledYear === 2026) {
@@ -72,23 +132,43 @@ function App() {
           setYear(2006)
         }, DROP_TO_2006_DELAY_MS)
       } else if (roulettePhase === 'to-2006' && settledYear === 2006) {
-        setRoulettePhase('interactive')
+        // Arrivé en 2006 : ouverture des portes de l'ascenseur sur le musée.
+        setElevatorProgress(100)
+        setElevatorLoading(false)
+        setRoulettePhase('opening-doors')
       }
     },
     [clearDropTimer, roulettePhase],
   )
 
-  const goToMuseum = useCallback(() => navigate('/musee'), [navigate])
+  const handleElevatorComplete = useCallback(() => {
+    setElevatorProgress(null)
+    setRoulettePhase('interactive')
+  }, [])
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
   const maxYear = isInteractive ? 2047 : 2050
+  const spinDurationMs =
+    roulettePhase === 'to-2026'
+      ? SPIN_TO_2026_MS
+      : roulettePhase === 'to-2006'
+        ? SPIN_TO_2006_MS
+        : undefined
+
+  // Encre claire (blanc) sur le chat, le glitch et les portes sombres de l'ascenseur ;
+  // passe en encre foncée dès que les portes s'ouvrent sur le musée blanc.
+  const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
   if (isMuseum) {
     pageContent = <MuseePage />
+  } else if (phase === 'elevator-closing') {
+    pageContent = <div style={{ width: '100%', height: '100%', background: '#fff' }} />
   } else if (phase === 'glitch' && prompt) {
-    pageContent = <GlitchTransition prompt={prompt} onDone={goToMuseum} />
+    pageContent = (
+      <GlitchTransition prompt={prompt} onDone={handleGlitchDone} />
+    )
   } else {
     pageContent = (
       <ChatPage
@@ -105,6 +185,12 @@ function App() {
   return (
     <>
       {pageContent}
+      <LithaCoffeeComponent
+        isLoading={elevatorLoading}
+        progress={elevatorProgress}
+        label={String(liveYear)}
+        onComplete={handleElevatorComplete}
+      />
       <aside className="roulette-overlay" aria-label="Horodatage chronologique">
         <YearRoulette
           minYear={2006}
@@ -112,8 +198,10 @@ function App() {
           value={year}
           onChange={setYear}
           onYearCommit={handleYearCommit}
+          onDisplayYearChange={setLiveYear}
           interactive={isInteractive}
-          surface={isMuseum ? 'light' : 'dark'}
+          surface={rouletteSurface}
+          spinDurationMs={spinDurationMs}
           showGrid={false}
           globalWheel
           ariaLabel="Sélecteur d'année"

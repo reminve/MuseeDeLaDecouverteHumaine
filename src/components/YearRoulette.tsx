@@ -17,67 +17,69 @@ export interface YearRouletteProps {
   defaultValue?: number
   onChange?: (year: number) => void
   onYearCommit?: (year: number) => void
+  onDisplayYearChange?: (year: number) => void
   globalWheel?: boolean
   interactive?: boolean
   surface?: 'dark' | 'light'
+  spinDurationMs?: number
   showGrid?: boolean
   ariaLabel?: string
   className?: string
 }
 
-const TICK_STEP_PX = 38
+const TICK_STEP_PX = 28
 const VISIBLE_TICKS = 7
 const DRUM_KEYFRAMES: Keyframe[] = [
   {
     transform:
-      'perspective(360px) translateY(-12px) rotateX(-64deg) scaleX(0.92)',
+      'perspective(280px) translateY(-9px) rotateX(-64deg) scaleX(0.92)',
     opacity: 0,
     offset: 0,
   },
   {
     transform:
-      'perspective(360px) translateY(-5px) rotateX(-46deg) scaleX(0.965)',
+      'perspective(280px) translateY(-3.5px) rotateX(-46deg) scaleX(0.965)',
     opacity: 0.1,
     offset: 0.08,
   },
   {
     transform:
-      'perspective(360px) translateY(-2px) rotateX(-28deg) scaleX(0.985)',
+      'perspective(280px) translateY(-1.5px) rotateX(-28deg) scaleX(0.985)',
     opacity: 0.28,
     offset: 0.22,
   },
   {
     transform:
-      'perspective(360px) translateY(-0.5px) rotateX(-12deg) scaleX(0.995)',
+      'perspective(280px) translateY(-0.5px) rotateX(-12deg) scaleX(0.995)',
     opacity: 0.6,
     offset: 0.36,
   },
   {
-    transform: 'perspective(360px) translateY(0px) rotateX(0deg) scaleX(1)',
+    transform: 'perspective(280px) translateY(0px) rotateX(0deg) scaleX(1)',
     opacity: 1,
     offset: 0.5,
   },
   {
     transform:
-      'perspective(360px) translateY(0.5px) rotateX(12deg) scaleX(0.995)',
+      'perspective(280px) translateY(0.5px) rotateX(12deg) scaleX(0.995)',
     opacity: 0.6,
     offset: 0.64,
   },
   {
     transform:
-      'perspective(360px) translateY(2px) rotateX(28deg) scaleX(0.985)',
+      'perspective(280px) translateY(1.5px) rotateX(28deg) scaleX(0.985)',
     opacity: 0.28,
     offset: 0.78,
   },
   {
     transform:
-      'perspective(360px) translateY(5px) rotateX(46deg) scaleX(0.965)',
+      'perspective(280px) translateY(3.5px) rotateX(46deg) scaleX(0.965)',
     opacity: 0.1,
     offset: 0.92,
   },
   {
     transform:
-      'perspective(360px) translateY(12px) rotateX(64deg) scaleX(0.92)',
+      'perspective(280px) translateY(9px) rotateX(64deg) scaleX(0.92)',
     opacity: 0,
     offset: 1,
   },
@@ -102,9 +104,11 @@ export function YearRoulette({
   defaultValue = 2046,
   onChange,
   onYearCommit,
+  onDisplayYearChange,
   globalWheel = false,
   interactive = true,
   surface = 'dark',
+  spinDurationMs,
   showGrid = false,
   ariaLabel = "Sélecteur d'année",
   className = '',
@@ -143,6 +147,7 @@ export function YearRoulette({
   const committedYearRef = useRef(initialYear)
   const onChangeRef = useRef(onChange)
   const onCommitRef = useRef(onYearCommit)
+  const onDisplayYearChangeRef = useRef(onDisplayYearChange)
   const isMountedRef = useRef(false)
 
   const spinRef = useRef<{
@@ -187,6 +192,10 @@ export function YearRoulette({
     onCommitRef.current = onYearCommit
   }, [onYearCommit])
 
+  useEffect(() => {
+    onDisplayYearChangeRef.current = onDisplayYearChange
+  }, [onDisplayYearChange])
+
   const years = useMemo(() => {
     const list: number[] = []
     for (let y = safeMin; y <= safeMax; y++) {
@@ -222,6 +231,7 @@ export function YearRoulette({
       if (clamped !== displayYearRef.current) {
         displayYearRef.current = clamped
         setDisplayYear(clamped)
+        onDisplayYearChangeRef.current?.(clamped)
       }
     },
     [safeMax, safeMin],
@@ -347,8 +357,8 @@ export function YearRoulette({
     if (!isControlled) return
     const clamped = clamp(value, safeMin, safeMax)
     if (clamped === committedYearRef.current) return
-    spinToYear(clamped)
-  }, [isControlled, safeMax, safeMin, spinToYear, value])
+    spinToYear(clamped, { durationMs: spinDurationMs })
+  }, [isControlled, safeMax, safeMin, spinDurationMs, spinToYear, value])
 
   useEffect(() => {
     const scroller = scrollerRef.current
