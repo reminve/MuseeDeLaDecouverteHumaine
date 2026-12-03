@@ -200,7 +200,7 @@ function App() {
 
   let pageContent: React.ReactNode
   if (isMuseum) {
-    pageContent = <MuseePage />
+    pageContent = <MuseePage year={year} />
   } else if (phase === 'elevator-closing') {
     pageContent = (
       <div style={{ width: '100%', height: '100%', background: '#fff' }} />

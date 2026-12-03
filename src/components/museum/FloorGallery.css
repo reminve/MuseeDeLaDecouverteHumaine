@@ -1,0 +1,234 @@
+/* Volontairement simple : aplats de couleur, pas d'ombre, pas de dégradé, pas de liseré. */
+.floor {
+  --wall: #f2ecdd;
+  --stripe: #c3d3b8;
+  --base: #4f6b57;
+  --frame: #3b3b3b;
+  --ink: #222;
+  --muted: #666;
+  --font: 'Jersey 25', monospace;
+  --shadow: 6px 6px 0 rgba(0, 0, 0, 0.12);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font);
+  image-rendering: pixelated;
+}
+
+/* ---------- Défilement horizontal ---------- */
+.floor__scroller {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.floor__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mur à bandes unies + soubassement uni */
+.floor__track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  padding-right: 160px; /* place pour la roulette des années */
+  background:
+    linear-gradient(to top, var(--base) 0 12%, transparent 12%),
+    repeating-linear-gradient(90deg, var(--wall) 0 64px, var(--stripe) 64px 128px);
+}
+
+.floor__track > section {
+  height: 88%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---------- Entrée / sortie ---------- */
+.floor__entrance {
+  width: 560px;
+}
+.floor__exit {
+  width: 520px;
+}
+
+.floor__intro {
+  padding: 28px 36px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.floor__kicker {
+  margin: 0 0 4px;
+  font-size: 22px;
+  color: var(--muted);
+}
+.floor__years {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.floor__title {
+  margin: 6px 0 0;
+  font-size: 28px;
+}
+.floor__hint {
+  margin: 18px 0 0;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+/* ---------- Œuvres ---------- */
+.exhibit {
+  width: 460px;
+  gap: 16px;
+}
+
+.exhibit__frame {
+  display: block;
+  padding: 0;
+  border: 12px solid var(--frame);
+  background: #fff;
+  box-shadow: var(--shadow);
+  font: inherit;
+  cursor: pointer;
+}
+.exhibit__frame:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 4px;
+}
+
+.exhibit__mat {
+  display: block;
+  padding: 20px;
+}
+
+.exhibit__image,
+.exhibit__placeholder {
+  display: flex;
+  width: 280px;
+  height: 200px;
+}
+.exhibit__image {
+  object-fit: cover;
+}
+.exhibit__placeholder {
+  align-items: center;
+  justify-content: center;
+  background: #ddd;
+  color: #888;
+  font-size: 20px;
+}
+
+.exhibit__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.exhibit__name {
+  font-size: 24px;
+}
+.exhibit__year {
+  font-size: 20px;
+  color: var(--muted);
+}
+.exhibit__seen {
+  font-size: 18px;
+  color: var(--base);
+}
+
+/* ---------- Boîte de dialogue ---------- */
+.dialog {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  width: min(580px, calc(100vw - 48px));
+  padding: 20px 24px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  border: 4px solid var(--frame);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.dialog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.dialog__year {
+  margin: 0;
+  font-size: 20px;
+  color: var(--muted);
+}
+.dialog__name {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 400;
+}
+.dialog__close {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog__close:hover {
+  color: var(--ink);
+}
+
+.dialog__question {
+  margin: 0 0 12px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.dialog__options {
+  display: grid;
+  gap: 6px;
+}
+.dialog__option {
+  padding: 10px 12px;
+  border: none;
+  background: #eee;
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  text-align: left;
+  cursor: pointer;
+}
+.dialog__option:hover,
+.dialog__option:focus-visible {
+  background: var(--stripe);
+  outline: none;
+}
+
+.dialog__feedback {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.dialog__feedback--ok {
+  color: #2f7a46;
+}
+.dialog__feedback--ko {
+  color: #b04a2f;
+}
+.dialog__text {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
