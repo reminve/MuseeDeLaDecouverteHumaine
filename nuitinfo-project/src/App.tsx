@@ -1,121 +1,123 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { YearRoulette } from './components/YearRoulette'
 import './App.css'
 
+type SequencePhase = 'intro' | 'to-2026' | 'waiting-2006' | 'to-2006' | 'interactive'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [year, setYear] = useState(2046)
+  const [phase, setPhase] = useState<SequencePhase>('intro')
+  const timerRef = useRef<number | undefined>(undefined)
+
+  const clearPendingTimer = useCallback(() => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current)
+      timerRef.current = undefined
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => clearPendingTimer()
+  }, [clearPendingTimer])
+
+  const scheduleDropTo2006 = useCallback(() => {
+    setPhase('waiting-2006')
+    clearPendingTimer()
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = undefined
+      setPhase('to-2006')
+      setYear(2006)
+    }, 3000)
+  }, [clearPendingTimer])
+
+  const handleLaunchSequence = () => {
+    clearPendingTimer()
+    if (year === 2026) {
+      scheduleDropTo2006()
+    } else {
+      setPhase('to-2026')
+      setYear(2026)
+    }
+  }
+
+  const handleYearCommit = useCallback(
+    (settledYear: number) => {
+      if (phase === 'to-2026' && settledYear === 2026) {
+        scheduleDropTo2006()
+      } else if (phase === 'to-2006' && settledYear === 2006) {
+        setPhase('interactive')
+      }
+    },
+    [phase, scheduleDropTo2006],
+  )
+
+  const handleReset = () => {
+    clearPendingTimer()
+    setPhase('intro')
+    setYear(2046)
+  }
+
+  const isInteractive = phase === 'interactive'
+  const isRunning =
+    phase === 'to-2026' || phase === 'waiting-2006' || phase === 'to-2006'
+
+  // On initial 2046 (and during the intro drop), extend visual ticks to 2050 so
+  // 2046 shows full bars above and below. Once interactive in 2006, cap strictly at 2047.
+  const maxYear = isInteractive ? 2047 : 2050
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+    <main className="stage">
+      <section className="stage__frame" aria-label="Horodatage chronologique">
+        <YearRoulette
+          minYear={2006}
+          maxYear={maxYear}
+          value={year}
+          onChange={setYear}
+          onYearCommit={handleYearCommit}
+          interactive={isInteractive}
+          showGrid={false}
+          globalWheel
+          ariaLabel="Sélecteur d'année"
+        />
       </section>
 
-      <div className="ticks"></div>
+      <footer className="stage__controls">
+        <div className="stage__actions">
+          {!isInteractive && (
+            <button
+              type="button"
+              className="stage__btn stage__btn--primary"
+              onClick={handleLaunchSequence}
+              disabled={isRunning}
+            >
+              {phase === 'waiting-2006'
+                ? '2026 → 2006 dans 3s…'
+                : phase === 'to-2026'
+                  ? 'Retour vers 2026…'
+                  : phase === 'to-2006'
+                    ? 'Retour vers 2006…'
+                    : 'Lancer la séquence'}
+            </button>
+          )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {isInteractive && (
+            <button
+              type="button"
+              className="stage__btn"
+              onClick={handleReset}
+            >
+              Réinitialiser (2046)
+            </button>
+          )}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <p className="stage__hint">
+          {isInteractive
+            ? 'Scroll : +1 an (2006 → 2047) · Cliquer-glisser · Flèches ↑ ↓'
+            : 'Cliquez sur le bouton pour démarrer la séquence'}
+        </p>
+      </footer>
+    </main>
   )
 }
 

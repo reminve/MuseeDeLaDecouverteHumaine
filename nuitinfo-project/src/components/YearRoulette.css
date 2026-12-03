@@ -1,0 +1,377 @@
+.year-roulette {
+  --yr-bg: #1f3946;
+  --yr-grid-line: rgba(154, 198, 218, 0.14);
+  --yr-grid-overlay: rgba(31, 57, 70, 0.14);
+  --yr-grid-size: 11px;
+  --yr-digit-color: #ffffff;
+  --yr-bar-color: #ffffff;
+  --tick-step: 38px;
+  --visible-ticks: 7;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 104px;
+  align-items: center;
+  justify-content: end;
+  column-gap: 20px;
+  width: fit-content;
+  height: calc(var(--tick-step) * var(--visible-ticks) + 20px);
+  padding-inline: 8px;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: transparent;
+  color: var(--yr-digit-color);
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.year-roulette--grid {
+  background-color: var(--yr-bg);
+  background-image:
+    linear-gradient(to right, var(--yr-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--yr-grid-line) 1px, transparent 1px);
+  background-size: var(--yr-grid-size) var(--yr-grid-size);
+  background-position: -0.5px -0.5px;
+}
+
+.year-roulette--dragging {
+  cursor: grabbing;
+}
+
+.year-roulette--locked {
+  cursor: default;
+  touch-action: none;
+}
+
+.year-roulette--locked .year-roulette__drum-mask {
+  pointer-events: none;
+}
+
+.year-roulette:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.year-roulette__grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-image:
+    linear-gradient(to right, var(--yr-grid-overlay) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--yr-grid-overlay) 1px, transparent 1px);
+  background-size: var(--yr-grid-size) var(--yr-grid-size);
+  background-position: -0.5px -0.5px;
+}
+
+.year-roulette__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.year-roulette__readout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.year-roulette__digits {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.year-roulette__digit-slot {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 35px;
+  overflow: hidden;
+  perspective: 200px;
+}
+
+.year-roulette__digit-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.year-roulette__digit-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: var(--yr-digit-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .year-roulette__digit-slot--up .year-roulette__digit-layer--in {
+    animation: yr-digit-in-up 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .year-roulette__digit-slot--up .year-roulette__digit-layer--out {
+    animation: yr-digit-out-up 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .year-roulette__digit-slot--down .year-roulette__digit-layer--in {
+    animation: yr-digit-in-down 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .year-roulette__digit-slot--down .year-roulette__digit-layer--out {
+    animation: yr-digit-out-down 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-roulette__digit-layer--out {
+    display: none;
+  }
+}
+
+@keyframes yr-digit-in-up {
+  from {
+    transform: translateY(72%) rotateX(-48deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes yr-digit-out-up {
+  from {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-72%) rotateX(48deg);
+    opacity: 0;
+  }
+}
+
+@keyframes yr-digit-in-down {
+  from {
+    transform: translateY(-72%) rotateX(48deg);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes yr-digit-out-down {
+  from {
+    transform: translateY(0) rotateX(0deg);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(72%) rotateX(-48deg);
+    opacity: 0;
+  }
+}
+
+.year-roulette__drum-mask {
+  position: relative;
+  z-index: 2;
+  height: calc(var(--tick-step) * var(--visible-ticks));
+  width: 100%;
+  mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%);
+}
+
+.year-roulette__scroller {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding-block: calc((var(--visible-ticks) - 1) * var(--tick-step) / 2);
+  box-sizing: border-box;
+}
+
+.year-roulette__scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.year-roulette--dragging .year-roulette__scroller,
+.year-roulette--spinning .year-roulette__scroller {
+  scroll-snap-type: none;
+}
+
+.year-roulette__tick-slot {
+  height: var(--tick-step);
+  scroll-snap-align: center;
+  scroll-snap-stop: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.year-roulette__tick-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: inherit;
+}
+
+.year-roulette__bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  background-color: var(--yr-bar-color);
+  /* Crisp 2px pixel-stepped corners */
+  clip-path: polygon(2px 0,
+      calc(100% - 2px) 0,
+      calc(100% - 2px) 2px,
+      100% 2px,
+      100% calc(100% - 2px),
+      calc(100% - 2px) calc(100% - 2px),
+      calc(100% - 2px) 100%,
+      2px 100%,
+      2px calc(100% - 2px),
+      0 calc(100% - 2px),
+      0 2px,
+      2px 2px);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: background-color 140ms ease;
+}
+
+.year-roulette__tick-btn[data-distance='0'] .year-roulette__bar {
+  opacity: 1;
+  background-color: #ffffff;
+}
+
+.year-roulette__tick-btn[data-distance='1'] .year-roulette__bar {
+  opacity: 0.6;
+}
+
+.year-roulette__tick-btn[data-distance='2'] .year-roulette__bar {
+  opacity: 0.28;
+}
+
+.year-roulette__tick-btn[data-distance='3'] .year-roulette__bar {
+  opacity: 0.1;
+}
+
+.year-roulette__tick-btn[data-distance='4'] .year-roulette__bar {
+  opacity: 0;
+}
+
+.year-roulette__tick-btn:hover .year-roulette__bar {
+  background-color: #ffffff;
+}
+
+/* Compositor-driven 3D cylindrical wheel rotation via CSS Scroll-Driven Animations */
+@keyframes year-roulette-drum {
+  0% {
+    transform: perspective(360px) translateY(-12px) rotateX(-64deg) scaleX(0.92);
+    opacity: 0;
+  }
+
+  8% {
+    transform: perspective(360px) translateY(-5px) rotateX(-46deg) scaleX(0.965);
+    opacity: 0.1;
+  }
+
+  22% {
+    transform: perspective(360px) translateY(-2px) rotateX(-28deg) scaleX(0.985);
+    opacity: 0.28;
+  }
+
+  36% {
+    transform: perspective(360px) translateY(-0.5px) rotateX(-12deg) scaleX(0.995);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: perspective(360px) translateY(0) rotateX(0deg) scaleX(1);
+    opacity: 1;
+  }
+
+  64% {
+    transform: perspective(360px) translateY(0.5px) rotateX(12deg) scaleX(0.995);
+    opacity: 0.6;
+  }
+
+  78% {
+    transform: perspective(360px) translateY(2px) rotateX(28deg) scaleX(0.985);
+    opacity: 0.28;
+  }
+
+  92% {
+    transform: perspective(360px) translateY(5px) rotateX(46deg) scaleX(0.965);
+    opacity: 0.1;
+  }
+
+  100% {
+    transform: perspective(360px) translateY(12px) rotateX(64deg) scaleX(0.92);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .year-roulette__bar {
+      animation: year-roulette-drum auto linear both;
+      animation-timeline: view(block);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .year-roulette {
+    column-gap: 14px;
+    grid-template-columns: auto 84px;
+  }
+
+  .year-roulette__digit-slot {
+    width: 19px;
+    height: 30px;
+  }
+
+  .year-roulette__digits {
+    gap: 4px;
+  }
+}
