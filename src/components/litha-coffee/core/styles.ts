@@ -35,7 +35,6 @@ export const LOADER_STYLES = `
     justify-content: center;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
     pointer-events: none;
   }
 
@@ -49,6 +48,7 @@ export const LOADER_STYLES = `
     background: rgba(0, 10, 10, 0.78);
     backdrop-filter: blur(6px);
     padding: 1rem;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
   }
 
   .cabin-frame {

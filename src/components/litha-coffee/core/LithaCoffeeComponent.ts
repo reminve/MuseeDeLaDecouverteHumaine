@@ -25,6 +25,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
 
   private rafId: number | null = null;
   private startTime = 0;
+  private openTimer: number | null = null;
   private closeTimer: number | null = null;
   private extractTimer: number | null = null;
 
@@ -60,6 +61,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.stopLoop();
+    if (this.openTimer) window.clearTimeout(this.openTimer);
     if (this.closeTimer) window.clearTimeout(this.closeTimer);
     if (this.extractTimer) window.clearTimeout(this.extractTimer);
   }
@@ -118,6 +120,10 @@ export class LithaCoffeeComponentElement extends HTMLElement {
       this._progress = options.progress;
     }
 
+    if (this.openTimer) {
+      window.clearTimeout(this.openTimer);
+      this.openTimer = null;
+    }
     if (this.closeTimer) {
       window.clearTimeout(this.closeTimer);
       this.closeTimer = null;
@@ -195,21 +201,35 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.streamEl.classList.remove('is-flowing');
     this.captionEl.textContent = 'CAFÉ PRÊT • OUVERTURE';
 
+    if (this.openTimer) {
+      window.clearTimeout(this.openTimer);
+      this.openTimer = null;
+    }
+    if (this.closeTimer) {
+      window.clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
+    if (this.extractTimer) {
+      window.clearTimeout(this.extractTimer);
+      this.extractTimer = null;
+    }
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doorDelay = prefersReduced ? 50 : 250;
-    const fadeDelay = prefersReduced ? 120 : 1050;
+    const completeDelay = prefersReduced ? 120 : 1150;
 
-    window.setTimeout(() => {
+    this.openTimer = window.setTimeout(() => {
+      this.openTimer = null;
       this.cabinEl.classList.add('doors-open');
     }, doorDelay);
 
     this.closeTimer = window.setTimeout(() => {
+      this.closeTimer = null;
       this.overlayEl.classList.remove('is-visible');
-      this.cabinEl.classList.remove('doors-open');
       this.liquidEl.style.height = '0%';
       this.needleEl.style.transform = 'rotate(-130deg)';
       this.dispatchEvent(new CustomEvent('litha:complete', { bubbles: true }));
-    }, fadeDelay);
+    }, completeDelay);
   }
 
   private startLoop(): void {
