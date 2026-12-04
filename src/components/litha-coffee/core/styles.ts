@@ -249,7 +249,7 @@ export const LOADER_STYLES = `
     position: relative;
     width: 88%;
     display: grid;
-    grid-template-columns: 44px 1fr 48px;
+    grid-template-columns: 44px minmax(0, 1fr) 48px;
     background: #111214;
     border: 3px solid #0b0c0d;
     border-bottom: 0;
@@ -345,6 +345,7 @@ export const LOADER_STYLES = `
 
   .center-column {
     position: relative;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -362,12 +363,13 @@ export const LOADER_STYLES = `
 
   .tft-bezel {
     width: 100%;
+    min-width: 0;
     background: #17191b;
     border: 3px solid #0b0c0d;
     padding: 5px;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 14px 1fr 14px;
+    grid-template-columns: 14px minmax(0, 1fr) 14px;
     align-items: center;
     gap: 5px;
     box-shadow: inset 0 2px 0 #2e3135;
@@ -396,13 +398,17 @@ export const LOADER_STYLES = `
   }
 
   .tft-screen {
+    min-width: 0;
+    width: 100%;
     background: #060908;
     border: 2px solid #2d3133;
     padding: 4px 4px 3px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    overflow: hidden;
   }
 
   .tft-gauge {
@@ -422,13 +428,16 @@ export const LOADER_STYLES = `
   }
 
   .progress-caption {
+    width: 100%;
     color: var(--litha-sage);
     font-family: var(--litha-font-pixel);
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
     text-align: center;
     line-height: 1.1;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .spout-head {

@@ -155,7 +155,7 @@ export default function Nuclear404Page() {
       y: height - Math.max(40, height * 0.06),
     }
 
-    const ballSpeed = Math.max(7.5, Math.min(11, width * 0.0075))
+    const ballSpeed = Math.max(5.2, Math.min(7.2, width * 0.0048))
     const ball = {
       x: width * 0.5,
       y: paddle.y - 20,
@@ -187,7 +187,8 @@ export default function Nuclear404Page() {
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
 
-    let frame = 0
+    let elapsedFrames = 0
+    let lastTime = performance.now()
     let rafId = 0
     let resetTimer = 0
     let finished = false
@@ -246,22 +247,24 @@ export default function Nuclear404Page() {
       }
     }
 
-    const tick = () => {
-      frame++
+    const tick = (now: number) => {
+      const dt = Math.min(2, Math.max(0.25, (now - lastTime) / (1000 / 60)))
+      lastTime = now
+      elapsedFrames += dt
       ctx.save()
 
       if (shake > 0.3) {
         const sx = (Math.random() - 0.5) * shake
         const sy = (Math.random() - 0.5) * shake
         ctx.translate(sx, sy)
-        shake *= 0.88
+        shake *= Math.pow(0.88, dt)
       } else {
         shake = 0
       }
 
       ctx.clearRect(-30, -30, width + 60, height + 60)
 
-      const paddleSpeed = 15
+      const paddleSpeed = 11 * dt
       if (keys.left) paddle.x -= paddleSpeed
       if (keys.right) paddle.x += paddleSpeed
       paddle.w = Math.max(120, Math.min(190, width * 0.16))
@@ -271,9 +274,9 @@ export default function Nuclear404Page() {
         Math.min(width - paddle.w * 0.5, paddle.x),
       )
 
-      if (frame > 20 && !finished) {
+      if (elapsedFrames > 45 && !finished) {
         if (ball.respawnTimer > 0) {
-          ball.respawnTimer--
+          ball.respawnTimer = Math.max(0, ball.respawnTimer - dt)
           ball.trail.length = 0
           ball.x = paddle.x
           ball.y = paddle.y - ball.r - 4
@@ -285,8 +288,8 @@ export default function Nuclear404Page() {
         } else {
           ball.trail.push({ x: ball.x, y: ball.y })
           if (ball.trail.length > 9) ball.trail.shift()
-          ball.x += ball.vx
-          ball.y += ball.vy
+          ball.x += ball.vx * dt
+          ball.y += ball.vy * dt
 
           if (ball.x - ball.r < 0) {
             ball.x = ball.r
@@ -309,62 +312,64 @@ export default function Nuclear404Page() {
           ) {
             const hit = (ball.x - paddle.x) / (paddle.w * 0.5)
             const angle = hit * (Math.PI * 0.36)
-            const speed = Math.min(15, Math.hypot(ball.vx, ball.vy) * 1.015)
+            const speed = Math.min(9.6, Math.hypot(ball.vx, ball.vy) * 1.008)
             ball.vx = Math.sin(angle) * speed
             ball.vy = -Math.cos(angle) * speed
             ball.y = paddle.y - ball.r - 1
           }
 
           if (ball.y - ball.r > height) {
-            ball.respawnTimer = 24
+            ball.respawnTimer = 32
           }
 
-          // Collisions avec les vrais éléments statiques du musée
           const targets = page.querySelectorAll<HTMLElement>(TARGET_SELECTOR)
           let aliveCount = 0
+          let hitOne = false
 
           for (const el of targets) {
             const id = el.dataset.breakable
             if (!id || brokenRef.current.has(id)) continue
-            aliveCount++
 
             const rect = el.getBoundingClientRect()
             if (rect.width === 0 || rect.height === 0) continue
 
-            const closestX = Math.max(rect.left, Math.min(ball.x, rect.right))
-            const closestY = Math.max(rect.top, Math.min(ball.y, rect.bottom))
-            const dx = ball.x - closestX
-            const dy = ball.y - closestY
+            if (!hitOne) {
+              const closestX = Math.max(rect.left, Math.min(ball.x, rect.right))
+              const closestY = Math.max(rect.top, Math.min(ball.y, rect.bottom))
+              const dx = ball.x - closestX
+              const dy = ball.y - closestY
 
-            if (dx * dx + dy * dy <= ball.r * ball.r) {
-              brokenRef.current.add(id)
-              setBroken(new Set(brokenRef.current))
-              aliveCount--
+              if (dx * dx + dy * dy <= ball.r * ball.r) {
+                hitOne = true
+                brokenRef.current.add(id)
+                setBroken(new Set(brokenRef.current))
 
-              const color = el.dataset.color || '#ffffff'
-              spawnElementExplosion(rect, color)
+                const color = el.dataset.color || '#ffffff'
+                spawnElementExplosion(rect, color)
 
-              const overlapLeft = ball.x + ball.r - rect.left
-              const overlapRight = rect.right - (ball.x - ball.r)
-              const overlapTop = ball.y + ball.r - rect.top
-              const overlapBottom = rect.bottom - (ball.y - ball.r)
-              const minOverlap = Math.min(
-                overlapLeft,
-                overlapRight,
-                overlapTop,
-                overlapBottom,
-              )
-              if (minOverlap === overlapLeft || minOverlap === overlapRight) {
-                ball.vx = -ball.vx
-              } else {
-                ball.vy = -ball.vy
+                const overlapLeft = ball.x + ball.r - rect.left
+                const overlapRight = rect.right - (ball.x - ball.r)
+                const overlapTop = ball.y + ball.r - rect.top
+                const overlapBottom = rect.bottom - (ball.y - ball.r)
+                const minOverlap = Math.min(
+                  overlapLeft,
+                  overlapRight,
+                  overlapTop,
+                  overlapBottom,
+                )
+                if (minOverlap === overlapLeft || minOverlap === overlapRight) {
+                  ball.vx = -ball.vx
+                } else {
+                  ball.vy = -ball.vy
+                }
+                continue
               }
-              break
             }
+
+            aliveCount++
           }
 
-          if (aliveCount === 0 && resetTimer === 0) {
-            // Victoire : plus de balle, une dernière explosion puis le message de fin.
+          if (aliveCount === 0 && brokenRef.current.size > 0 && resetTimer === 0) {
             finished = true
             spawnExplosion(width * 0.5, height * 0.94, 0.95, true)
             resetTimer = 95
@@ -373,16 +378,15 @@ export default function Nuclear404Page() {
       }
 
       if (resetTimer > 0) {
-        resetTimer--
+        resetTimer = Math.max(0, resetTimer - dt)
         if (resetTimer === 0) setWon(true)
       }
 
-      // Ondes de choc
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i]
-        sw.radius += (sw.maxRadius - sw.radius) * 0.085 + 8
-        sw.alpha *= 0.92
-        sw.lineWidth *= 0.95
+        sw.radius += ((sw.maxRadius - sw.radius) * 0.085 + 8) * dt
+        sw.alpha *= Math.pow(0.92, dt)
+        sw.lineWidth *= Math.pow(0.95, dt)
         if (sw.alpha <= 0.02 || sw.radius >= sw.maxRadius) {
           shockwaves.splice(i, 1)
           continue
@@ -396,10 +400,9 @@ export default function Nuclear404Page() {
         ctx.restore()
       }
 
-      // Débris & étincelles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
-        p.life++
+        p.life += dt
         if (p.life >= p.maxLife) {
           particles.splice(i, 1)
           continue
@@ -408,11 +411,11 @@ export default function Nuclear404Page() {
         const t = p.life / p.maxLife
         if (p.kind === 'debris') {
           if (!p.settled) {
-            p.vy += 0.52
-            p.vx *= 0.994
-            p.x += p.vx
-            p.y += p.vy
-            p.rot += p.vRot
+            p.vy += 0.52 * dt
+            p.vx *= Math.pow(0.994, dt)
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            p.rot += p.vRot * dt
 
             if (p.x < 8) {
               p.x = 8
@@ -441,10 +444,10 @@ export default function Nuclear404Page() {
           ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h)
           ctx.restore()
         } else {
-          p.vy += 0.14
-          p.vx *= 0.98
-          p.x += p.vx
-          p.y += p.vy
+          p.vy += 0.14 * dt
+          p.vx *= Math.pow(0.98, dt)
+          p.x += p.vx * dt
+          p.y += p.vy * dt
           ctx.save()
           ctx.globalAlpha = 1 - t
           ctx.fillStyle = p.color

@@ -11,6 +11,7 @@ export interface FemriGuideProps {
   dismissible?: boolean
   clearRightTimeline?: boolean
   side?: 'right' | 'left'
+  panic?: boolean
 }
 
 export function FemriGuide({
@@ -23,6 +24,7 @@ export function FemriGuide({
   dismissible = false,
   clearRightTimeline = false,
   side = 'right',
+  panic = false,
 }: FemriGuideProps) {
   const token = message ? `${messageKey}:${message}` : null
 
@@ -102,7 +104,7 @@ export function FemriGuide({
 
   return (
     <aside
-      className={`femri-companion${isSpeaking ? ' femri-companion--speaking' : ''}${side === 'left' ? ' femri-companion--left' : clearRightTimeline ? ' femri-companion--clear-roulette' : ''}`}
+      className={`femri-companion${isSpeaking ? ' femri-companion--speaking' : ''}${panic ? ' femri-companion--panic' : ''}${side === 'left' ? ' femri-companion--left' : clearRightTimeline ? ' femri-companion--clear-roulette' : ''}`}
       aria-label="Femri, guide du musée"
     >
       {isBubbleOpen && (

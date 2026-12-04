@@ -353,7 +353,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
 
     this.renderVisualState(100, 0);
     this.streamEl.classList.remove('is-flowing');
-    this.captionEl.textContent = 'CAFÉ PRÊT • OUVERTURE';
+    this.captionEl.textContent = 'CAFÉ PRÊT !';
 
     if (this.openTimer) {
       window.clearTimeout(this.openTimer);

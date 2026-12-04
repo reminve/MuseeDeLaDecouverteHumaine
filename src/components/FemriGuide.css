@@ -18,49 +18,66 @@
 }
 
 .femri-companion--left {
-  left: 20px;
+  left: 16px;
   right: auto;
-  flex-direction: row-reverse;
-  justify-content: flex-start;
+  bottom: 12px;
+  z-index: 45;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - clamp(320px, 34vw, 460px) - 80px);
+}
+
+.femri-companion--left .femri-companion__bubble {
+  width: min(300px, calc(100vw - clamp(320px, 34vw, 460px) - 80px));
+  margin-bottom: 0;
 }
 
 .femri-companion--left .femri-companion__bubble::before {
+  left: 30px;
   right: auto;
-  left: -15px;
+  bottom: -15px;
+  width: 18px;
+  height: 15px;
   clip-path: polygon(
-    15px 0,
-    10px 0,
-    10px 3px,
-    5px 3px,
-    5px 6px,
-    0 6px,
-    0 12px,
-    5px 12px,
-    5px 15px,
-    10px 15px,
-    10px 18px,
-    15px 18px
+    0 0,
+    18px 0,
+    18px 5px,
+    15px 5px,
+    15px 10px,
+    12px 10px,
+    12px 15px,
+    6px 15px,
+    6px 10px,
+    3px 10px,
+    3px 5px,
+    0 5px
   );
 }
 
 .femri-companion--left .femri-companion__bubble::after {
+  left: 33px;
   right: auto;
-  left: -9px;
+  bottom: -9px;
+  width: 12px;
+  height: 9px;
   clip-path: polygon(
+    0 0,
     12px 0,
-    8px 0,
-    8px 3px,
-    4px 3px,
-    4px 6px,
-    0 6px,
-    0 9px,
-    8px 9px,
-    8px 12px,
-    12px 12px
+    12px 3px,
+    9px 3px,
+    9px 6px,
+    6px 6px,
+    6px 9px,
+    3px 9px,
+    3px 3px,
+    0 3px
   );
 }
 
 .femri-companion--left .femri-companion__avatar-btn {
+  height: clamp(120px, 20vh, 175px);
   justify-content: flex-start;
 }
 
@@ -288,12 +305,63 @@
   .femri-companion__img {
     animation: femri-float 3s ease-in-out infinite;
   }
+
+  .femri-companion--panic .femri-companion__img {
+    animation: femri-panic-shake 0.22s steps(2, end) infinite;
+  }
+
+  .femri-companion--panic .femri-companion__bubble {
+    animation: femri-bubble-tremble 0.3s steps(2, end) infinite;
+  }
+}
+
+.femri-companion--panic .femri-companion__bubble {
+  border-color: #b51f2b;
+  background-color: #fff1ee;
+}
+
+.femri-companion--panic .femri-companion__bubble::before {
+  background: #b51f2b;
+}
+
+.femri-companion--panic .femri-companion__bubble::after {
+  background: #fff1ee;
+}
+
+.femri-companion--panic .femri-companion__badge {
+  background: #b51f2b;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .femri-companion,
-  .femri-companion--speaking .femri-companion__text::after {
+  .femri-companion--speaking .femri-companion__text::after,
+  .femri-companion--panic .femri-companion__img,
+  .femri-companion--panic .femri-companion__bubble {
     animation: none;
+  }
+}
+
+@keyframes femri-panic-shake {
+  0% {
+    transform: translate(-2px, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate(2px, -2px) rotate(1.5deg);
+  }
+  100% {
+    transform: translate(-2px, 1px) rotate(-1deg);
+  }
+}
+
+@keyframes femri-bubble-tremble {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1.5px, -1px);
+  }
+  100% {
+    transform: translate(-1.5px, 1px);
   }
 }
 

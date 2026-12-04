@@ -25,12 +25,17 @@ const ELEVATOR_DOOR_CLOSE_MS = 650
 const INTRO_ELEVATOR_EXTRACTION_MS = 4400
 const INTRO_AUTO_OPEN_DELAY_MS = 5500
 const FLOOR_ELEVATOR_MS = 1500
+const FINAL_ELEVATOR_MS = 3800
 const IDLE_TIMEOUT_MS = 30000
 
 const FEMRI_INTRO_MESSAGE =
   "Salut, moi c'est Femri ! Bienvenue au Musée de la Découverte Humaine, bâti en un peu moins de 15h22 par les ingénieux Rémi, Yanis et Matthieu. Utilisez la molette de votre souris pour voyager d'époque en époque !"
 
+const FEMRI_PANIC_2047_MESSAGE =
+  "Heu… il y a un problème ! On n'a pas encore découvert cette époque… 2047 n'existe pas sur nos plans ! Attendez, l'ascenseur s'emballe !!"
+
 const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
+const FEMRI_PANIC_AVATARS = [femri2, femri5, femri2, femri5]
 const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
 
 const FEMRI_IDLE_LINES: ReadonlyArray<{
@@ -345,9 +350,18 @@ function App() {
       setQuizOpen(false)
       clearTimers()
       setRoulettePhase('floor-transition')
-      const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
-      showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
-      setExtractionDurationMs(FLOOR_ELEVATOR_MS - ELEVATOR_DOOR_CLOSE_MS)
+
+      const isFinalYear = nextYear === FINAL_SCROLL_YEAR
+      const rideDuration = isFinalYear ? FINAL_ELEVATOR_MS : FLOOR_ELEVATOR_MS
+
+      if (isFinalYear) {
+        showGuideLine(FEMRI_PANIC_2047_MESSAGE, FEMRI_PANIC_AVATARS)
+      } else {
+        const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
+        showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
+      }
+
+      setExtractionDurationMs(rideDuration - ELEVATOR_DOOR_CLOSE_MS)
       setElevatorProgress(0)
       setElevatorLoading(true)
 
@@ -358,7 +372,7 @@ function App() {
 
       floorTimerRef.current = window.setTimeout(() => {
         floorTimerRef.current = undefined
-        if (nextYear === FINAL_SCROLL_YEAR) {
+        if (isFinalYear) {
           setElevatorExploding(true)
           navigate(FINAL_SCROLL_ROUTE)
         } else {
@@ -370,7 +384,7 @@ function App() {
         setElevatorProgress(100)
         setElevatorLoading(false)
         setRoulettePhase('opening-doors')
-      }, FLOOR_ELEVATOR_MS)
+      }, rideDuration)
     },
     [clearTimers, navigate, path, roulettePhase, showGuideLine],
   )
@@ -534,6 +548,8 @@ function App() {
         : undefined
 
   const isFemriVisible = phase === 'elevator-closing' || isMuseum
+  const isFemriPanicking =
+    year === FINAL_SCROLL_YEAR && roulettePhase === 'floor-transition'
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
@@ -610,6 +626,7 @@ function App() {
         dismissible={isInteractive}
         clearRightTimeline={showRoulette}
         side={quizOpen ? 'left' : 'right'}
+        panic={isFemriPanicking}
       />
     </>
   )
