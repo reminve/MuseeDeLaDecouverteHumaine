@@ -1,0 +1,2 @@
+Illustrations des découvertes.
+Déposer ici l'image puis indiquer son nom de fichier dans le champ "image" de src/data/discoveries.json.

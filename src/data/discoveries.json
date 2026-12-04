@@ -1,0 +1,487 @@
+{
+  "defaultLanguage": "fr",
+  "floors": [
+    {
+      "number": 1,
+      "from": 2006,
+      "to": 2015,
+      "title": {
+        "fr": "Connexion et Internet"
+      },
+      "inventions": [
+        {
+          "id": "smartphone",
+          "year": 2007,
+          "image": null,
+          "name": {
+            "fr": "Le smartphone tactile"
+          },
+          "question": {
+            "fr": "Avant 2007, comment utilisait-on la plupart des téléphones portables ?"
+          },
+          "options": {
+            "fr": [
+              "Avec un clavier à touches",
+              "Avec la voix uniquement",
+              "Avec un grand écran tactile"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "En 2007, l'iPhone remplace les touches par un grand écran tactile, suivi en 2008 par Android. Internet, GPS, photo et applications tiennent désormais dans une poche : aujourd’hui, des milliards de personnes se connectent au monde avant tout par leur smartphone."
+          }
+        },
+        {
+          "id": "bitcoin-blockchain",
+          "year": 2009,
+          "image": null,
+          "name": {
+            "fr": "La blockchain et le Bitcoin"
+          },
+          "question": {
+            "fr": "Quelle est la particularité d'un réseau blockchain comme Bitcoin ?"
+          },
+          "options": {
+            "fr": [
+              "Il est géré par une banque centrale unique",
+              "Il fonctionne sans autorité centrale grâce à un registre distribué",
+              "Il ne fonctionne que hors ligne"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Créé en 2009 sous le pseudonyme Satoshi Nakamoto, le Bitcoin introduit la blockchain : un grand livre de comptes numérique sécurisé et partagé par tous, permettant d'échanger de la valeur sur Internet sans intermédiaire bancaire."
+          }
+        },
+        {
+          "id": "4g-mobile-web",
+          "year": 2010,
+          "image": null,
+          "name": {
+            "fr": "Le déploiement de la 4G et du streaming"
+          },
+          "question": {
+            "fr": "Qu'a principalement permis l'arrivée de la 4G au début des années 2010 ?"
+          },
+          "options": {
+            "fr": [
+              "D'envoyer uniquement des SMS plus longs",
+              "De regarder des vidéos haute définition en mobilité",
+              "De recharger son téléphone à distance"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Avec des débits dix fois supérieurs à la 3G, la 4G transforme l'Internet mobile. Les réseaux sociaux explosent, la vidéo en streaming devient la norme et l'économie des applications redessine nos modes de vie."
+          }
+        },
+        {
+          "id": "deep-learning",
+          "year": 2012,
+          "image": null,
+          "name": {
+            "fr": "L'apprentissage profond (Deep Learning)"
+          },
+          "question": {
+            "fr": "En 2012, le réseau de neurones AlexNet a stupéfait les chercheurs en reconnaissant…"
+          },
+          "options": {
+            "fr": [
+              "Des voix",
+              "Des images",
+              "Des odeurs"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Nourri par les milliards de données circulant sur Internet, AlexNet écrase la compétition ImageNet en 2012 en reconnaissant des objets sur des photos. C'est le point de départ de l'IA moderne : traduction, recommandation et reconnaissance vocale."
+          }
+        },
+        {
+          "id": "cloud-iot",
+          "year": 2014,
+          "image": null,
+          "name": {
+            "fr": "Le Cloud et les objets connectés"
+          },
+          "question": {
+            "fr": "Où sont stockées et traitées les données dans le « Cloud computing » ?"
+          },
+          "options": {
+            "fr": [
+              "Uniquement sur le disque dur de votre ordinateur",
+              "Sur des serveurs distants accessibles via Internet",
+              "Dans les satellites météo"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Au milieu des années 2010, le calcul et le stockage migrent massivement vers d'immenses centres de données. Montres, enceintes intelligentes et capteurs domestiques se connectent à ce « nuage », reliant le monde physique au réseau mondial."
+          }
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "from": 2016,
+      "to": 2025,
+      "title": {
+        "fr": "La nouvelle conquête spatiale"
+      },
+      "inventions": [
+        {
+          "id": "reusable-rockets",
+          "year": 2017,
+          "image": null,
+          "name": {
+            "fr": "La banalisation des fusées réutilisables"
+          },
+          "question": {
+            "fr": "Quel est le principal avantage d'un lanceur orbital réutilisable ?"
+          },
+          "options": {
+            "fr": [
+              "Réduire drastiquement le coût de mise en orbite",
+              "Atteindre la vitesse de la lumière",
+              "Se passer totalement de carburant"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Après un premier atterrissage historique fin 2015, SpaceX fait revoler pour la première fois un premier étage déjà utilisé en 2017. La réutilisation devient la norme industrielle et ouvre la voie à des lancements hebdomadaires."
+          }
+        },
+        {
+          "id": "black-hole",
+          "year": 2019,
+          "image": null,
+          "name": {
+            "fr": "La première image d'un trou noir"
+          },
+          "question": {
+            "fr": "Comment les astronomes ont-ils réussi à photographier un trou noir ?"
+          },
+          "options": {
+            "fr": [
+              "Avec un satellite envoyé jusqu’au trou noir",
+              "En reliant des radiotélescopes du monde entier",
+              "Avec un seul télescope géant en orbite"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "En avril 2019, l'Event Horizon Telescope dévoile la première image d'un trou noir, au cœur de la galaxie M87, à 55 millions d’années-lumière. Des radiotélescopes répartis sur plusieurs continents ont observé ensemble, comme un œil virtuel de la taille de la Terre."
+          }
+        },
+        {
+          "id": "perseverance-ingenuity",
+          "year": 2021,
+          "image": null,
+          "name": {
+            "fr": "Le premier vol sur une autre planète"
+          },
+          "question": {
+            "fr": "Comment s'appelait le petit hélicoptère qui a volé sur Mars en 2021 ?"
+          },
+          "options": {
+            "fr": [
+              "Curiosity",
+              "Ingenuity",
+              "Voyager"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Arrivé sur Mars avec le rover Perseverance, le drone Ingenuity réussit en avril 2021 le premier vol motorisé et contrôlé dans l'atmosphère très ténue d'une autre planète, prouvant que l'exploration aérienne extraterrestre est possible."
+          }
+        },
+        {
+          "id": "jwst",
+          "year": 2021,
+          "image": null,
+          "name": {
+            "fr": "Le télescope spatial James Webb"
+          },
+          "question": {
+            "fr": "Où se trouve le télescope spatial James Webb ?"
+          },
+          "options": {
+            "fr": [
+              "En orbite autour de la Terre, comme Hubble",
+              "À 1,5 million de kilomètres de la Terre",
+              "Posé sur la Lune"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Lancé le 25 décembre 2021, James Webb observe l’Univers en infrarouge grâce à un miroir de 6,5 mètres. Loin de la Terre, à l’abri de la chaleur du Soleil, il photographie les premières galaxies et analyse l'atmosphère d'exoplanètes."
+          }
+        },
+        {
+          "id": "starship-catching",
+          "year": 2024,
+          "image": null,
+          "name": {
+            "fr": "Les lanceurs super-lourds réutilisables"
+          },
+          "question": {
+            "fr": "Quelle prouesse technique a marqué l'essai du Starship en octobre 2024 ?"
+          },
+          "options": {
+            "fr": [
+              "Le propulseur a été rattrapé en plein vol par les bras de la tour de lancement",
+              "La fusée a atterri sur Vénus",
+              "Elle a fonctionné à l'énergie solaire"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Avec le retour du propulseur Super Heavy directement sur son pas de tir, l'humanité franchit un cap vers des fusées géantes entièrement réutilisables, capables d'envoyer plus de 100 tonnes en orbite à moindre coût."
+          }
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "from": 2026,
+      "to": 2035,
+      "anticipation": true,
+      "title": {
+        "fr": "L'ère de l'Intelligence Artificielle"
+      },
+      "inventions": [
+        {
+          "id": "autonomous-agents",
+          "year": 2026,
+          "image": null,
+          "name": {
+            "fr": "Les agents IA autonomes"
+          },
+          "question": {
+            "fr": "Qu'est-ce qui distingue un « agent IA » d'un simple chatbot ?"
+          },
+          "options": {
+            "fr": [
+              "Il peut planifier et exécuter seul des tâches complexes sur plusieurs logiciels",
+              "Il ne répond qu'avec des images",
+              "Il n'a besoin d'aucune électricité"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "L'IA cesse d'être un simple outil de conversation : dotée de capacités de raisonnement et d'action, elle navigue sur le web, code, gère des projets et collabore avec d'autres IA pour accomplir des objectifs complets sous supervision humaine."
+          }
+        },
+        {
+          "id": "ai-researchers",
+          "year": 2028,
+          "image": null,
+          "name": {
+            "fr": "Les IA chercheuses et la science accélérée"
+          },
+          "question": {
+            "fr": "Quel est le principal atout d'une IA chercheuse ?"
+          },
+          "options": {
+            "fr": [
+              "Simuler et tester des millions d’hypothèses bien plus vite qu’un humain",
+              "Remplacer complètement les expériences réelles",
+              "Prédire l’avenir avec certitude"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Couplées à des laboratoires robotisés, les IA conçoivent de nouvelles protéines, des matériaux supraconducteurs et des batteries révolutionnaires. Des décennies de recherche fondamentale sont compressées en quelques mois."
+          }
+        },
+        {
+          "id": "humanoid-robotics",
+          "year": 2030,
+          "image": null,
+          "name": {
+            "fr": "La robotique humanoïde généraliste"
+          },
+          "question": {
+            "fr": "Qu'est-ce qui a permis aux robots humanoïdes de devenir polyvalents ?"
+          },
+          "options": {
+            "fr": [
+              "L'intégration de modèles d'IA multimodaux directement dans leur contrôle moteur",
+              "L'utilisation de moteurs à vapeur miniaturisés",
+              "Leur télécommande permanente par des humains"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Grâce à l'IA embarquée, les robots comprennent leur environnement, manipulent des objets fragiles et apprennent de nouvelles tâches par simple imitation. Ils investissent les usines, la logistique et l'aide à la personne."
+          }
+        },
+        {
+          "id": "ai-personalized-medicine",
+          "year": 2032,
+          "image": null,
+          "name": {
+            "fr": "La médecine prédictive pilotée par IA"
+          },
+          "question": {
+            "fr": "Comment l'IA transforme-t-elle les traitements médicaux dans les années 2030 ?"
+          },
+          "options": {
+            "fr": [
+              "En créant des jumeaux numériques du patient pour tester les thérapies avant administration",
+              "En remplaçant tous les médicaments par de la lumière",
+              "En supprimant le besoin de vaccins"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "En croisant génome, imagerie et données biologiques en temps réel, l'IA modélise le corps de chaque patient et conçoit des vaccins ARN et des thérapies sur mesure contre le cancer et les maladies neurodégénératives."
+          }
+        },
+        {
+          "id": "agi-neurosymbolic",
+          "year": 2035,
+          "image": null,
+          "name": {
+            "fr": "Les systèmes cognitifs généraux"
+          },
+          "question": {
+            "fr": "Quel progrès majeur caractérise l'IA au milieu des années 2030 ?"
+          },
+          "options": {
+            "fr": [
+              "La capacité à raisonner rigoureusement tout en consommant beaucoup moins d'énergie",
+              "La disparition totale d'Internet",
+              "L'arrêt de la recherche en informatique"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "En fusionnant réseaux de neurones, raisonnement logique et puces neuromorphiques ultra-sobres, l'IA atteint une intelligence générale fiable. Elle devient le copilote indispensable de l'humanité pour relever les défis climatiques et spatiaux."
+          }
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "from": 2036,
+      "to": 2046,
+      "anticipation": true,
+      "title": {
+        "fr": "La conquête du système solaire"
+      },
+      "inventions": [
+        {
+          "id": "moon-base",
+          "year": 2036,
+          "image": null,
+          "name": {
+            "fr": "La base lunaire permanente"
+          },
+          "question": {
+            "fr": "Pourquoi installe-t-on les bases lunaires près du pôle Sud de la Lune ?"
+          },
+          "options": {
+            "fr": [
+              "Parce qu'il y fait plus chaud que sur Terre",
+              "Pour exploiter la glace d'eau piégée dans les cratères perpétuellement à l'ombre",
+              "Pour être plus proche de Mars"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Après le retour des astronautes du programme Artemis, une base internationale permanente s'établit au pôle Sud lunaire. L'eau extraite du sol fournit oxygène et hydrogène liquide : la Lune devient une station-service spatiale."
+          }
+        },
+        {
+          "id": "mars-landing",
+          "year": 2038,
+          "image": null,
+          "name": {
+            "fr": "Les premiers humains sur Mars"
+          },
+          "question": {
+            "fr": "Combien de temps dure environ le voyage de la Terre à Mars ?"
+          },
+          "options": {
+            "fr": [
+              "Trois jours",
+              "Six à neuf mois",
+              "Cinq ans"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Propulsé par des vaisseaux lourds assemblés en orbite, un premier équipage pose le pied sur la planète rouge. Avec jusqu'à vingt minutes de délai radio avec la Terre, ces pionniers inaugurent l'ère multiplanétaire de l'humanité."
+          }
+        },
+        {
+          "id": "asteroid-mining",
+          "year": 2041,
+          "image": null,
+          "name": {
+            "fr": "L'exploitation minière des astéroïdes"
+          },
+          "question": {
+            "fr": "Quelle ressource précieuse extrait-on en priorité des astéroïdes géocroiseurs ?"
+          },
+          "options": {
+            "fr": [
+              "Du bois et du charbon",
+              "Des métaux rares (platine, cobalt) et de l'eau pour le carburant spatial",
+              "Du pétrole liquide"
+            ]
+          },
+          "answer": 1,
+          "text": {
+            "fr": "Pilotées par des IA autonomes, des sondes de forage capturent et exploitent de petits astéroïdes riches en métaux. Ces matériaux servent directement à construire des infrastructures en orbite sans avoir à les arracher à la gravité terrestre."
+          }
+        },
+        {
+          "id": "nuclear-propulsion",
+          "year": 2044,
+          "image": null,
+          "name": {
+            "fr": "La propulsion nucléaire spatiale"
+          },
+          "question": {
+            "fr": "Quel est l'avantage de la propulsion nucléaire thermique ou électrique dans l'espace ?"
+          },
+          "options": {
+            "fr": [
+              "Diviser par deux ou trois le temps de trajet vers les planètes lointaines",
+              "Permettre de respirer dans le vide",
+              "Rendre les vaisseaux invisibles"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Les moteurs chimiques atteignent leurs limites. Grâce aux réacteurs nucléaires spatiaux compacts, les vaisseaux accélèrent plus longtemps et plus fort, ouvrant la route vers les lunes glacées de Jupiter et de Saturne."
+          }
+        },
+        {
+          "id": "europa-enceladus-probes",
+          "year": 2046,
+          "image": null,
+          "name": {
+            "fr": "L'exploration des océans sous-glaciaires"
+          },
+          "question": {
+            "fr": "Pourquoi les scientifiques cherchent-ils la vie sur Europe (lune de Jupiter) et Encelade (lune de Saturne) ?"
+          },
+          "options": {
+            "fr": [
+              "Elles possèdent d'immenses océans d'eau liquide sous leur croûte de glace",
+              "Elles ont une atmosphère identique à celle de la Terre",
+              "Elles sont recouvertes de forêts"
+            ]
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Des robots cryobot forent la banquise d'Europe et déploient des sous-marins autonomes dans ses abysses extraterrestres. Quarante ans après le premier smartphone, l'humanité sonde les océans du système solaire externe."
+          }
+        }
+      ]
+    }
+  ]
+}
