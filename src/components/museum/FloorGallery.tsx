@@ -8,6 +8,8 @@ type Props = {
   floor: Floor
   /** Demande à l'ascenseur d'aller à une autre année (étage). */
   onChangeYear: (year: number) => void
+  onWrongAnswer?: (invention: Invention) => void
+  onActiveInventionChange?: (invention: Invention | null) => void
 }
 
 type Zoom = { scale: number; x: number; y: number }
@@ -33,7 +35,12 @@ const LEAVE_RESET_MS = 900
  * horizontalement. Survoler un cadre zoome dessus (cadre à gauche)
  * et ouvre la question à droite.
  */
-export default function FloorGallery({ floor, onChangeYear }: Props) {
+export default function FloorGallery({
+  floor,
+  onChangeYear,
+  onWrongAnswer,
+  onActiveInventionChange,
+}: Props) {
   const floorRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const coolingDown = useRef(false)
@@ -209,6 +216,11 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
 
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
 
+  useEffect(() => {
+    onActiveInventionChange?.(active)
+    return () => onActiveInventionChange?.(null)
+  }, [active, onActiveInventionChange])
+
   return (
     <div className={`floor floor--n${floor.number}${zoom ? ' floor--zoomed' : ''}`} ref={floorRef}>
       <div
@@ -275,7 +287,12 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
           key={active.id}
           invention={active}
           chosen={answers[active.id]}
-          onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
+          onAnswer={(i) => {
+            setAnswers((prev) => ({ ...prev, [active.id]: i }))
+            if (i !== active.answer) {
+              onWrongAnswer?.(active)
+            }
+          }}
           onClose={close}
         />
       )}

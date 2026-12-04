@@ -3,7 +3,7 @@
   top: 50%;
   right: 18px;
   transform: translateY(-50%);
-  z-index: 10000;
+  z-index: 10002;
   pointer-events: none;
 }
 

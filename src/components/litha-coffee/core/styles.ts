@@ -72,14 +72,27 @@ export const LOADER_STYLES = `
     top: 0;
     left: 0;
     right: 0;
-    height: 58px;
+    height: 60px;
     z-index: 30;
-    background: linear-gradient(180deg, #000a0a 0%, #091f12 100%);
-    border-bottom: 2px solid var(--litha-sage);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0 4px,
+        transparent 4px 8px
+      ),
+      linear-gradient(
+        180deg,
+        #222528 0 6px,
+        #141816 6px 48px,
+        #0c1f14 48px 54px,
+        var(--litha-sage) 54px 57px,
+        var(--litha-ink) 57px 60px
+      );
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 24px rgba(0, 10, 10, 0.5);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+    image-rendering: pixelated;
     transition: transform 0.5s ease, opacity 0.4s ease;
   }
 
@@ -89,20 +102,42 @@ export const LOADER_STYLES = `
   }
 
   .status-display {
-    background: var(--litha-ink);
-    border: 1.5px solid var(--litha-botanical);
-    border-radius: 999px;
-    padding: 4px 20px;
-    min-width: 92px;
+    background-color: #050a07;
+    background-image:
+      linear-gradient(to right, rgba(155, 201, 173, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(155, 201, 173, 0.08) 1px, transparent 1px);
+    background-size: 4px 4px;
+    border: 3px solid var(--litha-botanical);
+    border-radius: 0;
+    padding: 7px 18px;
+    min-width: 112px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--litha-cream);
+    color: var(--litha-sun);
     font-family: var(--litha-font-pixel);
-    font-size: 1.45rem;
+    font-size: 1.5rem;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+    letter-spacing: 0.14em;
+    box-shadow:
+      inset 3px 3px 0 #000000,
+      inset -3px -3px 0 #142a1d,
+      0 0 0 3px var(--litha-ink);
+  }
+
+  .js-status-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .led-digit {
+    width: 15px;
+    height: 23px;
+    display: block;
+    color: var(--litha-cream);
+    filter: drop-shadow(0 0 3px rgba(242, 238, 114, 0.4));
   }
 
   .doors-container {

@@ -1,6 +1,153 @@
 import { LOADER_STYLES } from './styles';
 import { createLoaderTemplate } from './template';
 
+const PIXEL_DIGITS: Record<string, readonly string[]> = {
+  '0': [
+    '.#####.',
+    '#######',
+    '##...##',
+    '##...##',
+    '##...##',
+    '##...##',
+    '##...##',
+    '##...##',
+    '##...##',
+    '#######',
+    '.#####.',
+  ],
+  '1': [
+    '...##..',
+    '..###..',
+    '.####..',
+    '##.##..',
+    '...##..',
+    '...##..',
+    '...##..',
+    '...##..',
+    '...##..',
+    '#######',
+    '#######',
+  ],
+  '2': [
+    '.#####.',
+    '#######',
+    '##...##',
+    '.....##',
+    '....##.',
+    '...##..',
+    '..##...',
+    '.##....',
+    '##.....',
+    '#######',
+    '#######',
+  ],
+  '3': [
+    '.#####.',
+    '#######',
+    '##...##',
+    '.....##',
+    '..####.',
+    '..####.',
+    '.....##',
+    '.....##',
+    '##...##',
+    '#######',
+    '.#####.',
+  ],
+  '4': [
+    '....##.',
+    '...###.',
+    '..####.',
+    '.##.##.',
+    '##..##.',
+    '##..##.',
+    '#######',
+    '#######',
+    '....##.',
+    '....##.',
+    '....##.',
+  ],
+  '5': [
+    '#######',
+    '#######',
+    '##.....',
+    '##.....',
+    '######.',
+    '#######',
+    '.....##',
+    '.....##',
+    '##...##',
+    '#######',
+    '.#####.',
+  ],
+  '6': [
+    '.#####.',
+    '#######',
+    '##.....',
+    '##.....',
+    '######.',
+    '#######',
+    '##...##',
+    '##...##',
+    '##...##',
+    '#######',
+    '.#####.',
+  ],
+  '7': [
+    '#######',
+    '#######',
+    '##...##',
+    '.....##',
+    '....##.',
+    '...##..',
+    '...##..',
+    '..##...',
+    '..##...',
+    '..##...',
+    '..##...',
+  ],
+  '8': [
+    '.#####.',
+    '#######',
+    '##...##',
+    '##...##',
+    '.#####.',
+    '.#####.',
+    '##...##',
+    '##...##',
+    '##...##',
+    '#######',
+    '.#####.',
+  ],
+  '9': [
+    '.#####.',
+    '#######',
+    '##...##',
+    '##...##',
+    '##...##',
+    '#######',
+    '.######',
+    '.....##',
+    '.....##',
+    '#######',
+    '.#####.',
+  ],
+};
+
+const PIXEL_DIGIT_PATHS: Record<string, string> = Object.fromEntries(
+  Object.entries(PIXEL_DIGITS).map(([digit, rows]) => {
+    const rects: string[] = [];
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === '#') {
+          rects.push(`M${x},${y}h0.82v0.82h-0.82z`);
+        }
+      }
+    });
+    return [digit, rects.join('')];
+  }),
+);
+
 export interface LithaCoffeeOptions {
   modal?: boolean;
   label?: string;
@@ -53,6 +200,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.glassEl = this.shadow.querySelector('.glass-cup')!;
     this.captionEl = this.shadow.querySelector('.js-progress-caption')!;
     this.statusTextEl = this.shadow.querySelector('.js-status-text')!;
+    this.renderStatusLabel(this._label);
   }
 
   connectedCallback(): void {
@@ -82,9 +230,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
       this._modal = newVal !== null && newVal !== 'false';
       this.overlayEl.classList.toggle('is-modal', this._modal);
     } else if (name === 'label') {
-      this._label = newVal || 'PRÉPARATION EN COURS';
-      this.statusTextEl.textContent = this._label;
-      this.overlayEl.setAttribute('aria-label', this._label);
+      this.setLabel(newVal || 'PRÉPARATION EN COURS');
     }
   }
 
@@ -93,8 +239,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.overlayEl.classList.toggle('is-modal', this._modal);
 
     if (this.hasAttribute('label')) {
-      this._label = this.getAttribute('label') || this._label;
-      this.statusTextEl.textContent = this._label;
+      this.setLabel(this.getAttribute('label') || this._label);
     }
 
     if (this.hasAttribute('progress')) {
@@ -113,8 +258,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
       this.overlayEl.classList.toggle('is-modal', this._modal);
     }
     if (options?.label !== undefined) {
-      this._label = options.label;
-      this.statusTextEl.textContent = this._label;
+      this.setLabel(options.label);
     }
     if (options?.progress !== undefined) {
       this._progress = options.progress;
@@ -173,8 +317,23 @@ export class LithaCoffeeComponentElement extends HTMLElement {
 
   public setLabel(label: string): void {
     this._label = label;
-    this.statusTextEl.textContent = this._label;
+    this.renderStatusLabel(label);
     this.overlayEl.setAttribute('aria-label', this._label);
+  }
+
+  private renderStatusLabel(label: string): void {
+    const trimmed = label.trim();
+    if (/^\d+$/.test(trimmed)) {
+      this.statusTextEl.innerHTML = trimmed
+        .split('')
+        .map(
+          (ch) =>
+            `<svg class="led-digit" viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><path d="${PIXEL_DIGIT_PATHS[ch] ?? PIXEL_DIGIT_PATHS['0']}" fill="currentColor" /></svg>`,
+        )
+        .join('');
+    } else {
+      this.statusTextEl.textContent = label;
+    }
   }
 
   public setProgress(value: number | null): void {

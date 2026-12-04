@@ -75,7 +75,7 @@ export function createLoaderTemplate(label: string): string {
                     <div class="brand-badge">
                       <span class="brand-badge-text">litha</span>
                     </div>
-                    <span class="model-code">WE8</span>
+                    <span class="model-code">W8</span>
                   </div>
 
                   <div class="extraction-bay">

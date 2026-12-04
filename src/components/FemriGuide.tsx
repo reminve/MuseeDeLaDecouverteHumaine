@@ -4,40 +4,46 @@ import './FemriGuide.css'
 export interface FemriGuideProps {
   visible: boolean
   message: string | null
+  messageKey?: number
   avatars: string[]
   actionLabel?: string
   onAction?: () => void
   dismissible?: boolean
+  clearRightTimeline?: boolean
+  side?: 'right' | 'left'
 }
 
 export function FemriGuide({
   visible,
   message,
+  messageKey = 0,
   avatars,
   actionLabel,
   onAction,
   dismissible = false,
+  clearRightTimeline = false,
+  side = 'right',
 }: FemriGuideProps) {
+  const token = message ? `${messageKey}:${message}` : null
+
   const [typedState, setTypedState] = useState<{
-    source: string | null
+    token: string | null
     shown: string
     speaking: boolean
     poseIndex: number
   }>({
-    source: message,
+    token,
     shown: '',
     speaking: false,
     poseIndex: 0,
   })
-  const [dismissedForMessage, setDismissedForMessage] = useState<string | null>(
-    null,
-  )
+  const [dismissedToken, setDismissedToken] = useState<string | null>(null)
 
   const isBubbleOpen =
-    Boolean(message) && (!dismissible || dismissedForMessage !== message)
+    Boolean(token) && (!dismissible || dismissedToken !== token)
 
   useEffect(() => {
-    if (!visible || !message) return
+    if (!visible || !message || !token) return
 
     const reducedMotion =
       typeof window !== 'undefined' &&
@@ -46,7 +52,7 @@ export function FemriGuide({
     if (reducedMotion) {
       const id = window.requestAnimationFrame(() => {
         setTypedState({
-          source: message,
+          token,
           shown: message,
           speaking: false,
           poseIndex: Math.max(0, avatars.length - 1),
@@ -64,7 +70,7 @@ export function FemriGuide({
         avatars.length > 1 ? Math.floor(ratio * avatars.length) : 0
 
       setTypedState({
-        source: message,
+        token,
         shown: message.slice(0, index),
         speaking: !done,
         poseIndex,
@@ -76,28 +82,27 @@ export function FemriGuide({
     }, 24)
 
     return () => window.clearInterval(intervalId)
-  }, [avatars.length, message, visible])
+  }, [avatars.length, message, token, visible])
 
   if (!visible) return null
 
-  const activeShown =
-    typedState.source === message ? typedState.shown : ''
+  const activeShown = typedState.token === token ? typedState.shown : ''
   const isSpeaking =
-    typedState.source === message ? typedState.speaking : Boolean(message)
+    typedState.token === token ? typedState.speaking : Boolean(message)
   const poseIdx =
-    typedState.source === message
+    typedState.token === token
       ? Math.min(typedState.poseIndex, Math.max(0, avatars.length - 1))
       : 0
   const currentAvatar = avatars[poseIdx] ?? avatars[0]
 
   const toggleBubble = () => {
-    if (!dismissible || !message) return
-    setDismissedForMessage((prev) => (prev === message ? null : message))
+    if (!dismissible || !token) return
+    setDismissedToken((prev) => (prev === token ? null : token))
   }
 
   return (
     <aside
-      className={`femri-companion${isSpeaking ? ' femri-companion--speaking' : ''}`}
+      className={`femri-companion${isSpeaking ? ' femri-companion--speaking' : ''}${side === 'left' ? ' femri-companion--left' : clearRightTimeline ? ' femri-companion--clear-roulette' : ''}`}
       aria-label="Femri, guide du musée"
     >
       {isBubbleOpen && (
@@ -109,7 +114,7 @@ export function FemriGuide({
               <button
                 type="button"
                 className="femri-companion__close"
-                onClick={() => setDismissedForMessage(message)}
+                onClick={() => setDismissedToken(token)}
                 aria-label="Masquer la bulle de Femri"
               >
                 ×

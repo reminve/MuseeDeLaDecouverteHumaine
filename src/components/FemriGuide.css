@@ -9,13 +9,65 @@
   justify-content: flex-end;
   gap: 14px;
   pointer-events: none;
+  transition: right 0.25s ease;
   animation: femri-enter 0.4s steps(6, end) both;
+}
+
+.femri-companion--clear-roulette {
+  right: 208px;
+}
+
+.femri-companion--left {
+  left: 20px;
+  right: auto;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.femri-companion--left .femri-companion__bubble::before {
+  right: auto;
+  left: -15px;
+  clip-path: polygon(
+    15px 0,
+    10px 0,
+    10px 3px,
+    5px 3px,
+    5px 6px,
+    0 6px,
+    0 12px,
+    5px 12px,
+    5px 15px,
+    10px 15px,
+    10px 18px,
+    15px 18px
+  );
+}
+
+.femri-companion--left .femri-companion__bubble::after {
+  right: auto;
+  left: -9px;
+  clip-path: polygon(
+    12px 0,
+    8px 0,
+    8px 3px,
+    4px 3px,
+    4px 6px,
+    0 6px,
+    0 9px,
+    8px 9px,
+    8px 12px,
+    12px 12px
+  );
+}
+
+.femri-companion--left .femri-companion__avatar-btn {
+  justify-content: flex-start;
 }
 
 .femri-companion__bubble {
   position: relative;
   pointer-events: auto;
-  width: clamp(240px, 28vw, 360px);
+  width: clamp(230px, 26vw, 350px);
   margin-bottom: clamp(32px, 6vh, 66px);
   background-color: #fbf5e6;
   background-image:
@@ -31,8 +83,7 @@
   box-sizing: border-box;
   box-shadow:
     inset 3px 3px 0 #ffffff,
-    inset -3px -3px 0 #ddd0b3,
-    3px 3px 0 rgba(20, 20, 20, 0.26);
+    inset -3px -3px 0 #ddd0b3;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -177,21 +228,15 @@
   cursor: pointer;
   box-shadow:
     inset 2px 2px 0 rgba(255, 255, 255, 0.22),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
-    2px 2px 0 rgba(20, 20, 20, 0.35);
+    inset -2px -2px 0 rgba(0, 0, 0, 0.3);
   transition:
     transform 0.12s steps(2, end),
-    background-color 0.12s steps(2, end),
-    box-shadow 0.12s steps(2, end);
+    background-color 0.12s steps(2, end);
 }
 
 .femri-companion__action:hover {
   background: #165c2e;
   transform: translate(-1px, -1px);
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.26),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.3),
-    3px 3px 0 rgba(20, 20, 20, 0.4);
 }
 
 .femri-companion__action:focus-visible {
@@ -293,8 +338,61 @@
     gap: 8px;
   }
 
+  .femri-companion--clear-roulette {
+    right: 162px;
+  }
+
+  .femri-companion--left {
+    left: 12px;
+    right: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .femri-companion--left .femri-companion__bubble::before {
+    left: 34px;
+    right: auto;
+    bottom: -15px;
+    width: 18px;
+    height: 15px;
+    clip-path: polygon(
+      0 0,
+      18px 0,
+      18px 5px,
+      15px 5px,
+      15px 10px,
+      12px 10px,
+      12px 15px,
+      6px 15px,
+      6px 10px,
+      3px 10px,
+      3px 5px,
+      0 5px
+    );
+  }
+
+  .femri-companion--left .femri-companion__bubble::after {
+    left: 37px;
+    right: auto;
+    bottom: -9px;
+    width: 12px;
+    height: 9px;
+    clip-path: polygon(
+      0 0,
+      12px 0,
+      12px 3px,
+      9px 3px,
+      9px 6px,
+      6px 6px,
+      6px 9px,
+      3px 9px,
+      3px 3px,
+      0 3px
+    );
+  }
+
   .femri-companion__bubble {
-    width: min(290px, calc(100vw - 24px));
+    width: min(260px, calc(100vw - 180px));
     margin-bottom: 0;
   }
 

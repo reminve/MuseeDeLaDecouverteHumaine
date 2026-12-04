@@ -4,7 +4,7 @@ import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
-import { getFloor } from './data/floors'
+import { getFloor, type Invention } from './data/floors'
 import MuseePage from './pages/MuseePage'
 import femri1 from '../femri1.png'
 import femri2 from '../femri2.png'
@@ -21,12 +21,120 @@ const ELEVATOR_DOOR_CLOSE_MS = 650
 const INTRO_ELEVATOR_EXTRACTION_MS = 4400
 const INTRO_AUTO_OPEN_DELAY_MS = 5500
 const FLOOR_ELEVATOR_MS = 1500
+const IDLE_TIMEOUT_MS = 30000
 
 const FEMRI_INTRO_MESSAGE =
   "Salut, moi c'est Femri ! Bienvenue au Musée de la Découverte Humaine, bâti en un peu moins de 15h22 par les ingénieux Rémi, Yanis et Matthieu. Utilisez la molette de votre souris pour voyager d'époque en époque !"
 
 const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
 const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
+
+const FEMRI_IDLE_LINES: ReadonlyArray<{
+  text: (year: number) => string
+  avatars: string[]
+}> = [
+  {
+    text: () => "Eh oh… t'es toujours là ?",
+    avatars: [femri2],
+  },
+  {
+    text: () => "Hey, c'est bizarre… plus rien ne bouge depuis un moment.",
+    avatars: [femri2],
+  },
+  {
+    text: () => "Allô ? Y'a quelqu'un derrière l'écran ?",
+    avatars: [femri5],
+  },
+  {
+    text: (y) => `Tu fais une sieste ou tu es resté bloqué en ${y} ?`,
+    avatars: [femri5],
+  },
+  {
+    text: () => "Je ne voudrais pas te presser, mais j'ai un os à ronger moi…",
+    avatars: [femri3],
+  },
+  {
+    text: () => 'Bon… je m’appuie sur le panneau en t’attendant alors.',
+    avatars: [femri5],
+  },
+  {
+    text: () => 'Psst… bouge la souris que je sache que tu es encore là !',
+    avatars: [femri2],
+  },
+]
+
+const FEMRI_RETURN_LINES: ReadonlyArray<{
+  text: string
+  avatars: string[]
+}> = [
+  {
+    text: "Ah ! Je croyais t'avoir perdu dans une faille temporelle !",
+    avatars: [femri1],
+  },
+  {
+    text: "Ouf, te revoilà ! J'allais lancer une alerte au musée…",
+    avatars: [femri1],
+  },
+  {
+    text: "Aaah, te voilà ! J'ai failli me sentir tout seul sur mon socle.",
+    avatars: [femri3],
+  },
+  {
+    text: "Haha, tu m'as fait peur ! Allez, on reprend la visite ?",
+    avatars: [femri4],
+  },
+  {
+    text: "De retour ! Tu vois, j'ai gardé l'époque bien au chaud.",
+    avatars: [femri1],
+  },
+]
+
+const FEMRI_WRONG_EXCLAMATIONS = [
+  'Aïe, raté !',
+  'Oups, pas tout à fait !',
+  'Oh là là, presque !',
+  'Aïe aïe aïe, loupé !',
+  'Mince, pas celle-là !',
+]
+
+const FEMRI_WRONG_EXPLANATIONS: Record<string, string> = {
+  smartphone:
+    "Avant 2007 et l'iPhone, on tapait encore sur un bon vieux clavier à touches.",
+  'deep-learning':
+    "En 2012, AlexNet a révolutionné l'IA en reconnaissant des images avec une précision inédite.",
+  crispr:
+    "CRISPR-Cas9 sert de ciseaux génétiques capables de découper et modifier l'ADN.",
+  higgs:
+    'Le boson de Higgs a été observé en 2012 au CERN, dans le grand collisionneur près de Genève.',
+  'reusable-rocket':
+    "En 2015, le premier étage de la Falcon 9 a marqué l'histoire en revenant se poser à la verticale.",
+  'black-hole':
+    'Les astronomes ont relié des radiotélescopes partout sur Terre pour former un télescope géant virtuel.',
+  mrna:
+    'Un vaccin à ARN messager donne à nos cellules les instructions pour fabriquer une protéine du virus.',
+  jwst:
+    'Le télescope James Webb observe à 1,5 million de kilomètres de la Terre, bien au froid.',
+  'generative-ai':
+    "ChatGPT a battu tous les records en atteignant 100 millions d'utilisateurs en environ 2 mois.",
+  fusion:
+    'La fusion nucléaire vise à reproduire la réaction qui alimente le Soleil et les étoiles.',
+}
+
+function getWrongAnswerExplanation(invention: Invention): string {
+  const custom = FEMRI_WRONG_EXPLANATIONS[invention.id]
+  if (custom) return custom
+  const firstSentence = invention.text.split(/(?<=[.!?])\s+/)[0] ?? invention.text
+  return firstSentence
+}
+
+function pickRandomIndex(length: number, exclude: number): number {
+  if (length <= 1) return 0
+  let idx = Math.floor(Math.random() * length)
+  if (idx === exclude) {
+    idx = (idx + 1 + Math.floor(Math.random() * (length - 1))) % length
+  }
+  return idx
+}
 
 function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
   const floor = getFloor(year)
@@ -88,21 +196,45 @@ function App() {
   const [extractionDurationMs, setExtractionDurationMs] = useState(
     INTRO_ELEVATOR_EXTRACTION_MS,
   )
+  const [quizOpen, setQuizOpen] = useState(false)
 
   const initialGuide = startsDirectlyOnMuseum
     ? getMuseumGuideLine(2006)
     : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
-  const [guideMessage, setGuideMessage] = useState<string | null>(
-    initialGuide.message,
-  )
-  const [guideAvatars, setGuideAvatars] = useState<string[]>(
-    initialGuide.avatars,
-  )
+  const [guideState, setGuideState] = useState<{
+    message: string | null
+    avatars: string[]
+    key: number
+  }>({
+    message: initialGuide.message,
+    avatars: initialGuide.avatars,
+    key: 0,
+  })
 
   const dropTimerRef = useRef<number | undefined>(undefined)
   const floorTimerRef = useRef<number | undefined>(undefined)
   const autoOpenTimerRef = useRef<number | undefined>(undefined)
   const pageYearTimerRef = useRef<number | undefined>(undefined)
+  const idleTimerRef = useRef<number | undefined>(undefined)
+  const isIdleRef = useRef(false)
+  const lastIdleIdxRef = useRef(-1)
+  const lastReturnIdxRef = useRef(-1)
+  const lastWrongIdxRef = useRef(-1)
+  const hadActiveQuizRef = useRef(false)
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
+  const yearRef = useRef(year)
+
+  useEffect(() => {
+    yearRef.current = year
+  }, [year])
+
+  const showGuideLine = useCallback((message: string | null, avatars: string[]) => {
+    setGuideState((prev) => ({
+      message,
+      avatars,
+      key: prev.key + 1,
+    }))
+  }, [])
 
   const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
@@ -171,11 +303,10 @@ function App() {
   const handleGlitchDone = useCallback(() => {
     setPhase('elevator-closing')
     setExtractionDurationMs(INTRO_ELEVATOR_EXTRACTION_MS)
-    setGuideAvatars(FEMRI_INTRO_AVATARS)
-    setGuideMessage(FEMRI_INTRO_MESSAGE)
+    showGuideLine(FEMRI_INTRO_MESSAGE, FEMRI_INTRO_AVATARS)
     setElevatorProgress(0)
     setElevatorLoading(true)
-  }, [])
+  }, [showGuideLine])
 
   useEffect(() => {
     if (phase !== 'elevator-closing') return
@@ -193,11 +324,12 @@ function App() {
 
       if (roulettePhase !== 'interactive') return
 
+      isIdleRef.current = false
+      setQuizOpen(false)
       clearTimers()
       setRoulettePhase('floor-transition')
       const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
-      setGuideAvatars([pose])
-      setGuideMessage(`Direction l'époque ${nextYear}…`)
+      showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
       setExtractionDurationMs(FLOOR_ELEVATOR_MS - ELEVATOR_DOOR_CLOSE_MS)
       setElevatorProgress(0)
       setElevatorLoading(true)
@@ -214,7 +346,7 @@ function App() {
         setRoulettePhase('opening-doors')
       }, FLOOR_ELEVATOR_MS)
     },
-    [clearTimers, roulettePhase],
+    [clearTimers, roulettePhase, showGuideLine],
   )
 
   const handleYearCommit = useCallback(
@@ -240,16 +372,125 @@ function App() {
     [clearTimers, openElevatorDoors, roulettePhase],
   )
 
+  const handleActiveInventionChange = useCallback(
+    (invention: Invention | null) => {
+      setQuizOpen(invention !== null)
+      if (invention !== null) {
+        hadActiveQuizRef.current = true
+        showGuideLine(null, [femri2])
+      } else if (hadActiveQuizRef.current) {
+        hadActiveQuizRef.current = false
+        showGuideLine(null, [femri4])
+      }
+    },
+    [showGuideLine],
+  )
+
+  const handleWrongAnswer = useCallback(
+    (invention: Invention) => {
+      const idx = pickRandomIndex(
+        FEMRI_WRONG_EXCLAMATIONS.length,
+        lastWrongIdxRef.current,
+      )
+      lastWrongIdxRef.current = idx
+      const exclamation = FEMRI_WRONG_EXCLAMATIONS[idx]
+      const explanation = getWrongAnswerExplanation(invention)
+      showGuideLine(`${exclamation} ${explanation}`, [femri2, femri3])
+    },
+    [showGuideLine],
+  )
+
   const handleElevatorComplete = useCallback(() => {
     setElevatorProgress(null)
     setRoulettePhase('interactive')
+    isIdleRef.current = false
     const line = getMuseumGuideLine(year)
-    setGuideMessage(line.message)
-    setGuideAvatars(line.avatars)
-  }, [year])
+    showGuideLine(line.message, line.avatars)
+  }, [showGuideLine, year])
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
+
+  useEffect(() => {
+    if (!isMuseum || !isInteractive) {
+      isIdleRef.current = false
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = undefined
+      }
+      return
+    }
+
+    const scheduleIdle = () => {
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+      }
+      idleTimerRef.current = window.setTimeout(() => {
+        isIdleRef.current = true
+        const idx = pickRandomIndex(
+          FEMRI_IDLE_LINES.length,
+          lastIdleIdxRef.current,
+        )
+        lastIdleIdxRef.current = idx
+        const entry = FEMRI_IDLE_LINES[idx]
+        showGuideLine(entry.text(yearRef.current), entry.avatars)
+        scheduleIdle()
+      }, IDLE_TIMEOUT_MS)
+    }
+
+    const handleActivity = () => {
+      if (isIdleRef.current) {
+        isIdleRef.current = false
+        const idx = pickRandomIndex(
+          FEMRI_RETURN_LINES.length,
+          lastReturnIdxRef.current,
+        )
+        lastReturnIdxRef.current = idx
+        const entry = FEMRI_RETURN_LINES[idx]
+        showGuideLine(entry.text, entry.avatars)
+      }
+      scheduleIdle()
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const prev = lastPointerRef.current
+      if (prev) {
+        const dist = Math.hypot(event.clientX - prev.x, event.clientY - prev.y)
+        if (dist < 8) return
+      }
+      lastPointerRef.current = { x: event.clientX, y: event.clientY }
+      handleActivity()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleActivity()
+      }
+    }
+
+    scheduleIdle()
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    window.addEventListener('pointerdown', handleActivity, { passive: true })
+    window.addEventListener('keydown', handleActivity)
+    window.addEventListener('wheel', handleActivity, { passive: true })
+    window.addEventListener('touchstart', handleActivity, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = undefined
+      }
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerdown', handleActivity)
+      window.removeEventListener('keydown', handleActivity)
+      window.removeEventListener('wheel', handleActivity)
+      window.removeEventListener('touchstart', handleActivity)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [isInteractive, isMuseum, showGuideLine])
+
   const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
   const isIntroSequence =
     roulettePhase === 'intro' ||
@@ -270,7 +511,12 @@ function App() {
   let pageContent: React.ReactNode
   if (isMuseum) {
     pageContent = (
-      <MuseePage year={pageYear} onChangeYear={handleUserYearChange} />
+      <MuseePage
+        year={pageYear}
+        onChangeYear={handleUserYearChange}
+        onWrongAnswer={handleWrongAnswer}
+        onActiveInventionChange={handleActiveInventionChange}
+      />
     )
   } else if (phase === 'elevator-closing') {
     pageContent = (
@@ -322,13 +568,16 @@ function App() {
       )}
       <FemriGuide
         visible={isFemriVisible}
-        message={guideMessage}
-        avatars={guideAvatars}
+        message={guideState.message}
+        messageKey={guideState.key}
+        avatars={guideState.avatars}
         actionLabel={
           roulettePhase === 'ready-intro' ? 'Entrer dans le musée →' : undefined
         }
         onAction={openElevatorDoors}
         dismissible={isInteractive}
+        clearRightTimeline={showRoulette}
+        side={quizOpen ? 'left' : 'right'}
       />
     </>
   )
