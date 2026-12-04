@@ -43,6 +43,29 @@
           }
         },
         {
+          "id": "nuit-de-l-info",
+          "year": 2007,
+          "image": "nuit-de-l-info.png",
+          "infoOnly": true,
+          "special": "nuit-info",
+          "name": {
+            "fr": "La Nuit de l'Info"
+          },
+          "question": {
+            "fr": ""
+          },
+          "options": {
+            "fr": []
+          },
+          "answer": 0,
+          "text": {
+            "fr": "Née en 2007, La Nuit de l'Info est un défi national réunissant chaque année des milliers d'étudiants en informatique, du coucher au lever du soleil, pour imaginer et coder en équipe une application web autour d'un sujet national et de défis partenaires — exactement comme ce musée !"
+          },
+          "femri": {
+            "fr": []
+          }
+        },
+        {
           "id": "bitcoin-blockchain",
           "year": 2009,
           "image": "bitcoin-blockchain.png",

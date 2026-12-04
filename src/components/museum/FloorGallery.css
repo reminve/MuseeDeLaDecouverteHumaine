@@ -190,6 +190,69 @@
   color: var(--base);
 }
 
+.exhibit--nuit-info {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(240, 196, 25, 0.16) 0%, transparent 56%),
+    radial-gradient(2px 2px at 14% 22%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 84% 18%, #f0c419 50%, transparent 51%),
+    radial-gradient(2px 2px at 22% 76%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 88% 68%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 72% 30%, #f0c419 50%, transparent 51%),
+    radial-gradient(2px 2px at 30% 16%, #fff 50%, transparent 51%),
+    linear-gradient(180deg, #0b1829 0%, #163047 65%, #1d3c52 100%);
+  border-inline: 6px solid #f0c419;
+}
+
+.exhibit--nuit-info .exhibit__frame {
+  border-color: #f0c419;
+  background: #0d1d30;
+}
+
+.exhibit--nuit-info .exhibit__frame:focus-visible {
+  outline-color: #f0c419;
+}
+
+.exhibit--nuit-info .exhibit__mat {
+  padding: 14px;
+}
+
+.exhibit--nuit-info .exhibit__image {
+  object-fit: contain;
+  background: #0d1d30;
+}
+
+.exhibit--nuit-info .exhibit__label {
+  background: #0d1d30;
+  color: #ffffff;
+  border: 3px solid #f0c419;
+}
+
+.exhibit--nuit-info .exhibit__year {
+  color: #f0c419;
+}
+
+.dialog--nuit-info {
+  background: #0d1d30;
+  color: #f4f7fa;
+  border-color: #f0c419;
+}
+
+.dialog--nuit-info .dialog__year,
+.dialog--nuit-info .dialog__close {
+  color: #f0c419;
+}
+
+.dialog--nuit-info .dialog__done {
+  background: #f0c419;
+  color: #0b1829;
+}
+
+.dialog--nuit-info .dialog__done:hover,
+.dialog--nuit-info .dialog__done:focus-visible {
+  background: #ffd84d;
+  outline-color: #f0c419;
+}
+
 /* ---------- Boîte de dialogue ---------- */
 .dialog {
   position: absolute;

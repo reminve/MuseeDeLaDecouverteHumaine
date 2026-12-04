@@ -21,6 +21,8 @@ type RawInvention = {
   year: number
   /** Nom de fichier dans `src/assets/discoveries/`, ou null pour le placeholder. */
   image: string | null
+  infoOnly?: boolean
+  special?: string
   credit?: Credit
   name: Localized<string>
   question: Localized<string>
@@ -64,6 +66,8 @@ export type Invention = {
   name: string
   /** URL de l'illustration ; absente = placeholder. */
   image?: string
+  infoOnly?: boolean
+  special?: string
   credit?: Credit
   question: string
   options: string[]
@@ -124,6 +128,8 @@ export const FLOORS: Floor[] = raw.floors.map((f) => ({
     id: i.id,
     year: i.year,
     image: resolveImage(i.image, i.id),
+    infoOnly: i.infoOnly,
+    special: i.special,
     credit: i.credit,
     name: pick(i.name, i.id),
     question: pick(i.question, i.id),
