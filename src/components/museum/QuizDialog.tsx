@@ -44,6 +44,9 @@ export default function QuizDialog({ invention, chosen, onAnswer, onClose }: Pro
               : `Pas tout à fait : la bonne réponse était « ${invention.options[invention.answer]} ».`}
           </p>
           <p className="dialog__text">{invention.text}</p>
+          <button type="button" className="dialog__done" onClick={onClose}>
+            Continuer la visite
+          </button>
         </div>
       )}
     </div>

@@ -6,8 +6,10 @@
   --frame: #3b3b3b;
   --ink: #222;
   --muted: #666;
+  --night: #1e3c4b;
   --font: 'Jersey 25', monospace;
-  --shadow: 6px 6px 0 rgba(0, 0, 0, 0.12);
+  /* Test sans ombres. Pour les remettre : 6px 6px 0 rgba(0, 0, 0, 0.12) */
+  --shadow: none;
 
   position: relative;
   width: 100%;
@@ -24,6 +26,7 @@
   height: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+  background: var(--wall);
   scrollbar-width: none;
 }
 .floor__scroller::-webkit-scrollbar {
@@ -33,9 +36,11 @@
 /* Mur à bandes unies + soubassement uni */
 .floor__track {
   display: flex;
+  transform-origin: 0 0;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   height: 100%;
   width: max-content;
-  padding-right: 160px; /* place pour la roulette des années */
+  padding-right: 120px;
   background:
     linear-gradient(to top, var(--base) 0 12%, transparent 12%),
     repeating-linear-gradient(90deg, var(--wall) 0 64px, var(--stripe) 64px 128px);
@@ -87,7 +92,8 @@
 
 /* ---------- Œuvres ---------- */
 .exhibit {
-  width: 460px;
+  position: relative;
+  width: 560px;
   gap: 16px;
 }
 
@@ -108,6 +114,15 @@
 .exhibit__mat {
   display: block;
   padding: 20px;
+}
+
+.exhibit__picture {
+  position: relative;
+  display: block;
+}
+.exhibit__hotspot {
+  position: absolute;
+  inset: 15%;
 }
 
 .exhibit__image,
@@ -149,18 +164,36 @@
 
 /* ---------- Boîte de dialogue ---------- */
 .dialog {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
+  position: absolute;
+  top: 50%;
+  right: 48px;
   z-index: 50;
-  width: min(580px, calc(100vw - 48px));
+  width: clamp(320px, 34vw, 460px);
+  max-height: calc(100% - 200px);
+  overflow-y: auto;
   padding: 20px 24px;
   background: #fff;
   color: var(--ink);
   font-family: var(--font);
   border: 4px solid var(--frame);
   box-shadow: var(--shadow);
-  transform: translateX(-50%);
+  transform: translateY(-40%);
+  animation: dialog-in 0.3s ease-out 0.35s backwards;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-40%) translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor__track {
+    transition: none;
+  }
+  .dialog {
+    animation: none;
+  }
 }
 
 .dialog__header {
@@ -228,7 +261,162 @@
   color: #b04a2f;
 }
 .dialog__text {
-  margin: 0;
+  margin: 0 0 14px;
   font-size: 22px;
   line-height: 1.25;
+}
+
+/* ---------- Jauge de sortie (fin d'étage) ---------- */
+.floor__leave {
+  height: 10px;
+  margin-top: 10px;
+  background: #e4e4e4;
+}
+.floor__leave-bar {
+  display: block;
+  height: 100%;
+  background: var(--base);
+  transition: width 0.15s linear;
+}
+
+/* ---------- Frise de l'étage (en haut) ---------- */
+.timeline {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: min(900px, calc(100% - 48px));
+  padding: 8px 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+  font-family: var(--font);
+}
+.timeline__readout {
+  font-size: 40px;
+  line-height: 1;
+  min-width: 4ch;
+}
+.timeline__ruler {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+}
+.timeline__tick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.timeline__bar {
+  width: 4px;
+  height: 12px;
+  background: currentColor;
+}
+.timeline__tick:hover,
+.timeline__tick:focus-visible,
+.timeline__tick--active {
+  color: var(--ink);
+  outline: none;
+}
+.timeline__tick--active .timeline__bar {
+  height: 20px;
+}
+.timeline__marker {
+  position: absolute;
+  top: -8px;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--base);
+}
+/* ---------- Bancs ---------- */
+.bench {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  width: 240px;
+  height: 46px;
+  transform: translateX(-50%);
+}
+.bench__seat {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 16px;
+  background: #6e4f36;
+  box-shadow: var(--shadow);
+}
+.bench__leg {
+  position: absolute;
+  top: 16px;
+  width: 16px;
+  height: 30px;
+  background: #3b3b3b;
+}
+.bench__leg:nth-child(2) {
+  left: 20px;
+}
+.bench__leg:nth-child(3) {
+  right: 20px;
+}
+
+/* ---------- Fausses fenêtres ---------- */
+.bay {
+  width: 240px;
+}
+.window {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 150px;
+  height: 210px;
+  padding: 10px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.window__pane {
+  background-color: var(--night);
+  /* Quelques étoiles, en aplats carrés */
+  background-image:
+    linear-gradient(#fff, #fff), linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+}
+.window__pane:nth-child(1) { background-position: 20% 30%, 70% 70%, 110% 110%; }
+.window__pane:nth-child(2) { background-position: 60% 20%, 25% 75%, 110% 110%; }
+.window__pane:nth-child(3) { background-position: 75% 35%, 110% 110%, 110% 110%; }
+.window__pane:nth-child(4) { background-position: 30% 50%, 80% 85%, 110% 110%; }
+.window__sill {
+  width: 176px;
+  height: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.dialog__done {
+  padding: 8px 14px;
+  border: none;
+  background: var(--base);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.dialog__done:hover,
+.dialog__done:focus-visible {
+  background: var(--frame);
+  outline: none;
 }

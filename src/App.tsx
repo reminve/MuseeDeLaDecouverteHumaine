@@ -4,6 +4,7 @@ import ChatPage from './components/ChatPage'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
 import MuseePage from './pages/MuseePage'
+import { getFloor } from './data/floors'
 import './App.css'
 
 const THINKING_MS = 1500
@@ -49,6 +50,9 @@ function App() {
 
   const [year, setYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
   const [liveYear, setLiveYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
+  // Année de l'étage affiché derrière les portes : ne change qu'une fois les
+  // portes de l'ascenseur fermées (l'intro arrive toujours en 2006).
+  const [pageYear, setPageYear] = useState(2006)
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
     startsDirectlyOnMuseum ? 'interactive' : 'intro',
   )
@@ -61,6 +65,7 @@ function App() {
 
   const dropTimerRef = useRef<number | undefined>(undefined)
   const floorTimerRef = useRef<number | undefined>(undefined)
+  const pageYearTimerRef = useRef<number | undefined>(undefined)
 
   const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
@@ -70,6 +75,10 @@ function App() {
     if (floorTimerRef.current !== undefined) {
       window.clearTimeout(floorTimerRef.current)
       floorTimerRef.current = undefined
+    }
+    if (pageYearTimerRef.current !== undefined) {
+      window.clearTimeout(pageYearTimerRef.current)
+      pageYearTimerRef.current = undefined
     }
   }, [])
 
@@ -144,6 +153,12 @@ function App() {
       setElevatorProgress(0)
       setElevatorLoading(true)
 
+      // On change d'étage seulement quand les portes sont fermées.
+      pageYearTimerRef.current = window.setTimeout(() => {
+        pageYearTimerRef.current = undefined
+        setPageYear(nextYear)
+      }, ELEVATOR_DOOR_CLOSE_MS)
+
       floorTimerRef.current = window.setTimeout(() => {
         floorTimerRef.current = undefined
         setElevatorProgress(100)
@@ -181,6 +196,9 @@ function App() {
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
+  // Sur un étage construit, la frise de l'étage (en haut) remplace la roulette ;
+  // la roulette reste visible à droite pendant les trajets en ascenseur.
+  const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||
@@ -200,7 +218,7 @@ function App() {
 
   let pageContent: React.ReactNode
   if (isMuseum) {
-    pageContent = <MuseePage year={year} />
+    pageContent = <MuseePage year={pageYear} onChangeYear={handleUserYearChange} />
   } else if (phase === 'elevator-closing') {
     pageContent = (
       <div style={{ width: '100%', height: '100%', background: '#fff' }} />
@@ -231,22 +249,24 @@ function App() {
         label={String(liveYear)}
         onComplete={handleElevatorComplete}
       />
-      <aside className="roulette-overlay" aria-label="Horodatage chronologique">
-        <YearRoulette
-          minYear={2006}
-          maxYear={maxYear}
-          value={year}
-          onChange={handleUserYearChange}
-          onYearCommit={handleYearCommit}
-          onDisplayYearChange={setLiveYear}
-          interactive={isInteractive}
-          surface={rouletteSurface}
-          spinDurationMs={spinDurationMs}
-          showGrid={false}
-          globalWheel
-          ariaLabel="Sélecteur d'année"
-        />
-      </aside>
+      {showRoulette && (
+        <aside className="roulette-overlay" aria-label="Horodatage chronologique">
+          <YearRoulette
+            minYear={2006}
+            maxYear={maxYear}
+            value={year}
+            onChange={handleUserYearChange}
+            onYearCommit={handleYearCommit}
+            onDisplayYearChange={setLiveYear}
+            interactive={isInteractive}
+            surface={rouletteSurface}
+            spinDurationMs={spinDurationMs}
+            showGrid={false}
+            globalWheel
+            ariaLabel="Sélecteur d'année"
+          />
+        </aside>
+      )}
     </>
   )
 }

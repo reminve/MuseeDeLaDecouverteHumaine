@@ -91,3 +91,11 @@ export const FLOOR_1: Floor = {
     },
   ],
 }
+
+/** Étages construits, dans l'ordre. */
+export const FLOORS: Floor[] = [FLOOR_1]
+
+/** Étage correspondant à une année, ou null s'il n'est pas encore construit. */
+export function getFloor(year: number): Floor | null {
+  return FLOORS.find((f) => year >= f.from && year <= f.to) ?? null
+}
