@@ -4,7 +4,7 @@ import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
-import { FLOOR_1 } from './data/floors'
+import { getFloor } from './data/floors'
 import MuseePage from './pages/MuseePage'
 import femri1 from '../femri1.png'
 import femri2 from '../femri2.png'
@@ -29,9 +29,10 @@ const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
 const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
 
 function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
-  if (year >= FLOOR_1.from && year <= FLOOR_1.to) {
+  const floor = getFloor(year)
+  if (floor) {
     return {
-      message: `Étage ${FLOOR_1.number} (${year}) — ${FLOOR_1.title} ! Cliquez sur les cadres pour explorer, ou scrollez pour voyager dans le temps.`,
+      message: `Étage ${floor.number} (${year}) — ${floor.title} ! Cliquez sur les cadres pour explorer, ou changez d'époque.`,
       avatars: [femri4],
     }
   }
@@ -77,6 +78,7 @@ function App() {
 
   const [year, setYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
   const [liveYear, setLiveYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
+  const [pageYear, setPageYear] = useState(2006)
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
     startsDirectlyOnMuseum ? 'interactive' : 'intro',
   )
@@ -100,6 +102,7 @@ function App() {
   const dropTimerRef = useRef<number | undefined>(undefined)
   const floorTimerRef = useRef<number | undefined>(undefined)
   const autoOpenTimerRef = useRef<number | undefined>(undefined)
+  const pageYearTimerRef = useRef<number | undefined>(undefined)
 
   const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
@@ -113,6 +116,10 @@ function App() {
     if (autoOpenTimerRef.current !== undefined) {
       window.clearTimeout(autoOpenTimerRef.current)
       autoOpenTimerRef.current = undefined
+    }
+    if (pageYearTimerRef.current !== undefined) {
+      window.clearTimeout(pageYearTimerRef.current)
+      pageYearTimerRef.current = undefined
     }
   }, [])
 
@@ -195,6 +202,11 @@ function App() {
       setElevatorProgress(0)
       setElevatorLoading(true)
 
+      pageYearTimerRef.current = window.setTimeout(() => {
+        pageYearTimerRef.current = undefined
+        setPageYear(nextYear)
+      }, ELEVATOR_DOOR_CLOSE_MS)
+
       floorTimerRef.current = window.setTimeout(() => {
         floorTimerRef.current = undefined
         setElevatorProgress(100)
@@ -238,6 +250,7 @@ function App() {
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
+  const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||
@@ -252,12 +265,13 @@ function App() {
         : undefined
 
   const isFemriVisible = phase === 'elevator-closing' || isMuseum
-
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
   if (isMuseum) {
-    pageContent = <MuseePage year={year} />
+    pageContent = (
+      <MuseePage year={pageYear} onChangeYear={handleUserYearChange} />
+    )
   } else if (phase === 'elevator-closing') {
     pageContent = (
       <div style={{ width: '100%', height: '100%', background: '#fff' }} />
@@ -288,22 +302,24 @@ function App() {
         label={String(liveYear)}
         onComplete={handleElevatorComplete}
       />
-      <aside className="roulette-overlay" aria-label="Horodatage chronologique">
-        <YearRoulette
-          minYear={2006}
-          maxYear={maxYear}
-          value={year}
-          onChange={handleUserYearChange}
-          onYearCommit={handleYearCommit}
-          onDisplayYearChange={setLiveYear}
-          interactive={isInteractive}
-          surface={rouletteSurface}
-          spinDurationMs={spinDurationMs}
-          showGrid={false}
-          globalWheel
-          ariaLabel="Sélecteur d'année"
-        />
-      </aside>
+      {showRoulette && (
+        <aside className="roulette-overlay" aria-label="Horodatage chronologique">
+          <YearRoulette
+            minYear={2006}
+            maxYear={maxYear}
+            value={year}
+            onChange={handleUserYearChange}
+            onYearCommit={handleYearCommit}
+            onDisplayYearChange={setLiveYear}
+            interactive={isInteractive}
+            surface={rouletteSurface}
+            spinDurationMs={spinDurationMs}
+            showGrid={false}
+            globalWheel
+            ariaLabel="Sélecteur d'année"
+          />
+        </aside>
+      )}
       <FemriGuide
         visible={isFemriVisible}
         message={guideMessage}

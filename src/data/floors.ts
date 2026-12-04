@@ -91,3 +91,91 @@ export const FLOOR_1: Floor = {
     },
   ],
 }
+
+export const FLOOR_2: Floor = {
+  number: 2,
+  from: 2016,
+  to: 2025,
+  title: "Voir l'invisible",
+  inventions: [
+    {
+      id: 'black-hole',
+      year: 2019,
+      name: "L'image d'un trou noir",
+      question: 'Comment les astronomes ont-ils réussi à photographier un trou noir ?',
+      options: [
+        'Avec un satellite envoyé jusqu’au trou noir',
+        'En reliant des radiotélescopes du monde entier',
+        'Avec un seul télescope géant en orbite',
+      ],
+      answer: 1,
+      text:
+        "En avril 2019, l'Event Horizon Telescope dévoile la première image d'un trou noir, " +
+        'au cœur de la galaxie M87, à 55 millions d’années-lumière. ' +
+        "Des radiotélescopes répartis sur plusieurs continents ont observé ensemble, comme un œil virtuel de la taille de la Terre.",
+    },
+    {
+      id: 'mrna',
+      year: 2020,
+      name: 'Les vaccins à ARN messager',
+      question: 'Que contient un vaccin à ARN messager ?',
+      options: [
+        'Le virus, affaibli',
+        'Des instructions pour que nos cellules fabriquent une protéine du virus',
+        'Des anticorps déjà prêts',
+      ],
+      answer: 1,
+      text:
+        "Face à la Covid-19, des vaccins à ARN messager sont mis au point en moins d'un an. " +
+        "Ils apprennent à nos cellules à reconnaître le virus sans jamais l'y exposer. " +
+        'Katalin Karikó et Drew Weissman, pionniers de cette technique, reçoivent le prix Nobel de médecine 2023.',
+    },
+    {
+      id: 'jwst',
+      year: 2021,
+      name: 'Le télescope James Webb',
+      question: 'Où se trouve le télescope spatial James Webb ?',
+      options: [
+        'En orbite autour de la Terre, comme Hubble',
+        'À 1,5 million de kilomètres de la Terre',
+        'Posé sur la Lune',
+      ],
+      answer: 1,
+      text:
+        'Lancé le 25 décembre 2021, James Webb observe l’Univers en infrarouge grâce à un miroir de 6,5 mètres. ' +
+        'Loin de la Terre, à l’abri de la chaleur du Soleil, il photographie des galaxies nées peu après le Big Bang.',
+    },
+    {
+      id: 'generative-ai',
+      year: 2022,
+      name: "L'IA générative grand public",
+      question: 'Combien de temps a-t-il fallu à ChatGPT pour atteindre 100 millions d’utilisateurs ?',
+      options: ['Environ 2 mois', 'Environ 2 ans', 'Environ 10 ans'],
+      answer: 0,
+      text:
+        'Lancé fin novembre 2022, ChatGPT permet à chacun de dialoguer avec une IA en langage courant. ' +
+        "Il devient l'application grand public à la croissance la plus rapide de son époque : " +
+        "l'IA générative entre dans les écoles, les bureaux et les foyers.",
+    },
+    {
+      id: 'fusion',
+      year: 2022,
+      name: 'Le gain net en fusion nucléaire',
+      question: 'Quelle source d’énergie la fusion nucléaire cherche-t-elle à reproduire ?',
+      options: ['Celle des volcans', 'Celle du Soleil et des étoiles', 'Celle des centrales nucléaires actuelles'],
+      answer: 1,
+      text:
+        'Le 5 décembre 2022, aux États-Unis, 192 lasers compriment une minuscule capsule de combustible : ' +
+        "la réaction de fusion libère plus d'énergie que les lasers n'en ont apporté. " +
+        'Une première historique vers une énergie propre et quasi illimitée.',
+    },
+  ],
+}
+
+/** Étages construits, dans l'ordre. */
+export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2]
+
+/** Étage correspondant à une année, ou null s'il n'est pas encore construit. */
+export function getFloor(year: number): Floor | null {
+  return FLOORS.find((f) => year >= f.from && year <= f.to) ?? null
+}

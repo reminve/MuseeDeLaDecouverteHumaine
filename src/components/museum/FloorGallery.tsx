@@ -1,51 +1,229 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Floor, Invention } from '../../data/floors'
+import FloorTimeline from './FloorTimeline'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
 
 type Props = {
   floor: Floor
+  /** Demande à l'ascenseur d'aller à une autre année (étage). */
+  onChangeYear: (year: number) => void
 }
+
+type Zoom = { scale: number; x: number; y: number }
+
+/** Doit correspondre au CSS de `.dialog` : marge à droite et largeur. */
+const DIALOG_RIGHT = 48
+const DIALOG_GAP = 32
+const dialogWidth = (w: number) => Math.min(460, Math.max(320, w * 0.34))
+const TARGET_Y = 0.48
+const MAX_SCALE = 2.2
+/** Délai après une fermeture pendant lequel le survol ne rouvre rien. */
+const REOPEN_COOLDOWN_MS = 500
+/** Sur les derniers pixels de l'étage, le défilement ralentit. */
+const SLOW_ZONE_PX = 500
+const MIN_SPEED = 0.3
+/** Molette à cumuler en butée de fin d'étage pour monter à l'étage suivant. */
+const LEAVE_THRESHOLD = 900
+/** Sans molette pendant ce délai, la jauge de sortie retombe. */
+const LEAVE_RESET_MS = 900
 
 /**
  * Un étage du musée vu de face : la molette fait défiler l'étage
- * horizontalement. Survoler un cadre ouvre la boîte de dialogue.
+ * horizontalement. Survoler un cadre zoome dessus (cadre à gauche)
+ * et ouvre la question à droite.
  */
-export default function FloorGallery({ floor }: Props) {
+export default function FloorGallery({ floor, onChangeYear }: Props) {
+  const floorRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const coolingDown = useRef(false)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [zoom, setZoom] = useState<Zoom | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
+  const [position, setPosition] = useState<number>(floor.from)
+  // Jauge (0 -> 1) de sortie vers l'étage supérieur, remplie en scrollant en fin d'étage.
+  const [leaving, setLeaving] = useState(0)
+  const leaveTimer = useRef<number | undefined>(undefined)
+  const leftFloor = useRef(false)
+  const leaveAmount = useRef(0)
 
-  // Molette -> défilement horizontal. On arrête la propagation pour que la
-  // roulette des années (écoute globale sur window) ne change pas d'étage.
-  useEffect(() => {
+  /**
+   * Points de repère « défilement -> année » : début de l'étage, chaque œuvre
+   * centrée à l'écran, fin de l'étage. Entre deux repères, on interpole.
+   */
+  function anchors(): [number, number][] {
+    const el = scrollerRef.current
+    if (!el) return []
+    const max = el.scrollWidth - el.clientWidth
+    const points: [number, number][] = [[0, floor.from]]
+    el.querySelectorAll<HTMLElement>('.exhibit').forEach((ex) => {
+      const at = ex.offsetLeft + ex.offsetWidth / 2 - el.clientWidth / 2
+      points.push([Math.min(max, Math.max(0, at)), Number(ex.dataset.year)])
+    })
+    points.push([max, floor.to])
+    return points
+  }
+
+  function updatePosition() {
     const el = scrollerRef.current
     if (!el) return
-    const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey) return
-      e.preventDefault()
-      e.stopPropagation()
-      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
-      el.scrollLeft += e.deltaMode === 1 ? delta * 40 : delta
+    const pts = anchors()
+    const x = el.scrollLeft
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1]
+      const [x1, y1] = pts[i]
+      if (x <= x1) {
+        setPosition(x1 === x0 ? y1 : y0 + ((x - x0) / (x1 - x0)) * (y1 - y0))
+        return
+      }
     }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [])
+    setPosition(floor.to)
+  }
+
+  function scrollToYear(year: number) {
+    const el = scrollerRef.current
+    if (!el) return
+    if (activeId !== null) close()
+    const pts = anchors()
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1]
+      const [x1, y1] = pts[i]
+      if (year <= y1) {
+        const x = y1 === y0 ? x0 : x0 + ((year - y0) / (y1 - y0)) * (x1 - x0)
+        el.scrollTo({ left: x, behavior: 'smooth' })
+        return
+      }
+    }
+  }
+
+  function open(id: string, frame: HTMLElement, fromHover: boolean) {
+    if (id === activeId) return
+    // Au survol, on ne passe pas d'une œuvre à l'autre pendant le zoom.
+    if (fromHover && (activeId !== null || coolingDown.current)) return
+    const floorEl = floorRef.current
+    if (!floorEl) return
+
+    // Zone à cadrer : le cadre et son cartel.
+    const box = frame.getBoundingClientRect()
+    const label = frame.parentElement?.querySelector('.exhibit__label')?.getBoundingClientRect()
+    const bottom = label ? label.bottom : box.bottom
+    const area = floorEl.getBoundingClientRect()
+
+    // Position dans le mur (non zoomé), en tenant compte du défilement
+    // et du zoom courant si on passe d'une œuvre à l'autre.
+    const scroll = scrollerRef.current?.scrollLeft ?? 0
+    const cur = zoom ?? { scale: 1, x: 0, y: 0 }
+    const left = (box.left - area.left + scroll - cur.x) / cur.scale
+    const top = (box.top - area.top - cur.y) / cur.scale
+    const width = box.width / cur.scale
+    const height = (bottom - box.top) / cur.scale
+
+    // L'œuvre se cale dans l'espace libre à gauche de la boîte de dialogue.
+    const freeWidth = area.width - DIALOG_RIGHT - dialogWidth(area.width) - DIALOG_GAP
+    const scale = Math.min(MAX_SCALE, (area.height * 0.7) / height, (freeWidth * 0.85) / width)
+    // Le mur zoomé doit toujours couvrir tout l'écran en hauteur.
+    const y = area.height * TARGET_Y - (top + height / 2) * scale
+    setZoom({
+      scale,
+      x: freeWidth / 2 + scroll - (left + width / 2) * scale,
+      y: Math.min(0, Math.max(area.height * (1 - scale), y)),
+    })
+    setActiveId(id)
+  }
+
+  function close() {
+    coolingDown.current = true
+    window.setTimeout(() => (coolingDown.current = false), REOPEN_COOLDOWN_MS)
+    setActiveId(null)
+    setZoom(null)
+  }
+
+  // Molette -> défilement horizontal (et dézoom si une œuvre est ouverte).
+  // On arrête la propagation pour que la roulette des années (écoute
+  // globale sur window) ne change pas d'étage.
+  const onWheel = useEffectEvent((e: WheelEvent) => {
+    const el = scrollerRef.current
+    if (!el || e.ctrlKey) return
+    e.preventDefault()
+    e.stopPropagation()
+    // Molette au-dessus de la question : on ne bouge pas.
+    if ((e.target as Element).closest('.dialog')) return
+    if (activeId !== null) {
+      close()
+      return
+    }
+    const raw = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
+    const delta = e.deltaMode === 1 ? raw * 40 : raw
+    const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft
+
+    // Retour en arrière : on vide la jauge et on défile normalement.
+    if (delta <= 0) {
+      leaveAmount.current = 0
+      setLeaving(0)
+      el.scrollLeft += delta
+      return
+    }
+
+    // Butée de fin d'étage : la molette remplit la jauge de sortie.
+    if (remaining <= 1) {
+      if (leftFloor.current) return
+      // Ref plutôt que l'état : plusieurs crans peuvent arriver avant un rendu.
+      const next = Math.min(1, leaveAmount.current + delta / LEAVE_THRESHOLD)
+      leaveAmount.current = next
+      setLeaving(next)
+      window.clearTimeout(leaveTimer.current)
+      if (next >= 1) {
+        leftFloor.current = true
+        onChangeYear(floor.to + 1)
+      } else {
+        leaveTimer.current = window.setTimeout(() => {
+          leaveAmount.current = 0
+          setLeaving(0)
+        }, LEAVE_RESET_MS)
+      }
+      return
+    }
+
+    // Ralentissement progressif à l'approche de la fin.
+    const speed = remaining < SLOW_ZONE_PX ? Math.max(MIN_SPEED, remaining / SLOW_ZONE_PX) : 1
+    el.scrollLeft += Math.min(remaining, delta * speed)
+  })
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === 'Escape' && activeId !== null) close()
+  })
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveId(null)
+    const el = floorRef.current
+    if (!el) return
+    const wheel = (e: WheelEvent) => onWheel(e)
+    const key = (e: KeyboardEvent) => onKey(e)
+    el.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('keydown', key)
+    return () => {
+      el.removeEventListener('wheel', wheel)
+      window.removeEventListener('keydown', key)
+      window.clearTimeout(leaveTimer.current)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
 
   return (
-    <div className="floor">
-      <div className="floor__scroller" ref={scrollerRef}>
-        <div className="floor__track">
+    <div className={`floor floor--n${floor.number}${zoom ? ' floor--zoomed' : ''}`} ref={floorRef}>
+      <div
+        className="floor__scroller"
+        ref={scrollerRef}
+        onScroll={updatePosition}
+        onClick={(e) => {
+          // Clic à côté de l'œuvre : on dézoome.
+          if (activeId !== null && !(e.target as Element).closest('.exhibit__frame')) close()
+        }}
+      >
+        <div
+          className="floor__track"
+          style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` } : undefined}
+        >
           <section className="floor__entrance">
             <div className="floor__intro">
               <p className="floor__kicker">Étage {floor.number}</p>
@@ -57,14 +235,17 @@ export default function FloorGallery({ floor }: Props) {
             </div>
           </section>
 
-          {floor.inventions.map((inv) => (
-            <Exhibit
-              key={inv.id}
-              invention={inv}
-              active={inv.id === activeId}
-              answered={answers[inv.id] !== undefined}
-              onOpen={() => setActiveId(inv.id)}
-            />
+          {floor.inventions.map((inv, i) => (
+            <Fragment key={inv.id}>
+              <Exhibit
+                invention={inv}
+                active={inv.id === activeId}
+                answered={answers[inv.id] !== undefined}
+                withBench={i % 2 === 0}
+                onOpen={(frame, fromHover) => open(inv.id, frame, fromHover)}
+              />
+              {i < floor.inventions.length - 1 && <FakeWindow />}
+            </Fragment>
           ))}
 
           <section className="floor__exit">
@@ -73,11 +254,21 @@ export default function FloorGallery({ floor }: Props) {
               <p className="floor__title">
                 {Object.keys(answers).length} sur {floor.inventions.length} inventions découvertes
               </p>
-              <p className="floor__hint">Reprenez l'ascenseur pour {floor.to + 1}</p>
+              <p className="floor__hint">Scrollez pour passer à l'étage supérieur ↓</p>
+              <div className="floor__leave" aria-hidden="true">
+                <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
+              </div>
             </div>
           </section>
         </div>
       </div>
+
+      <FloorTimeline
+        from={floor.from}
+        to={floor.to}
+        position={position}
+        onPick={scrollToYear}
+      />
 
       {active && (
         <QuizDialog
@@ -85,7 +276,7 @@ export default function FloorGallery({ floor }: Props) {
           invention={active}
           chosen={answers[active.id]}
           onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
-          onClose={() => setActiveId(null)}
+          onClose={close}
         />
       )}
     </div>
@@ -96,26 +287,36 @@ type ExhibitProps = {
   invention: Invention
   active: boolean
   answered: boolean
-  onOpen: () => void
+  withBench: boolean
+  onOpen: (frame: HTMLElement, fromHover: boolean) => void
 }
 
-function Exhibit({ invention, active, answered, onOpen }: ExhibitProps) {
+function Exhibit({ invention, active, answered, withBench, onOpen }: ExhibitProps) {
   return (
-    <section className={`exhibit${active ? ' exhibit--active' : ''}`}>
+    <section className={`exhibit${active ? ' exhibit--active' : ''}`} data-year={invention.year}>
       <button
         type="button"
         className="exhibit__frame"
-        onMouseEnter={onOpen}
-        onFocus={onOpen}
-        onClick={onOpen}
+        onClick={(e) => onOpen(e.currentTarget, false)}
         aria-label={`${invention.name}, ${invention.year} : ouvrir la question`}
       >
         <span className="exhibit__mat">
-          {invention.image ? (
-            <img className="exhibit__image" src={invention.image} alt="" />
-          ) : (
-            <span className="exhibit__placeholder">Illustration à venir</span>
-          )}
+          <span className="exhibit__picture">
+            {invention.image ? (
+              <img className="exhibit__image" src={invention.image} alt="" />
+            ) : (
+              <span className="exhibit__placeholder">Illustration à venir</span>
+            )}
+            {/* Zone de survol réduite au cœur de l'illustration : le zoom ne part pas au moindre frôlement. */}
+            <span
+              className="exhibit__hotspot"
+              aria-hidden="true"
+              onMouseEnter={(e) => {
+                const frame = e.currentTarget.closest('button')
+                if (frame) onOpen(frame, true)
+              }}
+            />
+          </span>
         </span>
       </button>
       <div className="exhibit__label">
@@ -123,6 +324,29 @@ function Exhibit({ invention, active, answered, onOpen }: ExhibitProps) {
         <span className="exhibit__year">{invention.year}</span>
         {answered && <span className="exhibit__seen">Découvert</span>}
       </div>
+      {withBench && (
+        <div className="bench" aria-hidden="true">
+          <span className="bench__seat" />
+          <span className="bench__leg" />
+          <span className="bench__leg" />
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Fausse fenêtre entre deux œuvres : ciel de nuit, quelques étoiles. */
+function FakeWindow() {
+  return (
+    <section className="bay" aria-hidden="true">
+      <div className="window">
+        <span className="window__pane" />
+        <span className="window__pane" />
+        <span className="window__pane" />
+        <span className="window__pane" />
+        <span className="window__planet" />
+      </div>
+      <div className="window__sill" />
     </section>
   )
 }
