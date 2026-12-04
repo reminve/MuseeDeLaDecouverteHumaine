@@ -2,6 +2,34 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { DECATHLON_PRODUCTS, type DecathlonProduct } from '../data/decathlonProducts'
 import './DecathlonPage.css'
 
+// Photos produits retravaillées comme les autres étages (7:5, palette réduite).
+const PRODUCT_IMAGES = import.meta.glob<string>('../assets/decathlon/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+function productImage(product: DecathlonProduct): string | undefined {
+  return PRODUCT_IMAGES[`../assets/decathlon/${product.id}.png`]
+}
+
+// Libellés courts de la frise.
+const SHORT_LABELS: Record<DecathlonProduct['id'], string> = {
+  tent: 'Tente',
+  easybreath: 'Masque',
+  socks: 'Chaussettes',
+  gravel: 'Gravel',
+  rcrf: 'Vélo route',
+  kipsta: 'Ballon',
+}
+
+// Mêmes réglages de zoom que les autres étages (FloorGallery).
+const DIALOG_RIGHT = 48
+const DIALOG_GAP = 32
+const dialogWidth = (w: number) => Math.min(460, Math.max(320, w * 0.34))
+const TARGET_Y = 0.48
+const MAX_SCALE = 2.2
+const REOPEN_COOLDOWN_MS = 500
+
 type Props = {
   onChangeYear: (year: number) => void
   onProductDetailsChange?: (open: boolean) => void
@@ -29,20 +57,93 @@ export default function DecathlonPage({
   const [highContrast, setHighContrast] = useState(false)
   const [largeText, setLargeText] = useState(false)
   const [leaving, setLeaving] = useState(0)
+  const [zoom, setZoom] = useState<{ scale: number; x: number; y: number } | null>(null)
+  const [position, setPosition] = useState(0)
+  const [seen, setSeen] = useState<Set<DecathlonProduct['id']>>(() => new Set())
+  const coolingDown = useRef(false)
+  const openerRef = useRef<HTMLElement | null>(null)
   const active = DECATHLON_PRODUCTS.find((product) => product.id === activeId) ?? null
 
-  function close() {
+  function close(restoreFocus = true) {
+    coolingDown.current = true
+    window.setTimeout(() => (coolingDown.current = false), REOPEN_COOLDOWN_MS)
     setActiveId(null)
+    setZoom(null)
     setSelectedSize('')
     setShoeSize('')
     onProductDetailsChange?.(false)
+    if (restoreFocus && openerRef.current) {
+      const opener = openerRef.current
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+    }
   }
 
-  function open(product: DecathlonProduct) {
+  /** Ouvre la fiche : le cadre se cale à gauche, la fiche à droite (comme les autres étages). */
+  function open(product: DecathlonProduct, frame: HTMLElement, fromHover = false) {
+    if (product.id === activeId) return
+    if (fromHover && (activeId !== null || coolingDown.current)) return
+    const floorEl = floorRef.current
+    if (!floorEl) return
+
+    const box = frame.getBoundingClientRect()
+    const label = frame.parentElement?.querySelector('.exhibit__label')?.getBoundingClientRect()
+    const bottom = label ? label.bottom : box.bottom
+    const area = floorEl.getBoundingClientRect()
+    const scroll = scrollerRef.current?.scrollLeft ?? 0
+    const cur = zoom ?? { scale: 1, x: 0, y: 0 }
+    const left = (box.left - area.left + scroll - cur.x) / cur.scale
+    const top = (box.top - area.top - cur.y) / cur.scale
+    const width = box.width / cur.scale
+    const height = (bottom - box.top) / cur.scale
+
+    const freeWidth = area.width - DIALOG_RIGHT - dialogWidth(area.width) - DIALOG_GAP
+    const scale = Math.min(MAX_SCALE, (area.height * 0.7) / height, (freeWidth * 0.85) / width)
+    const y = area.height * TARGET_Y - (top + height / 2) * scale
+    openerRef.current = frame
+    setZoom({
+      scale,
+      x: freeWidth / 2 + scroll - (left + width / 2) * scale,
+      y: Math.min(0, Math.max(area.height * (1 - scale), y)),
+    })
     setActiveId(product.id)
+    setSeen((prev) => new Set(prev).add(product.id))
     setSelectedSize('')
     setShoeSize('')
     onProductDetailsChange?.(true)
+  }
+
+  /** Position dans la frise : 0 = premier produit, 5 = dernier (interpolé au défilement). */
+  function anchors(): number[] {
+    const el = scrollerRef.current
+    if (!el) return []
+    const max = el.scrollWidth - el.clientWidth
+    return [...el.querySelectorAll<HTMLElement>('.exhibit')].map((ex) =>
+      Math.min(max, Math.max(0, ex.offsetLeft + ex.offsetWidth / 2 - el.clientWidth / 2)),
+    )
+  }
+
+  function updatePosition() {
+    const el = scrollerRef.current
+    const pts = anchors()
+    if (!el || pts.length === 0) return
+    const x = el.scrollLeft
+    if (x <= pts[0]) return setPosition(0)
+    for (let i = 1; i < pts.length; i++) {
+      if (x <= pts[i]) {
+        setPosition(i - 1 + (x - pts[i - 1]) / Math.max(1, pts[i] - pts[i - 1]))
+        return
+      }
+    }
+    setPosition(pts.length - 1)
+  }
+
+  function scrollToProduct(index: number) {
+    const el = scrollerRef.current
+    const pts = anchors()
+    if (!el || pts[index] === undefined) return
+    if (activeId !== null) close(false)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ left: pts[index], behavior: reduced ? 'auto' : 'smooth' })
   }
 
   useEffect(() => () => onProductDetailsChange?.(false), [onProductDetailsChange])
@@ -66,7 +167,7 @@ export default function DecathlonPage({
     event.stopPropagation()
 
     if (activeId !== null) {
-      close()
+      close(false)
       return
     }
 
@@ -156,6 +257,8 @@ export default function DecathlonPage({
     }
   }
 
+  const current = Math.round(position)
+
   return (
     <div
       className={`floor floor--decathlon${calmMode ? ' decathlon--calm' : ''}${highContrast ? ' decathlon--contrast' : ''}${largeText ? ' decathlon--large-text' : ''}${active ? ' floor--zoomed' : ''}`}
@@ -164,26 +267,28 @@ export default function DecathlonPage({
       <div
         className="floor__scroller"
         ref={scrollerRef}
+        onScroll={updatePosition}
         onClick={(event) => {
           if (active && !(event.target as Element).closest('.exhibit__frame, .decathlon__dialog')) {
             close()
           }
         }}
       >
-        <div className="floor__track">
+        <div
+          className="floor__track"
+          style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` } : undefined}
+        >
           <section className="floor__entrance">
             <div className="floor__intro">
               <p className="floor__kicker">Étage spécial · Decathlon</p>
               <h1 className="floor__years">2026</h1>
               <p className="floor__title">Le sport, en mieux.</p>
               <p className="floor__note">
-                Des idées simples aux équipements de pointe : six objets, six façons de
-                réinventer le mouvement.
+                Six objets, six façons de réinventer le mouvement.
               </p>
-              <p className="floor__hint">Faites défiler pour visiter la galerie →</p>
-              <p className="decathlon__floor-direction">↑ Retour · 2016–2025</p>
+              <p className="floor__hint">Faites défiler pour visiter l’étage →</p>
               <button className="decathlon__floor-link" type="button" onClick={() => onChangeYear(2025)}>
-                Prendre l’ascenseur vers 2016–2025
+                ↑ Redescendre en 2016–2025
               </button>
             </div>
           </section>
@@ -194,18 +299,29 @@ export default function DecathlonPage({
                 <button
                   type="button"
                   className="exhibit__frame"
-                  onClick={() => open(product)}
+                  onClick={(event) => open(product, event.currentTarget)}
                   aria-label={`${product.name} : découvrir la fiche produit`}
                 >
                   <span className="exhibit__mat">
-                    <span className={`exhibit__picture decathlon__art decathlon__art--${product.id}`}>
+                    <span className="exhibit__picture">
                       <ProductArtwork product={product} />
+                      {/* Zone de survol réduite, comme sur les autres étages. */}
+                      <span
+                        className="exhibit__hotspot"
+                        aria-hidden="true"
+                        onMouseEnter={(event) => {
+                          const frame = event.currentTarget.closest('button')
+                          if (frame) open(product, frame, true)
+                        }}
+                      />
                     </span>
                   </span>
                 </button>
                 <div className="exhibit__label">
+                  <span className="decathlon__label-brand">{product.brand}</span>
                   <span className="exhibit__name">{product.name}</span>
                   <span className="exhibit__year">{product.milestone}</span>
+                  {seen.has(product.id) && <span className="exhibit__seen">Découvert</span>}
                 </div>
                 {index % 2 === 0 && (
                   <div className="bench" aria-hidden="true">
@@ -222,27 +338,42 @@ export default function DecathlonPage({
           <section className="floor__exit">
             <div className="floor__intro">
               <p className="floor__kicker">Fin de l’étage spécial</p>
-              <p className="floor__title">Le musée continue</p>
-              <p className="floor__note">
-                Scrollez vers le bas pour rejoindre 2027–2035, ou vers le haut pour revenir à
-                2016–2025.
+              <p className="floor__title">
+                {seen.size} sur {DECATHLON_PRODUCTS.length} produits découverts
               </p>
+              <p className="floor__hint">Scrollez pour passer à l’étage supérieur ↓</p>
               <div className="floor__leave" aria-hidden="true">
                 <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
               </div>
-              <p className="floor__hint">Continuez à faire défiler ↓</p>
               <button className="decathlon__floor-link" type="button" onClick={() => onChangeYear(2027)}>
-                Prendre l’ascenseur vers 2027–2035
+                Monter en 2027–2035 ↓
               </button>
             </div>
           </section>
         </div>
       </div>
 
-      <nav className="timeline decathlon__timeline" aria-label="Étage Decathlon">
+      <nav className="timeline decathlon__timeline" aria-label="Frise de l’étage Decathlon">
         <span className="timeline__readout">2026</span>
-        <span className="decathlon__logo">DECATHLON</span>
-        <span className="decathlon__timeline-prompt">Faites défiler pour visiter</span>
+        <div className="timeline__ruler">
+          <span
+            className="timeline__marker"
+            style={{ left: `${(position / (DECATHLON_PRODUCTS.length - 1)) * 100}%` }}
+            aria-hidden="true"
+          />
+          {DECATHLON_PRODUCTS.map((product, index) => (
+            <button
+              key={product.id}
+              type="button"
+              className={`timeline__tick${index === current ? ' timeline__tick--active' : ''}`}
+              onClick={() => scrollToProduct(index)}
+              aria-label={`Aller à ${product.name}`}
+            >
+              <span className="timeline__bar" />
+              <span className="timeline__year">{SHORT_LABELS[product.id]}</span>
+            </button>
+          ))}
+        </div>
       </nav>
 
       {active && (
@@ -253,7 +384,7 @@ export default function DecathlonPage({
               <p className="decathlon__brand">{active.brand} · {active.category}</p>
               <h2 className="dialog__name" id="product-name">{active.name}</h2>
             </div>
-            <button type="button" className="dialog__close" onClick={close} aria-label="Fermer">
+            <button type="button" className="dialog__close" onClick={() => close()} aria-label="Fermer">
               ×
             </button>
           </header>
@@ -390,66 +521,15 @@ export default function DecathlonPage({
 }
 
 function ProductArtwork({ product }: { product: DecathlonProduct }) {
-  if (product.image) {
-    return (
-      <img
-        className="exhibit__image"
-        src={product.image}
-        alt=""
-        onError={(event) => {
-          event.currentTarget.hidden = true
-        }}
-      />
-    )
-  }
-
-  if (product.id === 'tent') {
-    return (
-      <svg viewBox="0 0 300 210" aria-hidden="true">
-        <path d="M25 180 147 35l128 145z" fill="#0876cb" />
-        <path d="m147 35 15 145h113z" fill="#e1efff" />
-        <path d="m147 35-20 145h-102z" fill="#075ca6" />
-        <path d="m127 180 20-80 22 80z" fill="#152e48" />
-        <path d="M25 180h250v12H25z" fill="#f3c640" />
-        <path d="M147 35 25 180m122-145 128 145" fill="none" stroke="#18344d" strokeWidth="5" />
-      </svg>
-    )
-  }
-
-  if (product.id === 'easybreath') {
-    return (
-      <svg viewBox="0 0 300 210" aria-hidden="true">
-        <path d="M73 80q0-24 24-24h108q24 0 24 24v54q0 26-25 34l-53 18-53-18q-25-8-25-34z" fill="#0876cb" />
-        <path d="M92 82q0-10 12-10h84q12 0 12 10v42q0 11-13 16l-35 12V99h-12v53l-35-12q-13-5-13-16z" fill="#b9e8f4" />
-        <path d="M137 98h26v55l-13 7-13-7z" fill="#f4f8fc" />
-        <path d="M181 65V35q0-15 15-15h25v12h-20q-8 0-8 8v29" fill="none" stroke="#075ca6" strokeWidth="12" />
-        <path d="M195 20h30v12h-30z" fill="#f3c640" />
-        <path d="M78 95H57v30h21m145-30h21v30h-21" fill="none" stroke="#075ca6" strokeWidth="8" />
-      </svg>
-    )
-  }
-
-  if (product.id === 'rcrf') {
-    return (
-      <svg viewBox="0 0 340 210" aria-hidden="true">
-        <circle cx="78" cy="145" r="44" fill="none" stroke="#18344d" strokeWidth="7" />
-        <circle cx="263" cy="145" r="44" fill="none" stroke="#18344d" strokeWidth="7" />
-        <path d="m78 145 59-68 42 68H78l39-51h68l37 51m-98-68h-25m84 0 16 13" fill="none" stroke="#0876cb" strokeWidth="9" strokeLinejoin="round" />
-        <path d="M117 77h-20m105 0h18m-93 68 23-68" fill="none" stroke="#18344d" strokeWidth="7" strokeLinecap="round" />
-        <path d="m137 77 13-14h28m-71 14-13-11h-18" fill="none" stroke="#f3c640" strokeWidth="6" strokeLinecap="round" />
-      </svg>
-    )
-  }
-
-  return (
-    <svg viewBox="0 0 240 210" aria-hidden="true">
-      <circle cx="120" cy="105" r="83" fill="#0876cb" />
-      <path d="m120 22 29 22-11 34h-36L91 44zm-83 57 34-8 22 28-13 34-35 4-20-30zm166 0-34-8-22 28 13 34 35 4 20-30zm-127 82 4-32 33-14 30 14 4 32-35 27zm88 0-4-32-33-14 35-5 25 25-2 26z" fill="#f3c640" />
-      <path d="m91 44 11 34-29-7zm58 0-11 34 29-7M38 109l42 24-35 4m157-28-42 24 35 4M80 161l42-14 35 14-2 0-35 27zm87 0-45-14 30-7z" fill="#f9fbff" />
-    </svg>
+  const src = productImage(product)
+  return src ? (
+    <img className="exhibit__image" src={src} alt="" />
+  ) : (
+    <span className="exhibit__placeholder">Illustration à venir</span>
   )
 }
 
+/** Fenêtre ouverte sur la montagne (clin d’œil aux Alpes, berceau de Quechua). */
 function DecathlonWindow() {
   return (
     <section className="bay" aria-hidden="true">

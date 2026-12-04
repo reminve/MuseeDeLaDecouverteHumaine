@@ -5,7 +5,6 @@ export type DecathlonProduct = {
   category: string
   milestone: string
   price: string
-  image?: string
   imageAlt: string
   productUrl: string
   innovationUrl?: string
@@ -92,8 +91,6 @@ export const DECATHLON_PRODUCTS: DecathlonProduct[] = [
     category: 'Tennis · lot de 3 paires',
     milestone: 'L’essentiel du court · confort au quotidien',
     price: 'Dès 3 €',
-    image:
-      'https://contents.mediadecathlon.com/p1789916/k$72113458523d23bcc008f6c2f662d1d0/picture.jpg',
     imageAlt: 'Chaussettes de sport hautes Artengo RS 100',
     productUrl:
       'https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-noir-lot-de-3/300219/c1m962376',
@@ -127,8 +124,6 @@ export const DECATHLON_PRODUCTS: DecathlonProduct[] = [
     category: 'Gravel · cadre aluminium',
     milestone: 'Sortir du bitume · gravel accessible',
     price: '1 149,99 €',
-    image:
-      'https://contents.mediadecathlon.com/p2833332/k$59cd136a58efffe050be170c2b7f0cf5/picture.jpg',
     imageAlt: 'Vélo gravel Van Rysel GRVL AF beige',
     productUrl:
       'https://www.decathlon.fr/p/velo-gravel-sram-apex-1x12v-grvl-af-beige/342976/c296m8766974',

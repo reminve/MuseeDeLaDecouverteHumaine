@@ -1,221 +1,190 @@
+/* =====================================================================
+   Étage spécial Decathlon (2026)
+   Une salle de sport lumineuse : mur bleu clair à bandes, sol de terrain
+   bleu avec ses lignes blanches, cadres bleus et cartels façon étiquette,
+   banc suédois en bois clair, fenêtres ouvertes sur la montagne.
+   ===================================================================== */
 .floor--decathlon {
-  --wall: #eef5fc;
-  --stripe: #d3e6f8;
-  --base: #075ca6;
-  --frame: #075ca6;
-  --ink: #172b3b;
-  --muted: #40586d;
-  --night: #07355d;
-  --accent: #0074e8;
-  --wallpaper: repeating-linear-gradient(90deg, var(--wall) 0 76px, var(--stripe) 76px 92px, var(--wall) 92px 128px);
+  --wall: #eef1fb;
+  --stripe: #dfe4f7;
+  --base: #3643ba;
+  --frame: #3643ba;
+  --accent: #3643ba;
+  --ink: #101f3c;
+  --muted: #55607e;
+  --line: #ffffff;
+  --wallpaper: repeating-linear-gradient(90deg, var(--wall) 0 96px, var(--stripe) 96px 112px);
 }
 
+/* Sol de terrain : aplat bleu, deux lignes blanches de couloir. */
 .floor--decathlon .floor__track {
   background:
+    linear-gradient(to top, transparent 0 4%, var(--line) 4% calc(4% + 4px), transparent calc(4% + 4px)),
+    linear-gradient(to top, transparent 0 9%, var(--line) 9% calc(9% + 4px), transparent calc(9% + 4px)),
     linear-gradient(to top, var(--base) 0 12%, transparent 12%),
     var(--wallpaper);
 }
 
+/* Panneaux d'entrée / sortie : liseré bleu à gauche. */
 .floor--decathlon .floor__intro {
-  border-left: 9px solid var(--accent);
+  border-left: 10px solid var(--accent);
 }
-
 .floor--decathlon .floor__kicker,
 .floor--decathlon .floor__note {
-  color: #075ca6;
-}
-
-.floor--decathlon .floor__title {
-  line-height: 1.1;
-}
-
-.floor--decathlon .floor__hint {
-  color: #075ca6;
-}
-
-.decathlon__floor-direction {
-  margin: 14px 0 0;
-  color: #075ca6;
-  font-size: 19px;
+  color: var(--accent);
 }
 
 .decathlon__floor-link {
-  margin-top: 8px;
-  padding: 6px 10px;
-  border: 2px solid #075ca6;
-  background: #fff;
-  color: #075ca6;
+  display: block;
+  margin-top: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
   font: inherit;
   font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
-
+.decathlon__floor-link:hover {
+  color: var(--accent);
+}
 .decathlon__floor-link:focus-visible {
-  outline: 3px solid #004987;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
-.floor--decathlon .exhibit {
-  width: 410px;
-}
-
+/* Cadres bleus, passe-partout blanc. */
 .floor--decathlon .exhibit__frame {
-  border-width: 8px;
-  border-color: #075ca6;
+  border-width: 10px;
+}
+.floor--decathlon .exhibit__placeholder {
+  background: #dfe4f7;
+  color: var(--muted);
 }
 
-.floor--decathlon .exhibit__mat {
-  padding: 14px;
-}
-
-.floor--decathlon .exhibit__picture {
-  display: grid;
-  width: 280px;
-  height: 200px;
-  place-items: center;
-  overflow: hidden;
-  background: #f9fcff;
-}
-
-.floor--decathlon .exhibit__image {
-  width: 280px;
-  height: 200px;
-  object-fit: contain;
-}
-
-.decathlon__art svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.decathlon__art--tent {
-  background: #f3eddb !important;
-}
-
-.decathlon__art--easybreath {
-  background: #dff3fa !important;
-}
-
-.decathlon__art--rcrf {
-  background: #e8f0f7 !important;
-}
-
-.decathlon__art--kipsta {
-  background: #d9eafb !important;
-}
-
+/* Cartels façon étiquette produit : bandeau bleu en haut, marque en petit. */
 .floor--decathlon .exhibit__label {
-  align-items: flex-start;
-  width: 324px;
-  min-height: 86px;
-  border-left: 5px solid var(--accent);
+  max-width: 340px;
+  border-top: 8px solid var(--accent);
+  text-align: center;
 }
-
+.decathlon__label-brand {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
 .floor--decathlon .exhibit__name {
-  font-size: 22px;
-  line-height: 1.15;
+  line-height: 1.1;
 }
-
 .floor--decathlon .exhibit__year {
-  color: #075ca6;
   font-size: 17px;
   line-height: 1.15;
 }
-
+.floor--decathlon .exhibit__seen {
+  color: var(--accent);
+}
 .floor--decathlon .exhibit__frame:focus-visible,
 .floor--decathlon .decathlon__dialog a:focus-visible,
 .floor--decathlon .decathlon__dialog button:focus-visible,
 .floor--decathlon .decathlon__dialog select:focus-visible,
 .floor--decathlon .decathlon__dialog summary:focus-visible {
-  outline: 3px solid #004987;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
+/* Banc suédois : assise en bois clair, pieds bleus. */
 .floor--decathlon .bench__seat {
-  background: #076fbd;
+  height: 18px;
+  background: #d9b382;
 }
-
 .floor--decathlon .bench__leg {
-  background: #064b83;
+  top: 18px;
+  width: 12px;
+  height: 28px;
+  background: var(--accent);
 }
 
+/* Fenêtres sur la montagne : ciel, sommets enneigés en escalier, alpage. */
+.floor--decathlon .bay {
+  width: 280px;
+}
 .floor--decathlon .window {
   position: relative;
   display: block;
-  width: 190px;
+  width: 200px;
   height: 160px;
+  padding: 0;
   overflow: hidden;
-  border: 10px solid #fff;
-  background: #8dd7f1;
+  border: 12px solid #fff;
+  background: linear-gradient(to bottom, #9fd3f2 0 70%, #6fbf5a 70%);
 }
-
 .floor--decathlon .window__pane {
   display: none;
 }
-
-.floor--decathlon .window__pane:first-child {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background-color: #8dd7f1;
-  background-image:
-    linear-gradient(#fff, #fff),
-    linear-gradient(#fff, #fff),
-    linear-gradient(#fff, #fff);
-  background-repeat: no-repeat;
-  background-position: 20% 28%, 72% 24%, 40% 74%;
-  background-size: 5px 5px;
+/* Montagne */
+.floor--decathlon .window::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 30% 0;
+  height: 62%;
+  background: #6b7bb8;
+  clip-path: polygon(
+    0 100%, 0 70%, 12% 70%, 12% 50%, 24% 50%, 24% 30%, 34% 30%, 34% 10%, 44% 10%, 44% 0,
+    54% 0, 54% 20%, 64% 20%, 64% 40%, 74% 40%, 74% 25%, 84% 25%, 84% 55%, 100% 55%, 100% 100%
+  );
 }
-
+/* Neige sur les sommets */
+.floor--decathlon .window::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 30% 0;
+  height: 62%;
+  background: #fff;
+  clip-path: polygon(
+    34% 10%, 44% 10%, 44% 0, 54% 0, 54% 20%, 49% 20%, 49% 26%, 39% 26%, 39% 18%, 34% 18%
+  );
+}
+/* Soleil en pixels */
 .floor--decathlon .window__planet {
   position: absolute;
-  top: 26px;
-  right: 24px;
+  top: 16px;
+  right: 18px;
   display: block;
-  width: 38px;
-  height: 38px;
-  background: #ffd638;
+  width: 24px;
+  height: 24px;
+  background: #ffd23f;
   clip-path: polygon(25% 0, 75% 0, 75% 25%, 100% 25%, 100% 75%, 75% 75%, 75% 100%, 25% 100%, 25% 75%, 0 75%, 0 25%, 25% 25%);
 }
-
 .floor--decathlon .window__sill {
-  width: 214px;
-  height: 14px;
+  width: 224px;
+  height: 12px;
   background: #fff;
 }
 
-.decathlon__timeline {
-  justify-content: center;
-  gap: 18px;
+/* Frise : les six produits à la place des années. */
+.floor--decathlon .timeline__ruler {
+  margin: 0 40px 0 48px;
 }
-
-.decathlon__logo {
-  color: #0074e8;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: -0.07em;
+.floor--decathlon .timeline__year {
+  white-space: nowrap;
 }
-
-.decathlon__timeline-prompt {
-  color: #40586d;
-  font-size: 17px;
+.floor--decathlon .timeline__marker {
+  border-top-color: var(--accent);
+}
+.floor--decathlon .timeline__tick:focus-visible {
+  outline-color: var(--accent);
 }
 
 .floor--decathlon .decathlon__dialog {
   z-index: 60;
-  max-height: calc(100% - 150px);
-  padding: 18px 22px;
-  border-color: #075ca6;
-  border-width: 5px;
-  transform: translateY(-45%);
 }
 
 .decathlon__dialog .dialog__year,
 .decathlon__brand {
   margin: 0 0 4px;
-  color: #075ca6;
+  color: var(--accent);
   font-size: 17px;
 }
 
@@ -224,7 +193,6 @@
 }
 
 .decathlon__dialog .dialog__name {
-  max-width: 14ch;
   font-size: 28px;
   line-height: 1.05;
 }
@@ -243,7 +211,7 @@
 }
 
 .decathlon__rating span:first-child {
-  color: #075ca6;
+  color: var(--accent);
 }
 
 .decathlon__personalisation {
@@ -262,10 +230,10 @@
 .decathlon__accessibility button {
   min-height: 34px;
   padding: 5px 9px;
-  border: 2px solid #075ca6;
+  border: 2px solid var(--accent);
   border-radius: 0;
   background: #fff;
-  color: #075ca6;
+  color: var(--accent);
   font: inherit;
   font-size: 17px;
   cursor: pointer;
@@ -273,7 +241,7 @@
 
 .decathlon__personalisation button[aria-pressed='true'],
 .decathlon__accessibility button[aria-pressed='true'] {
-  background: #075ca6;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -296,10 +264,10 @@
 .decathlon__size select {
   min-height: 40px;
   padding: 6px 9px;
-  border: 2px solid #075ca6;
+  border: 2px solid var(--accent);
   border-radius: 0;
   background: #fff;
-  color: #172b3b;
+  color: var(--ink);
   font: inherit;
   font-size: 18px;
 }
@@ -311,7 +279,7 @@
 .decathlon__workshop-link,
 .decathlon__story,
 .decathlon__advice a {
-  color: #075ca6;
+  color: var(--accent);
   font-size: 17px;
   text-underline-offset: 3px;
 }
@@ -322,7 +290,7 @@
 
 .decathlon__features h3 {
   margin: 0 0 6px;
-  color: #075ca6;
+  color: var(--accent);
   font-size: 21px;
   font-weight: 400;
 }
@@ -342,14 +310,14 @@
 
 .decathlon__specs {
   margin: 12px 0;
-  border-top: 2px solid #d3e6f8;
-  border-bottom: 2px solid #d3e6f8;
+  border-top: 2px solid #dfe4f7;
+  border-bottom: 2px solid #dfe4f7;
   font-size: 18px;
 }
 
 .decathlon__specs summary {
   padding: 7px 0;
-  color: #075ca6;
+  color: var(--accent);
   cursor: pointer;
 }
 
@@ -376,7 +344,7 @@
 .decathlon__advice {
   margin: 12px 0;
   padding: 10px 12px;
-  background: #eaf4fc;
+  background: #eef1fb;
   font-size: 17px;
   line-height: 1.25;
 }
@@ -391,7 +359,7 @@
   gap: 6px;
   margin: 12px 0;
   padding-top: 10px;
-  border-top: 1px solid #d3e6f8;
+  border-top: 1px solid #dfe4f7;
 }
 
 .decathlon__accessibility button {
@@ -401,19 +369,11 @@
 .decathlon__buy {
   display: block;
   padding: 9px 12px;
-  background: #0074e8;
+  background: var(--accent);
   color: #fff;
   font-size: 20px;
   text-align: center;
   text-decoration: none;
-}
-
-.floor--decathlon .floor__exit .floor__title {
-  font-size: 34px;
-}
-
-.floor--decathlon .floor__exit .floor__note {
-  color: #075ca6;
 }
 
 .decathlon--calm .decathlon__features,
@@ -440,16 +400,7 @@
 }
 
 @media (max-width: 760px) {
-  .floor--decathlon .exhibit {
-    width: 340px;
-  }
-
-  .floor--decathlon .floor__entrance,
-  .floor--decathlon .floor__exit {
-    width: min(460px, 92vw);
-  }
-
-  .decathlon__timeline-prompt {
+  .floor--decathlon .timeline__year {
     display: none;
   }
 
