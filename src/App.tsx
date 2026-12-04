@@ -595,19 +595,6 @@ function App() {
     document.title = 'Nuitudiants AI'
   }, [isDemoCafe, isMuseum, isNotFound, pageYear])
 
-  const handleReturnToMuseum = useCallback(() => {
-    clearTimers()
-    setElevatorExploding(false)
-    setElevatorLoading(false)
-    setElevatorProgress(null)
-    setYear(2006)
-    setLiveYear(2006)
-    setPageYear(2006)
-    setRoulettePhase('interactive')
-    setPhase('museum')
-    navigate('/musee')
-  }, [clearTimers, navigate])
-
   const isFemriIdleEnabled =
     isMuseum &&
     isInteractive &&
@@ -719,7 +706,7 @@ function App() {
   if (isDemoCafe) {
     pageContent = <DemoCafePage />
   } else if (isNotFound) {
-    pageContent = <Nuclear404Page onReturnToMuseum={handleReturnToMuseum} />
+    pageContent = <Nuclear404Page />
   } else if (isMuseum) {
     pageContent = (
       <MuseePage

@@ -29,11 +29,7 @@ interface Shockwave {
 
 const TARGET_SELECTOR = '[data-breakable]'
 
-type Props = {
-  onReturnToMuseum?: () => void
-}
-
-export default function Nuclear404Page({ onReturnToMuseum }: Props) {
+export default function Nuclear404Page() {
   const pageRef = useRef<HTMLElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const endCardRef = useRef<HTMLDivElement | null>(null)
