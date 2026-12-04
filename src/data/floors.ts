@@ -181,7 +181,7 @@ export const FLOOR_2: Floor = {
 
 export const FLOOR_3: Floor = {
   number: 3,
-  from: 2026,
+  from: 2027,
   to: 2035,
   title: 'La transition',
   anticipation: true,

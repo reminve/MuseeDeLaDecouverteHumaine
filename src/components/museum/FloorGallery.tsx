@@ -158,11 +158,29 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     const delta = e.deltaMode === 1 ? raw * 40 : raw
     const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft
 
-    // Retour en arrière : on vide la jauge et on défile normalement.
+    // Retour vers le début de la galerie.
     if (delta <= 0) {
-      leaveAmount.current = 0
-      setLeaving(0)
-      el.scrollLeft += delta
+      if (el.scrollLeft > 1) {
+        leaveAmount.current = 0
+        setLeaving(0)
+        el.scrollLeft += delta
+        return
+      }
+
+      if (floor.number === 1 || leftFloor.current) return
+      const next = Math.min(1, leaveAmount.current + Math.abs(delta) / LEAVE_THRESHOLD)
+      leaveAmount.current = next
+      setLeaving(next)
+      window.clearTimeout(leaveTimer.current)
+      if (next >= 1) {
+        leftFloor.current = true
+        onChangeYear(floor.from - 1)
+      } else {
+        leaveTimer.current = window.setTimeout(() => {
+          leaveAmount.current = 0
+          setLeaving(0)
+        }, LEAVE_RESET_MS)
+      }
       return
     }
 

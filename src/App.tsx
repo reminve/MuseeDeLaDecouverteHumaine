@@ -45,8 +45,9 @@ function usePath() {
 
 function App() {
   const { path, navigate } = usePath()
-  const startsDirectlyOnMuseum = path === '/musee'
-  const startsOnNotFound = path !== '/' && path !== '/musee'
+  const startsOnDecathlon = path === '/musee/decathlon'
+  const startsDirectlyOnMuseum = path === '/musee' || startsOnDecathlon
+  const startsOnNotFound = path !== '/' && path !== '/musee' && !startsOnDecathlon
 
   const [phase, setPhase] = useState<Phase>(
     startsDirectlyOnMuseum || startsOnNotFound ? 'museum' : 'chat',
@@ -55,15 +56,15 @@ function App() {
   const [elevatorExploding, setElevatorExploding] = useState(false)
 
   const [year, setYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : startsDirectlyOnMuseum ? 2006 : 2046,
   )
   const [liveYear, setLiveYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : startsDirectlyOnMuseum ? 2006 : 2046,
   )
   // Année de l'étage affiché derrière les portes : ne change qu'une fois les
   // portes de l'ascenseur fermées (l'intro arrive toujours en 2006).
   const [pageYear, setPageYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : 2006,
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : 2006,
   )
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
     startsDirectlyOnMuseum || startsOnNotFound ? 'interactive' : 'intro',
@@ -184,8 +185,9 @@ function App() {
           navigate(FINAL_SCROLL_ROUTE)
         } else {
           setElevatorExploding(false)
-          if (path !== '/musee') {
-            navigate('/musee')
+          const nextPath = nextYear === 2026 ? '/musee/decathlon' : '/musee'
+          if (path !== nextPath) {
+            navigate(nextPath)
           }
         }
         setElevatorProgress(100)
@@ -222,12 +224,12 @@ function App() {
     setRoulettePhase('interactive')
   }, [])
 
-  const isMuseum = path === '/musee'
-  const isNotFound = path !== '/' && path !== '/musee'
+  const isMuseum = path === '/musee' || path === '/musee/decathlon'
+  const isNotFound = path !== '/' && path !== '/musee' && !startsOnDecathlon
   const isInteractive = roulettePhase === 'interactive'
   // Sur un étage construit, la frise de l'étage (en haut) remplace la roulette ;
   // la roulette reste visible à droite pendant les trajets en ascenseur.
-  const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
+  const showRoulette = !(isMuseum && isInteractive && (getFloor(pageYear) !== null || pageYear === 2026))
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||

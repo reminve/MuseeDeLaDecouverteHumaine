@@ -1,5 +1,6 @@
 import FloorGallery from '../components/museum/FloorGallery'
 import { FLOORS, getFloor } from '../data/floors'
+import DecathlonPage from './DecathlonPage'
 
 type Props = {
   /** Année affichée par la roulette : détermine l'étage. */
@@ -9,6 +10,10 @@ type Props = {
 }
 
 export default function MuseePage({ year, onChangeYear }: Props) {
+  if (year === 2026) {
+    return <DecathlonPage onChangeYear={onChangeYear} />
+  }
+
   const floor = getFloor(year)
   if (floor) {
     return (
