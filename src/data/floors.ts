@@ -28,6 +28,8 @@ type RawInvention = {
   /** Index de la bonne réponse dans `options`. */
   answer: number
   text: Localized<string>
+  /** Anecdotes de Femri, pour compléter la fiche après une réponse. */
+  femri?: Localized<string[]>
 }
 
 type RawFloor = {
@@ -56,6 +58,8 @@ export type Invention = {
   answer: number
   /** Présentation courte de l'invention et de son impact. */
   text: string
+  /** Anecdotes amusantes de Femri (précisions qui ne répètent pas `text`). */
+  femri: string[]
 }
 
 export type Floor = {
@@ -113,6 +117,7 @@ export const FLOORS: Floor[] = raw.floors.map((f) => ({
     options: pick(i.options, i.id),
     answer: i.answer,
     text: pick(i.text, i.id),
+    femri: i.femri ? pick(i.femri, i.id) : [],
   })),
 }))
 
