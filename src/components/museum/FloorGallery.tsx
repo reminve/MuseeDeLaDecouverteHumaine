@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { formatYear, type Floor, type Invention } from '../../data/floors'
+import { FLOORS, formatYear, type Floor, type Invention } from '../../data/floors'
 import FloorTimeline from './FloorTimeline'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
@@ -180,11 +180,30 @@ export default function FloorGallery({
     const delta = e.deltaMode === 1 ? raw * 40 : raw
     const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft
 
-    // Retour en arrière : on vide la jauge et on défile normalement.
+    // Retour en arrière dans l'étage avant de remonter à l'époque précédente.
     if (delta <= 0) {
-      leaveAmount.current = 0
-      setLeaving(0)
-      el.scrollLeft += delta
+      if (el.scrollLeft > 1 || floor.from <= FLOORS[0].from) {
+        window.clearTimeout(leaveTimer.current)
+        leaveAmount.current = 0
+        setLeaving(0)
+        el.scrollLeft = Math.max(0, el.scrollLeft + delta)
+        return
+      }
+
+      if (leftFloor.current) return
+      const next = Math.min(1, leaveAmount.current + Math.abs(delta) / LEAVE_THRESHOLD)
+      leaveAmount.current = next
+      setLeaving(next)
+      window.clearTimeout(leaveTimer.current)
+      if (next >= 1) {
+        leftFloor.current = true
+        onChangeYear(floor.from - 1)
+      } else {
+        leaveTimer.current = window.setTimeout(() => {
+          leaveAmount.current = 0
+          setLeaving(0)
+        }, LEAVE_RESET_MS)
+      }
       return
     }
 
@@ -209,6 +228,9 @@ export default function FloorGallery({
     }
 
     // Ralentissement progressif à l'approche de la fin.
+    window.clearTimeout(leaveTimer.current)
+    leaveAmount.current = 0
+    setLeaving(0)
     const speed = remaining < SLOW_ZONE_PX ? Math.max(MIN_SPEED, remaining / SLOW_ZONE_PX) : 1
     el.scrollLeft += Math.min(remaining, delta * speed)
   })
@@ -301,6 +323,11 @@ export default function FloorGallery({
               <p className="floor__hint">
                 Faites défiler ou utilisez ← → pour visiter l'étage
               </p>
+              {floor.from > FLOORS[0].from && (
+                <p className="floor__note">
+                  Scrollez vers le haut au début de l'étage pour revenir à l'époque précédente.
+                </p>
+              )}
             </div>
           </section>
 

@@ -353,7 +353,7 @@
     },
     {
       "number": 3,
-      "from": 2026,
+      "from": 2027,
       "to": 2035,
       "anticipation": true,
       "title": {
@@ -362,7 +362,7 @@
       "inventions": [
         {
           "id": "autonomous-agents",
-          "year": 2026,
+          "year": 2027,
           "image": "autonomous-agents.png",
           "credit": {
             "author": "Grendelkhan",

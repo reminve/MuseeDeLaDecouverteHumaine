@@ -1,5 +1,6 @@
 import FloorGallery from '../components/museum/FloorGallery'
 import { FLOORS, getFloor, type Invention } from '../data/floors'
+import DecathlonPage from './DecathlonPage'
 
 type Props = {
   /** Année affichée par la roulette : détermine l'étage. */
@@ -8,6 +9,7 @@ type Props = {
   onChangeYear: (year: number) => void
   onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
+  onProductDetailsChange?: (open: boolean) => void
 }
 
 export default function MuseePage({
@@ -15,7 +17,17 @@ export default function MuseePage({
   onChangeYear,
   onAnswer,
   onActiveInventionChange,
+  onProductDetailsChange,
 }: Props) {
+  if (year === 2026) {
+    return (
+      <DecathlonPage
+        onChangeYear={onChangeYear}
+        onProductDetailsChange={onProductDetailsChange}
+      />
+    )
+  }
+
   const floor = getFloor(year)
   if (floor) {
     return (

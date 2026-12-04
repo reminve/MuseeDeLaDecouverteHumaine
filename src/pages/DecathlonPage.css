@@ -1,0 +1,865 @@
+/* =====================================================================
+   Étage spécial Decathlon (2026)
+   Une salle de sport lumineuse : mur bleu clair à bandes, sol de terrain
+   bleu avec ses lignes blanches, cadres bleus et cartels façon étiquette,
+   banc suédois en bois clair, fenêtres ouvertes sur la montagne.
+   ===================================================================== */
+.floor--decathlon {
+  --wall: #eef1fb;
+  --stripe: #dfe4f7;
+  --base: #3643ba;
+  --frame: #3643ba;
+  --accent: #3643ba;
+  --ink: #101f3c;
+  --muted: #55607e;
+  --line: #ffffff;
+  --wallpaper: repeating-linear-gradient(90deg, var(--wall) 0 96px, var(--stripe) 96px 112px);
+}
+
+/* Sol de terrain : aplat bleu, deux lignes blanches de couloir. */
+.floor--decathlon .floor__track {
+  background:
+    linear-gradient(to top, transparent 0 4%, var(--line) 4% calc(4% + 4px), transparent calc(4% + 4px)),
+    linear-gradient(to top, transparent 0 9%, var(--line) 9% calc(9% + 4px), transparent calc(9% + 4px)),
+    linear-gradient(to top, var(--base) 0 12%, transparent 12%),
+    var(--wallpaper);
+}
+
+/* Logo Decathlon 50 ans : un seul fichier SVG, utilisé comme masque pour
+   pouvoir le peindre de n'importe quelle couleur (blanc sur l'enseigne et au sol). */
+.decathlon__sign-logo,
+.floor--decathlon .bay::after {
+  -webkit-mask: url('../assets/decathlon/logo.svg') center / contain no-repeat;
+  mask: url('../assets/decathlon/logo.svg') center / contain no-repeat;
+  background: #fff;
+}
+
+/* Enseigne suspendue au-dessus du panneau d'accueil. */
+.decathlon__sign {
+  position: relative;
+  margin-bottom: 36px;
+  padding: 18px 28px;
+  background: var(--accent);
+}
+.decathlon__sign::before,
+.decathlon__sign::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 4px;
+  height: 400px;
+  background: #b9c1e6;
+}
+.decathlon__sign::before {
+  left: 32px;
+}
+.decathlon__sign::after {
+  right: 32px;
+}
+.decathlon__sign-logo {
+  display: block;
+  width: 300px;
+  height: 31px;
+}
+
+/* Marquage au sol : le logo peint entre les deux lignes du terrain,
+   sous chaque fenêtre. */
+.floor--decathlon .bay {
+  position: relative;
+}
+.floor--decathlon .bay::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 6.25% - 10px);
+  left: 50%;
+  width: 194px;
+  height: 20px;
+  opacity: 0.85;
+  transform: translateX(-50%);
+}
+
+/* Panneaux d'entrée / sortie : liseré bleu à gauche. */
+.floor--decathlon .floor__intro {
+  border-left: 10px solid var(--accent);
+}
+.floor--decathlon .floor__kicker,
+.floor--decathlon .floor__note {
+  color: var(--accent);
+}
+
+.decathlon__floor-link {
+  display: block;
+  margin-top: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 18px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.decathlon__floor-link:hover {
+  color: var(--accent);
+}
+.decathlon__floor-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Cadres bleus, passe-partout blanc. */
+.floor--decathlon .exhibit__frame {
+  border-width: 10px;
+}
+.floor--decathlon .exhibit__placeholder {
+  background: #dfe4f7;
+  color: var(--muted);
+}
+
+/* Cartels façon étiquette produit : bandeau bleu en haut, marque en petit. */
+.floor--decathlon .exhibit__label {
+  max-width: 340px;
+  border-top: 8px solid var(--accent);
+  text-align: center;
+}
+.decathlon__label-brand {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.floor--decathlon .exhibit__name {
+  line-height: 1.1;
+}
+.floor--decathlon .exhibit__year {
+  font-size: 17px;
+  line-height: 1.15;
+}
+.floor--decathlon .exhibit__seen {
+  color: var(--accent);
+}
+.floor--decathlon .exhibit__frame:focus-visible,
+.floor--decathlon .decathlon__dialog a:focus-visible,
+.floor--decathlon .decathlon__dialog button:focus-visible,
+.floor--decathlon .decathlon__dialog select:focus-visible,
+.floor--decathlon .decathlon__dialog summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Banc suédois : assise en bois clair, pieds bleus. */
+.floor--decathlon .bench__seat {
+  height: 18px;
+  background: #d9b382;
+}
+.floor--decathlon .bench__leg {
+  top: 18px;
+  width: 12px;
+  height: 28px;
+  background: var(--accent);
+}
+
+/* Fenêtres sur la montagne : ciel, sommets enneigés en escalier, alpage. */
+.floor--decathlon .bay {
+  width: 280px;
+}
+.floor--decathlon .window {
+  position: relative;
+  display: block;
+  width: 200px;
+  height: 160px;
+  padding: 0;
+  overflow: hidden;
+  border: 12px solid #fff;
+  background: linear-gradient(to bottom, #9fd3f2 0 70%, #6fbf5a 70%);
+}
+.floor--decathlon .window__pane {
+  display: none;
+}
+/* Montagne */
+.floor--decathlon .window::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 30% 0;
+  height: 62%;
+  background: #6b7bb8;
+  clip-path: polygon(
+    0 100%, 0 70%, 12% 70%, 12% 50%, 24% 50%, 24% 30%, 34% 30%, 34% 10%, 44% 10%, 44% 0,
+    54% 0, 54% 20%, 64% 20%, 64% 40%, 74% 40%, 74% 25%, 84% 25%, 84% 55%, 100% 55%, 100% 100%
+  );
+}
+/* Neige sur les sommets */
+.floor--decathlon .window::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 30% 0;
+  height: 62%;
+  background: #fff;
+  clip-path: polygon(
+    34% 10%, 44% 10%, 44% 0, 54% 0, 54% 20%, 49% 20%, 49% 26%, 39% 26%, 39% 18%, 34% 18%
+  );
+}
+/* Soleil en pixels */
+.floor--decathlon .window__planet {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: #ffd23f;
+  clip-path: polygon(25% 0, 75% 0, 75% 25%, 100% 25%, 100% 75%, 75% 75%, 75% 100%, 25% 100%, 25% 75%, 0 75%, 0 25%, 25% 25%);
+}
+.floor--decathlon .window__sill {
+  width: 224px;
+  height: 12px;
+  background: #fff;
+}
+
+/* Frise : les six produits à la place des années. */
+.floor--decathlon .timeline__ruler {
+  margin: 0 40px 0 48px;
+}
+.floor--decathlon .timeline__year {
+  white-space: nowrap;
+}
+.floor--decathlon .timeline__marker {
+  border-top-color: var(--accent);
+}
+.floor--decathlon .timeline__tick:focus-visible {
+  outline-color: var(--accent);
+}
+
+.floor--decathlon .decathlon__dialog {
+  z-index: 60;
+}
+
+.decathlon__dialog .dialog__year,
+.decathlon__brand {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.decathlon__brand {
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.decathlon__dialog .dialog__name {
+  font-size: calc(28px * var(--text-scale, 1));
+  line-height: 1.05;
+}
+
+.decathlon__product-summary {
+  margin: 0 0 8px;
+  font-size: calc(20px * var(--text-scale, 1));
+  line-height: 1.2;
+}
+
+.decathlon__rating {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.decathlon__rating span:first-child {
+  color: var(--accent);
+}
+
+.decathlon__personalisation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.decathlon__personalisation > span {
+  margin-right: 4px;
+}
+
+.decathlon__personalisation button,
+.decathlon__accessibility button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(17px * var(--text-scale, 1));
+  cursor: pointer;
+}
+
+.decathlon__personalisation button[aria-pressed='true'],
+.decathlon__accessibility button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.decathlon__description {
+  margin: 8px 0 12px;
+  font-size: calc(20px * var(--text-scale, 1));
+  line-height: 1.25;
+}
+
+.decathlon__size {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.decathlon__size label {
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.decathlon__size select {
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.decathlon__size-hint {
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.decathlon__workshop-link,
+.decathlon__story,
+.decathlon__advice a {
+  color: var(--accent);
+  font-size: calc(17px * var(--text-scale, 1));
+  text-underline-offset: 3px;
+}
+
+.decathlon__features {
+  margin: 12px 0;
+}
+
+.decathlon__features h3 {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: calc(21px * var(--text-scale, 1));
+  font-weight: 400;
+}
+
+.decathlon__features ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.2;
+}
+
+.decathlon__features li strong {
+  margin-right: 5px;
+}
+
+.decathlon__specs {
+  margin: 12px 0;
+  border-top: 2px solid #dfe4f7;
+  border-bottom: 2px solid #dfe4f7;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+
+.decathlon__specs summary {
+  padding: 7px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.decathlon__specs dl {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 10px;
+}
+
+.decathlon__specs dl div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) 1fr;
+  gap: 8px;
+}
+
+.decathlon__specs dt {
+  font-weight: 700;
+}
+
+.decathlon__specs dd {
+  margin: 0;
+}
+
+.decathlon__advice {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: #eef1fb;
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.25;
+}
+
+.decathlon__advice p {
+  margin: 4px 0;
+}
+
+.decathlon__accessibility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid #dfe4f7;
+}
+
+.decathlon__accessibility button {
+  font-size: calc(15px * var(--text-scale, 1));
+}
+
+.decathlon__buy {
+  display: block;
+  padding: 9px 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(20px * var(--text-scale, 1));
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Barre de confort de lecture, en tête de fiche. */
+.decathlon__dialog .decathlon__accessibility {
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-top: none;
+  border-bottom: 1px solid #dfe4f7;
+}
+
+.decathlon__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.decathlon__dialog .dialog__name:focus {
+  outline: none;
+}
+.decathlon__dialog .dialog__name:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------
+   Fiches à géométrie variable (chaussettes / gravel)
+   --------------------------------------------------------------------- */
+.smart {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.smart__block {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+.smart__title {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--accent);
+  font-size: calc(21px * var(--text-scale, 1));
+  font-weight: 400;
+}
+.smart__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.smart__chip,
+.smart__stepper button,
+.smart__suggest,
+.smart__row-pick {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-size: calc(17px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.smart__chip[aria-pressed='true'],
+.smart__row-pick[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.smart__chip:disabled,
+.smart__stepper button:disabled,
+.smart__suggest:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.smart__chip--color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.smart__swatch {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+}
+.smart__result,
+.smart__note {
+  margin: 4px 0;
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.25;
+}
+.smart__result {
+  color: var(--ink);
+  font-size: calc(19px * var(--text-scale, 1));
+}
+.smart__note {
+  color: var(--muted);
+}
+.smart__suggest {
+  display: block;
+  margin-top: 6px;
+  text-align: left;
+}
+
+/* Chaussettes : grosses pastilles de pointure, ton plus joueur. */
+.smart--socks .smart__chips--sizes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.smart--socks .smart__chip {
+  border-radius: 999px;
+}
+.smart--socks .smart__chips--sizes .smart__chip {
+  padding: 4px 0;
+  font-size: calc(19px * var(--text-scale, 1));
+}
+.smart__stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.smart__stepper button {
+  width: 40px;
+  font-size: calc(22px * var(--text-scale, 1));
+  border-radius: 999px;
+}
+.smart__stepper output {
+  min-width: 140px;
+  font-size: calc(20px * var(--text-scale, 1));
+  text-align: center;
+}
+
+/* Jauge de résistance : 3 crans, l'usage prévu est coloré, « vous » marque le rythme. */
+.smart__gauge {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.smart__gauge-cell {
+  position: relative;
+  padding: 6px 4px 18px;
+  background: #dfe4f7;
+  color: var(--ink);
+  font-size: calc(16px * var(--text-scale, 1));
+  text-align: center;
+}
+.smart__gauge-cell--rated {
+  background: var(--accent);
+  color: #fff;
+}
+.smart__gauge-you {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  padding: 0 4px;
+  background: #ffd23f;
+  color: #101f3c;
+  font-size: calc(14px * var(--text-scale, 1));
+  transform: translateX(-50%);
+}
+.smart__checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(17px * var(--text-scale, 1));
+}
+.smart__checks li::before {
+  content: '✓ ';
+  color: var(--accent);
+}
+
+.smart__details summary {
+  padding: 4px 0;
+  color: var(--accent);
+  font-size: calc(18px * var(--text-scale, 1));
+  cursor: pointer;
+}
+.smart__details summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.smart__details ul,
+.smart__second-life ul,
+.decathlon__advice ul {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0 6px;
+  padding-left: 18px;
+  font-size: calc(17px * var(--text-scale, 1));
+  line-height: 1.25;
+}
+.smart__care {
+  padding-left: 0 !important;
+  list-style: none;
+}
+.smart__care li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Pictogrammes d'entretien simplifiés (bac, carré, fer, triangle, cercle). */
+.smart__care-icon {
+  flex: none;
+  width: 20px;
+  height: 16px;
+  border: 2px solid var(--ink);
+}
+.smart__care-icon--wash40 {
+  border-top: none;
+}
+.smart__care-icon--dryer {
+  border-radius: 2px;
+  background: radial-gradient(circle, transparent 4px, var(--ink) 4px 5px, transparent 5px);
+}
+.smart__care-icon--no-iron {
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(35deg, transparent 45%, var(--ink) 45% 55%, transparent 55%);
+}
+.smart__care-icon--no-bleach {
+  border: none;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 25%, 18% 88%, 82% 88%, 50% 25%);
+}
+.smart__care-icon--no-dry-clean {
+  width: 16px;
+  border-radius: 50%;
+  background: linear-gradient(35deg, transparent 45%, var(--ink) 45% 55%, transparent 55%);
+}
+
+/* Gravel : champs, tableau de géométrie, jauge de charge. */
+.smart__fields {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+.smart__fields label {
+  display: grid;
+  gap: 4px;
+}
+.smart__fields input,
+.smart__fields select {
+  max-width: 220px;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 2px solid var(--accent);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.smart__fields input:focus-visible,
+.smart__fields select:focus-visible,
+.smart__chip:focus-visible,
+.smart__stepper button:focus-visible,
+.smart__suggest:focus-visible,
+.smart__row-pick:focus-visible,
+.smart a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.smart__table-wrap {
+  overflow-x: auto;
+}
+.smart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(16px * var(--text-scale, 1));
+  text-align: left;
+}
+.smart__table caption {
+  padding-bottom: 4px;
+  color: var(--muted);
+  text-align: left;
+}
+.smart__table th,
+.smart__table td {
+  padding: 3px 5px;
+  border-bottom: 1px solid #dfe4f7;
+  white-space: nowrap;
+}
+.smart__table thead th {
+  color: var(--accent);
+  font-weight: 400;
+}
+.smart__row--active td {
+  background: #e6e9fb;
+  font-weight: 700;
+}
+.smart__row-pick {
+  min-width: 44px;
+  min-height: 30px;
+  padding: 0 6px;
+}
+.smart__load {
+  height: 12px;
+  margin: 6px 0;
+  background: #dfe4f7;
+}
+.smart__load span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.smart__load--over span {
+  background: #c62828;
+}
+.smart--gravel .smart__block + .smart__block {
+  padding-top: 10px;
+  border-top: 2px solid #dfe4f7;
+}
+
+.smart__second-life {
+  padding: 10px 12px;
+  border-left: 6px solid #2e7d32;
+  background: #eef6ee;
+}
+.smart__second-life .smart__title {
+  color: #1b5e20;
+}
+.smart a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------
+   Modes de lecture
+   --------------------------------------------------------------------- */
+/* Lecture épurée : on ne garde que l'essentiel et le choix principal. */
+.decathlon--calm .decathlon__features,
+.decathlon--calm .decathlon__specs,
+.decathlon--calm .decathlon__advice,
+.decathlon--calm .decathlon__rating,
+.decathlon--calm .decathlon__story,
+.decathlon--calm .smart__details,
+.decathlon--calm .smart__second-life,
+.decathlon--calm .smart__table-wrap,
+.decathlon--calm .smart__gauge,
+.decathlon--calm .smart__checks {
+  display: none;
+}
+.decathlon--calm .decathlon__description {
+  font-size: calc(24px * var(--text-scale, 1));
+  line-height: 1.45;
+}
+
+/* Police lisible : la police pixel laisse place à une police système, plus espacée. */
+.decathlon--readable .decathlon__dialog,
+.decathlon--readable .decathlon__dialog button,
+.decathlon--readable .decathlon__dialog input,
+.decathlon--readable .decathlon__dialog select {
+  font-family: Verdana, 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+.decathlon--readable .decathlon__dialog {
+  line-height: 1.5;
+}
+.decathlon--readable .decathlon__dialog p,
+.decathlon--readable .decathlon__dialog li {
+  line-height: 1.5;
+}
+
+/* Contraste renforcé : noir sur blanc, accent foncé, contours épais. */
+.decathlon--contrast {
+  --wall: #fff;
+  --stripe: #ddd;
+  --ink: #000;
+  --muted: #000;
+}
+.decathlon--contrast .decathlon__dialog {
+  --accent: #0b1460;
+  border: 4px solid #000;
+  background: #fff;
+  color: #000;
+}
+.decathlon--contrast .decathlon__dialog .smart__note,
+.decathlon--contrast .decathlon__dialog .smart__table caption {
+  color: #000;
+}
+.decathlon--contrast .smart__gauge-cell,
+.decathlon--contrast .smart__load,
+.decathlon--contrast .decathlon__advice,
+.decathlon--contrast .smart__second-life {
+  background: #fff;
+  outline: 2px solid #000;
+}
+.decathlon--contrast .smart__gauge-cell--rated {
+  background: #0b1460;
+}
+.decathlon--contrast .smart__row--active td {
+  background: #fff176;
+}
+.decathlon--contrast .smart__table th,
+.decathlon--contrast .smart__table td {
+  border-bottom-color: #000;
+}
+.decathlon--contrast .decathlon__dialog a {
+  text-decoration-thickness: 2px;
+}
+.decathlon--contrast .decathlon__buy {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .floor--decathlon .timeline__year {
+    display: none;
+  }
+
+  .floor--decathlon .decathlon__dialog {
+    right: 12px;
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100% - 100px);
+    transform: translateY(-50%);
+  }
+
+  .decathlon__dialog .dialog__name {
+    font-size: 24px;
+  }
+
+  .decathlon__specs dl div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor--decathlon .floor__track {
+    transition: none;
+  }
+}

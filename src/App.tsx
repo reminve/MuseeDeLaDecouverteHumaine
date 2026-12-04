@@ -138,6 +138,12 @@ function pickRandomIndex(length: number, exclude: number): number {
 }
 
 function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
+  if (year === 2026) {
+    return {
+      message: 'Étage spécial Decathlon (2026) ! Faites défiler pour découvrir les produits et leurs innovations sportives.',
+      avatars: [femri4],
+    }
+  }
   const floor = getFloor(year)
   if (floor) {
     return {
@@ -180,27 +186,42 @@ function App() {
   const { path, navigate } = usePath()
   const normalizedPath = path.replace(/\/+$/, '') || '/'
   const startsDirectlyOnMuseum = normalizedPath === '/musee'
+  const startsOnDecathlon = normalizedPath === '/musee/decathlon'
   const startsOnDemoCafe = normalizedPath === '/democafe'
   const startsOnNotFound =
-    normalizedPath !== '/' && !startsDirectlyOnMuseum && !startsOnDemoCafe
+    normalizedPath !== '/' && !startsDirectlyOnMuseum && !startsOnDecathlon && !startsOnDemoCafe
 
   const [phase, setPhase] = useState<Phase>(
-    startsDirectlyOnMuseum || startsOnNotFound ? 'museum' : 'chat',
+    startsDirectlyOnMuseum || startsOnDecathlon || startsOnNotFound ? 'museum' : 'chat',
   )
   const [prompt, setPrompt] = useState<string | null>(null)
   const [elevatorExploding, setElevatorExploding] = useState(false)
 
   const [year, setYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound
+      ? FINAL_SCROLL_YEAR
+      : startsOnDecathlon
+        ? 2026
+        : startsDirectlyOnMuseum
+          ? 2006
+          : 2046,
   )
   const [liveYear, setLiveYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound
+      ? FINAL_SCROLL_YEAR
+      : startsOnDecathlon
+        ? 2026
+        : startsDirectlyOnMuseum
+          ? 2006
+          : 2046,
   )
   const [pageYear, setPageYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : 2006,
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : 2006,
   )
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
-    startsDirectlyOnMuseum || startsOnNotFound ? 'interactive' : 'intro',
+    startsDirectlyOnMuseum || startsOnDecathlon || startsOnNotFound
+      ? 'interactive'
+      : 'intro',
   )
 
   const [elevatorLoading, setElevatorLoading] = useState(false)
@@ -214,8 +235,8 @@ function App() {
   )
   const [femriForceOpenKey, setFemriForceOpenKey] = useState(0)
 
-  const initialGuide = startsDirectlyOnMuseum
-    ? getMuseumGuideLine(2006)
+  const initialGuide = startsDirectlyOnMuseum || startsOnDecathlon
+    ? getMuseumGuideLine(startsOnDecathlon ? 2026 : 2006)
     : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
   const [guideState, setGuideState] = useState<{
     message: string | null
@@ -391,8 +412,9 @@ function App() {
           navigate(FINAL_SCROLL_ROUTE)
         } else {
           setElevatorExploding(false)
-          if (path !== '/musee') {
-            navigate('/musee')
+          const nextPath = nextYear === 2026 ? '/musee/decathlon' : '/musee'
+          if (path !== nextPath) {
+            navigate(nextPath)
           }
         }
         setElevatorProgress(100)
@@ -546,7 +568,7 @@ function App() {
   }, [showGuideLine, year])
 
   const isDemoCafe = normalizedPath === '/democafe'
-  const isMuseum = normalizedPath === '/musee'
+  const isMuseum = normalizedPath === '/musee' || normalizedPath === '/musee/decathlon'
   const isNotFound = normalizedPath !== '/' && !isMuseum && !isDemoCafe
   const isInteractive = roulettePhase === 'interactive'
 
@@ -560,6 +582,10 @@ function App() {
       return
     }
     if (isMuseum) {
+      if (pageYear === 2026) {
+        document.title = 'Étage spécial Decathlon (2026) | Musée de la Découverte Humaine'
+        return
+      }
       const floor = getFloor(pageYear)
       document.title = floor
         ? `Étage ${floor.number} (${floor.from}–${floor.to}) — ${floor.title} | Musée`
@@ -669,7 +695,8 @@ function App() {
   }, [isFemriIdleEnabled, showGuideLine])
 
   const showRoulette =
-    !isDemoCafe && !(isMuseum && isInteractive && getFloor(pageYear) !== null)
+    !isDemoCafe &&
+    !(isMuseum && isInteractive && (pageYear === 2026 || getFloor(pageYear) !== null))
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||
@@ -700,6 +727,7 @@ function App() {
         onChangeYear={handleUserYearChange}
         onAnswer={handleAnswer}
         onActiveInventionChange={handleActiveInventionChange}
+        onProductDetailsChange={setQuizOpen}
       />
     )
   } else if (phase === 'elevator-closing') {
