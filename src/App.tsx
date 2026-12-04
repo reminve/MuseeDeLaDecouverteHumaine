@@ -2,6 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { LithaCoffeeComponent } from './components/litha-coffee/react'
 import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
+import {
+  loadFemriPreferences,
+  saveFemriPreferences,
+  type FemriIntrusion,
+  type FemriPreferences,
+  type FemriStatus,
+} from './components/femriPreferences'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
 import { getFloor, type Invention } from './data/floors'
@@ -214,6 +221,10 @@ function App() {
     INTRO_ELEVATOR_EXTRACTION_MS,
   )
   const [quizOpen, setQuizOpen] = useState(false)
+  const [femriPrefs, setFemriPrefs] = useState<FemriPreferences>(
+    loadFemriPreferences,
+  )
+  const [femriForceOpenKey, setFemriForceOpenKey] = useState(0)
 
   const initialGuide = startsDirectlyOnMuseum
     ? getMuseumGuideLine(2006)
@@ -240,10 +251,16 @@ function App() {
   const hadActiveQuizRef = useRef(false)
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
   const yearRef = useRef(year)
+  const femriPrefsRef = useRef(femriPrefs)
 
   useEffect(() => {
     yearRef.current = year
   }, [year])
+
+  useEffect(() => {
+    femriPrefsRef.current = femriPrefs
+    saveFemriPreferences(femriPrefs)
+  }, [femriPrefs])
 
   const showGuideLine = useCallback((message: string | null, avatars: string[]) => {
     setGuideState((prev) => ({
@@ -352,13 +369,19 @@ function App() {
       setRoulettePhase('floor-transition')
 
       const isFinalYear = nextYear === FINAL_SCROLL_YEAR
-      const rideDuration = isFinalYear ? FINAL_ELEVATOR_MS : FLOOR_ELEVATOR_MS
+      const prefs = femriPrefsRef.current
+      const rideDuration =
+        isFinalYear && prefs.status === 'active' && prefs.intrusion !== 'low'
+          ? FINAL_ELEVATOR_MS
+          : FLOOR_ELEVATOR_MS
 
       if (isFinalYear) {
         showGuideLine(FEMRI_PANIC_2047_MESSAGE, FEMRI_PANIC_AVATARS)
-      } else {
+      } else if (prefs.status === 'active' && prefs.intrusion === 'high') {
         const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
         showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
+      } else {
+        showGuideLine(null, [femri4])
       }
 
       setExtractionDurationMs(rideDuration - ELEVATOR_DOOR_CLOSE_MS)
@@ -403,10 +426,15 @@ function App() {
         setElevatorProgress(100)
         setRoulettePhase('ready-intro')
         clearTimers()
+        const introDelay =
+          femriPrefsRef.current.status === 'active' &&
+          femriPrefsRef.current.intrusion !== 'low'
+            ? INTRO_AUTO_OPEN_DELAY_MS
+            : 1200
         autoOpenTimerRef.current = window.setTimeout(() => {
           autoOpenTimerRef.current = undefined
           openElevatorDoors()
-        }, INTRO_AUTO_OPEN_DELAY_MS)
+        }, introDelay)
       }
     },
     [clearTimers, openElevatorDoors, roulettePhase],
@@ -428,6 +456,8 @@ function App() {
 
   const handleWrongAnswer = useCallback(
     (invention: Invention) => {
+      const prefs = femriPrefsRef.current
+      if (prefs.status !== 'active' || prefs.intrusion === 'low') return
       const idx = pickRandomIndex(
         FEMRI_WRONG_EXCLAMATIONS.length,
         lastWrongIdxRef.current,
@@ -439,6 +469,47 @@ function App() {
     },
     [showGuideLine],
   )
+
+  const handleFemriStatusChange = useCallback((status: FemriStatus) => {
+    if (status !== 'active') {
+      isIdleRef.current = false
+    }
+    setFemriPrefs((prev) => ({ ...prev, status }))
+  }, [])
+
+  const handleFemriIntrusionChange = useCallback(
+    (intrusion: FemriIntrusion) => {
+      if (intrusion !== 'high') {
+        isIdleRef.current = false
+      }
+      setFemriPrefs((prev) => ({ ...prev, intrusion }))
+      if (intrusion === 'high') {
+        showGuideLine(
+          "Mode complet activé : je t'accompagne à chaque étape !",
+          [femri1],
+        )
+      } else if (intrusion === 'medium') {
+        showGuideLine(
+          "Mode discret activé : je n'interviens plus que pour l'essentiel.",
+          [femri4],
+        )
+      }
+    },
+    [showGuideLine],
+  )
+
+  const handleRecallFemri = useCallback(() => {
+    setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
+    const line = getMuseumGuideLine(yearRef.current)
+    showGuideLine(`Me revoilà ! ${line.message}`, [femri1])
+    setFemriForceOpenKey((prev) => prev + 1)
+  }, [showGuideLine])
+
+  const handleRequestFemriMessage = useCallback(() => {
+    const line = getMuseumGuideLine(yearRef.current)
+    showGuideLine(line.message, line.avatars)
+    setFemriForceOpenKey((prev) => prev + 1)
+  }, [showGuideLine])
 
   const handleElevatorComplete = useCallback(() => {
     setElevatorProgress(null)
@@ -454,7 +525,41 @@ function App() {
   const isInteractive = roulettePhase === 'interactive'
 
   useEffect(() => {
-    if (!isMuseum || !isInteractive) {
+    if (isNotFound) {
+      document.title = '404 — Étage introuvable | Musée de la Découverte Humaine'
+      return
+    }
+    if (isMuseum) {
+      const floor = getFloor(pageYear)
+      document.title = floor
+        ? `Étage ${floor.number} (${floor.from}–${floor.to}) — ${floor.title} | Musée`
+        : `Époque ${pageYear} — Musée de la Découverte Humaine`
+      return
+    }
+    document.title = 'Nuitudiants AI'
+  }, [isMuseum, isNotFound, pageYear])
+
+  const handleReturnToMuseum = useCallback(() => {
+    clearTimers()
+    setElevatorExploding(false)
+    setElevatorLoading(false)
+    setElevatorProgress(null)
+    setYear(2006)
+    setLiveYear(2006)
+    setPageYear(2006)
+    setRoulettePhase('interactive')
+    setPhase('museum')
+    navigate('/musee')
+  }, [clearTimers, navigate])
+
+  const isFemriIdleEnabled =
+    isMuseum &&
+    isInteractive &&
+    femriPrefs.status === 'active' &&
+    femriPrefs.intrusion === 'high'
+
+  useEffect(() => {
+    if (!isFemriIdleEnabled) {
       isIdleRef.current = false
       if (idleTimerRef.current !== undefined) {
         window.clearTimeout(idleTimerRef.current)
@@ -531,7 +636,7 @@ function App() {
       window.removeEventListener('touchstart', handleActivity)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [isInteractive, isMuseum, showGuideLine])
+  }, [isFemriIdleEnabled, showGuideLine])
 
   const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
   const isIntroSequence =
@@ -554,7 +659,7 @@ function App() {
 
   let pageContent: React.ReactNode
   if (isNotFound) {
-    pageContent = <Nuclear404Page />
+    pageContent = <Nuclear404Page onReturnToMuseum={handleReturnToMuseum} />
   } else if (isMuseum) {
     pageContent = (
       <MuseePage
@@ -627,6 +732,13 @@ function App() {
         clearRightTimeline={showRoulette}
         side={quizOpen ? 'left' : 'right'}
         panic={isFemriPanicking}
+        status={femriPrefs.status}
+        intrusion={femriPrefs.intrusion}
+        forceOpenKey={femriForceOpenKey}
+        onStatusChange={handleFemriStatusChange}
+        onIntrusionChange={handleFemriIntrusionChange}
+        onRecall={handleRecallFemri}
+        onRequestMessage={handleRequestFemriMessage}
       />
     </>
   )

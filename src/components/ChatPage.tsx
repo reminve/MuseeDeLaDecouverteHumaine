@@ -25,7 +25,7 @@ export default function ChatPage({ prompt, thinking, onSubmit, ghost }: Props) {
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
       submit()
     }
@@ -55,6 +55,7 @@ export default function ChatPage({ prompt, thinking, onSubmit, ghost }: Props) {
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Demander à Nuitudiants AI"
+            aria-label="Demander à Nuitudiants AI"
             rows={1}
             disabled={locked}
             autoFocus={!ghost}

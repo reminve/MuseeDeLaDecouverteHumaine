@@ -288,12 +288,14 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     if (prefersReduced) {
       this.cabinEl.classList.remove('doors-open');
       this.overlayEl.classList.add('is-visible');
+      this.overlayEl.setAttribute('aria-hidden', 'false');
       this.streamEl.classList.add('is-flowing');
       this.startTime = performance.now();
       this.startLoop();
     } else {
       this.cabinEl.classList.add('no-transition', 'doors-open');
       this.overlayEl.classList.add('is-visible');
+      this.overlayEl.setAttribute('aria-hidden', 'false');
 
       void this.cabinEl.offsetWidth;
 
@@ -324,13 +326,14 @@ export class LithaCoffeeComponentElement extends HTMLElement {
   private renderStatusLabel(label: string): void {
     const trimmed = label.trim();
     if (/^\d+$/.test(trimmed)) {
-      this.statusTextEl.innerHTML = trimmed
+      const svgs = trimmed
         .split('')
         .map(
           (ch) =>
             `<svg class="led-digit" viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><path d="${PIXEL_DIGIT_PATHS[ch] ?? PIXEL_DIGIT_PATHS['0']}" fill="currentColor" /></svg>`,
         )
         .join('');
+      this.statusTextEl.innerHTML = `<span class="sr-only">Époque ${trimmed}</span>${svgs}`;
     } else {
       this.statusTextEl.textContent = label;
     }
@@ -380,6 +383,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.closeTimer = window.setTimeout(() => {
       this.closeTimer = null;
       this.overlayEl.classList.remove('is-visible');
+      this.overlayEl.setAttribute('aria-hidden', 'true');
       this.setLiquidHeight('0px');
       this.needleEl.style.transform = 'rotate(-130deg)';
       this.dispatchEvent(new CustomEvent('litha:complete', { bubbles: true }));
@@ -419,7 +423,9 @@ export class LithaCoffeeComponentElement extends HTMLElement {
   private renderVisualState(pct: number, elapsedSec: number): void {
     const clamped = Math.max(0, Math.min(100, pct));
     const isComplete = clamped >= 100;
-    const microFlutter = this._isLoading && !isComplete ? Math.sin(elapsedSec * 18) * 1.5 : 0;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const microFlutter =
+      this._isLoading && !isComplete && !prefersReduced ? Math.sin(elapsedSec * 18) * 1.5 : 0;
     const angle = -130 + (clamped / 100) * 210 + microFlutter;
     const liquidPx = Math.round((clamped / 100) * 24) * 2;
 

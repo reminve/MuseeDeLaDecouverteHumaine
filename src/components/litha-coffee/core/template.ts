@@ -1,6 +1,6 @@
 export function createLoaderTemplate(label: string): string {
   return `
-    <div class="overlay" part="overlay" role="dialog" aria-modal="true" aria-live="polite" aria-label="${label}">
+    <div class="overlay" part="overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-live="polite" aria-label="${label}">
       <div class="cabin-frame" part="cabin">
         <div class="header-lintel" part="lintel">
           <div class="status-display">
@@ -91,7 +91,7 @@ export function createLoaderTemplate(label: string): string {
                     </div>
 
                     <div class="cups-row">
-                      <div class="glass-cup" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <div class="glass-cup" role="progressbar" aria-label="Progression du chargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="coffee-liquid js-coffee-liquid">
                           <div class="coffee-crema"></div>
                         </div>

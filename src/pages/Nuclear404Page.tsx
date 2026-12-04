@@ -29,13 +29,23 @@ interface Shockwave {
 
 const TARGET_SELECTOR = '[data-breakable]'
 
-export default function Nuclear404Page() {
+type Props = {
+  onReturnToMuseum?: () => void
+}
+
+export default function Nuclear404Page({ onReturnToMuseum }: Props) {
   const pageRef = useRef<HTMLElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const endCardRef = useRef<HTMLDivElement | null>(null)
   const [broken, setBroken] = useState<Set<string>>(() => new Set())
   const brokenRef = useRef<Set<string>>(new Set())
-  // Tout le décor est détruit : la partie est gagnée et la visite se termine.
   const [won, setWon] = useState(false)
+
+  useEffect(() => {
+    if (won) {
+      endCardRef.current?.focus({ preventScroll: true })
+    }
+  }, [won])
 
   useEffect(() => {
     const page = pageRef.current
@@ -175,12 +185,14 @@ export default function Nuclear404Page() {
       )
     }
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q') keys.left = true
-      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true
+      const k = e.key.toLowerCase()
+      if (e.key === 'ArrowLeft' || k === 'a' || k === 'q') keys.left = true
+      if (e.key === 'ArrowRight' || k === 'd') keys.right = true
     }
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q') keys.left = false
-      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false
+      const k = e.key.toLowerCase()
+      if (e.key === 'ArrowLeft' || k === 'a' || k === 'q') keys.left = false
+      if (e.key === 'ArrowRight' || k === 'd') keys.right = false
     }
 
     window.addEventListener('pointermove', onPointerMove)
@@ -194,6 +206,7 @@ export default function Nuclear404Page() {
     let finished = false
 
     const spawnElementExplosion = (rect: DOMRect, color: string) => {
+      if (prefersReduced) return
       const bx = rect.left + rect.width * 0.5
       const by = rect.top + rect.height * 0.5
       shake = Math.min(9, shake + 3.5)
@@ -371,8 +384,10 @@ export default function Nuclear404Page() {
 
           if (aliveCount === 0 && brokenRef.current.size > 0 && resetTimer === 0) {
             finished = true
-            spawnExplosion(width * 0.5, height * 0.94, 0.95, true)
-            resetTimer = 95
+            if (!prefersReduced) {
+              spawnExplosion(width * 0.5, height * 0.94, 0.95, true)
+            }
+            resetTimer = prefersReduced ? 15 : 95
           }
         }
       }
@@ -465,16 +480,17 @@ export default function Nuclear404Page() {
       ctx.fillStyle = '#fff3b0'
       ctx.fillRect(px + 6, paddle.y + 4, 22, 3)
 
-      // Traînée orange de la balle (8 positions)
-      for (let i = 0; i < ball.trail.length; i++) {
-        const pt = ball.trail[i]
-        const ratio = (i + 1) / (ball.trail.length + 1)
-        const s = ball.r * 1.65 * ratio
-        ctx.save()
-        ctx.globalAlpha = ratio * 0.55
-        ctx.fillStyle = i > ball.trail.length - 3 ? '#ffb703' : '#ff7b00'
-        ctx.fillRect(pt.x - s * 0.5, pt.y - s * 0.5, s, s)
-        ctx.restore()
+      if (!prefersReduced) {
+        for (let i = 0; i < ball.trail.length; i++) {
+          const pt = ball.trail[i]
+          const ratio = (i + 1) / (ball.trail.length + 1)
+          const s = ball.r * 1.65 * ratio
+          ctx.save()
+          ctx.globalAlpha = ratio * 0.55
+          ctx.fillStyle = i > ball.trail.length - 3 ? '#ffb703' : '#ff7b00'
+          ctx.fillRect(pt.x - s * 0.5, pt.y - s * 0.5, s, s)
+          ctx.restore()
+        }
       }
 
       // Balle orange haute visibilité (contour sombre, cœur #ff7b00, reflet #fff3b0)
@@ -527,10 +543,8 @@ export default function Nuclear404Page() {
         ))}
       </div>
 
-      {/* Décor statique de l'étage du musée, chaque élément est explosable */}
-      <div className="nuke-gallery" aria-hidden="true">
-        {/* Fenêtre gauche */}
-        <section className="nuke-bay">
+      <div className="nuke-gallery">
+        <section className="nuke-bay" aria-hidden="true">
           <div className="nuke-window">
             {['lw1', 'lw2', 'lw3', 'lw4'].map((id) => (
               <span
@@ -548,8 +562,7 @@ export default function Nuclear404Page() {
           />
         </section>
 
-        {/* Cadre gauche + cartel + banc */}
-        <section className="nuke-exhibit nuke-exhibit--side">
+        <section className="nuke-exhibit nuke-exhibit--side" aria-hidden="true">
           <div
             data-breakable="lef"
             data-color="#3b1548"
@@ -608,8 +621,7 @@ export default function Nuclear404Page() {
           </span>
         </h1>
 
-        {/* Cadre droit + cartel + banc */}
-        <section className="nuke-exhibit nuke-exhibit--side">
+        <section className="nuke-exhibit nuke-exhibit--side" aria-hidden="true">
           <div
             data-breakable="ref"
             data-color="#3b1548"
@@ -635,8 +647,7 @@ export default function Nuclear404Page() {
           </div>
         </section>
 
-        {/* Fenêtre droite */}
-        <section className="nuke-bay">
+        <section className="nuke-bay" aria-hidden="true">
           <div className="nuke-window">
             {['rw1', 'rw2', 'rw3', 'rw4'].map((id) => (
               <span
@@ -655,15 +666,39 @@ export default function Nuclear404Page() {
         </section>
       </div>
 
+      {!won && (
+        <div className="nuke-controls" role="region" aria-label="Commandes du mini-jeu">
+          <span className="nuke-controls__hint">
+            ← → / A-Q-D ou souris : déplacer la raquette
+          </span>
+          <button
+            type="button"
+            className="nuke-controls__skip"
+            onClick={() => setWon(true)}
+          >
+            Afficher le message de fin
+          </button>
+        </div>
+      )}
+
       {won && (
         <div className="nuke-end" role="dialog" aria-label="Fin de la visite">
-          <div className="nuke-end__card">
+          <div className="nuke-end__card" ref={endCardRef} tabIndex={-1}>
             <p className="nuke-end__message">
               Merci à toi d'avoir joué ! Tu es arrivé au bout de la visite. On espère que tu
-              auras passé un aussi bon moment en y jouant que nous en la concevant ^^ <br/>
+              auras passé un aussi bon moment en y jouant que nous en la concevant ^^ <br />
               Il est maintenant temps pour nous d'aller dormir, bonne nuit !
             </p>
             <p className="nuke-end__author">L'équipe 9110 - Rémi, Matthieu et Yanis</p>
+            {onReturnToMuseum && (
+              <button
+                type="button"
+                className="nuke-end__btn"
+                onClick={onReturnToMuseum}
+              >
+                Retour au musée
+              </button>
+            )}
           </div>
         </div>
       )}
