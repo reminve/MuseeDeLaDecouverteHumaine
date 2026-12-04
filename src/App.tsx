@@ -5,7 +5,11 @@ import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
 import MuseePage from './pages/MuseePage'
 import { getFloor } from './data/floors'
+import Nuclear404Page from './pages/Nuclear404Page'
 import './App.css'
+
+const FINAL_SCROLL_YEAR = 2047
+const FINAL_SCROLL_ROUTE = '/akira'
 
 const THINKING_MS = 1500
 const SPIN_TO_2026_MS = 2400
@@ -42,19 +46,27 @@ function usePath() {
 function App() {
   const { path, navigate } = usePath()
   const startsDirectlyOnMuseum = path === '/musee'
+  const startsOnNotFound = path !== '/' && path !== '/musee'
 
   const [phase, setPhase] = useState<Phase>(
-    startsDirectlyOnMuseum ? 'museum' : 'chat',
+    startsDirectlyOnMuseum || startsOnNotFound ? 'museum' : 'chat',
   )
   const [prompt, setPrompt] = useState<string | null>(null)
+  const [elevatorExploding, setElevatorExploding] = useState(false)
 
-  const [year, setYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
-  const [liveYear, setLiveYear] = useState(startsDirectlyOnMuseum ? 2006 : 2046)
+  const [year, setYear] = useState(
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+  )
+  const [liveYear, setLiveYear] = useState(
+    startsOnNotFound ? FINAL_SCROLL_YEAR : startsDirectlyOnMuseum ? 2006 : 2046,
+  )
   // Année de l'étage affiché derrière les portes : ne change qu'une fois les
   // portes de l'ascenseur fermées (l'intro arrive toujours en 2006).
-  const [pageYear, setPageYear] = useState(2006)
+  const [pageYear, setPageYear] = useState(
+    startsOnNotFound ? FINAL_SCROLL_YEAR : 2006,
+  )
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
-    startsDirectlyOnMuseum ? 'interactive' : 'intro',
+    startsDirectlyOnMuseum || startsOnNotFound ? 'interactive' : 'intro',
   )
 
   const [elevatorLoading, setElevatorLoading] = useState(false)
@@ -85,6 +97,12 @@ function App() {
   useEffect(() => {
     return () => clearTimers()
   }, [clearTimers])
+
+  useEffect(() => {
+    if (!elevatorExploding) return
+    const t = window.setTimeout(() => setElevatorExploding(false), 900)
+    return () => window.clearTimeout(t)
+  }, [elevatorExploding])
 
   // Fausse réflexion de l'IA, puis glitch + démarrage de la roulette (2046 -> 2026).
   useEffect(() => {
@@ -161,12 +179,21 @@ function App() {
 
       floorTimerRef.current = window.setTimeout(() => {
         floorTimerRef.current = undefined
+        if (nextYear === FINAL_SCROLL_YEAR) {
+          setElevatorExploding(true)
+          navigate(FINAL_SCROLL_ROUTE)
+        } else {
+          setElevatorExploding(false)
+          if (path !== '/musee') {
+            navigate('/musee')
+          }
+        }
         setElevatorProgress(100)
         setElevatorLoading(false)
         setRoulettePhase('opening-doors')
       }, FLOOR_ELEVATOR_MS)
     },
-    [clearTimers, roulettePhase],
+    [clearTimers, navigate, path, roulettePhase],
   )
 
   const handleYearCommit = useCallback(
@@ -191,10 +218,12 @@ function App() {
 
   const handleElevatorComplete = useCallback(() => {
     setElevatorProgress(null)
+    setElevatorExploding(false)
     setRoulettePhase('interactive')
   }, [])
 
   const isMuseum = path === '/musee'
+  const isNotFound = path !== '/' && path !== '/musee'
   const isInteractive = roulettePhase === 'interactive'
   // Sur un étage construit, la frise de l'étage (en haut) remplace la roulette ;
   // la roulette reste visible à droite pendant les trajets en ascenseur.
@@ -204,7 +233,7 @@ function App() {
     roulettePhase === 'to-2026' ||
     roulettePhase === 'waiting-2006' ||
     roulettePhase === 'to-2006'
-  const maxYear = isIntroSequence ? 2050 : 2047
+  const maxYear = isIntroSequence ? 2050 : FINAL_SCROLL_YEAR
   const spinDurationMs =
     roulettePhase === 'to-2026'
       ? SPIN_TO_2026_MS
@@ -212,12 +241,14 @@ function App() {
         ? SPIN_TO_2006_MS
         : undefined
 
-  // Encre claire (blanc) sur le chat, le glitch et les portes sombres de l'ascenseur ;
-  // passe en encre foncée dès que les portes s'ouvrent sur le musée blanc.
+  // Encre claire (blanc) sur le chat, le glitch, la 404 rouge/violet néon et les portes sombres ;
+  // passe en encre foncée dès que les portes s'ouvrent sur le musée clair.
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
-  if (isMuseum) {
+  if (isNotFound) {
+    pageContent = <Nuclear404Page />
+  } else if (isMuseum) {
     pageContent = <MuseePage year={pageYear} onChangeYear={handleUserYearChange} />
   } else if (phase === 'elevator-closing') {
     pageContent = (
@@ -243,12 +274,14 @@ function App() {
   return (
     <>
       {pageContent}
-      <LithaCoffeeComponent
-        isLoading={elevatorLoading}
-        progress={elevatorProgress}
-        label={String(liveYear)}
-        onComplete={handleElevatorComplete}
-      />
+      <div className={elevatorExploding ? 'elevator-shell--exploding' : undefined}>
+        <LithaCoffeeComponent
+          isLoading={elevatorLoading}
+          progress={elevatorProgress}
+          label={String(liveYear)}
+          onComplete={handleElevatorComplete}
+        />
+      </div>
       {showRoulette && (
         <aside className="roulette-overlay" aria-label="Horodatage chronologique">
           <YearRoulette
