@@ -288,7 +288,7 @@
 .nuke-controls {
   position: absolute;
   left: 16px;
-  bottom: 24px;
+  bottom: 56px;
   z-index: 35;
   display: inline-flex;
   align-items: center;

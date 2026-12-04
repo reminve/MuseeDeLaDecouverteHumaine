@@ -165,7 +165,7 @@ export default function Nuclear404Page({ onReturnToMuseum }: Props) {
       y: height - Math.max(40, height * 0.06),
     }
 
-    const ballSpeed = Math.max(5.2, Math.min(7.2, width * 0.0048))
+    const ballSpeed = Math.max(8.2, Math.min(7.2, width * 0.0048))
     const ball = {
       x: width * 0.5,
       y: paddle.y - 20,
@@ -682,23 +682,21 @@ export default function Nuclear404Page({ onReturnToMuseum }: Props) {
       )}
 
       {won && (
-        <div className="nuke-end" role="dialog" aria-label="Fin de la visite">
+        <div className="nuke-end" role="dialog" aria-modal="true" aria-label="Fin de la visite">
           <div className="nuke-end__card" ref={endCardRef} tabIndex={-1}>
             <p className="nuke-end__message">
               Merci à toi d'avoir joué ! Tu es arrivé au bout de la visite. On espère que tu
               auras passé un aussi bon moment en y jouant que nous en la concevant ^^ <br />
               Il est maintenant temps pour nous d'aller dormir, bonne nuit !
             </p>
-            <p className="nuke-end__author">L'équipe 9110 - Rémi, Matthieu et Yanis</p>
-            {onReturnToMuseum && (
-              <button
-                type="button"
-                className="nuke-end__btn"
-                onClick={onReturnToMuseum}
-              >
-                Retour au musée
-              </button>
-            )}
+            <p className="nuke-end__author">L'équipe RFC9110 - Yanis, Matthieu et Rémi</p>
+            <button
+              type="button"
+              className="nuke-end__btn"
+              onClick={() => setWon(false)}
+            >
+              Fermer
+            </button>
           </div>
         </div>
       )}
