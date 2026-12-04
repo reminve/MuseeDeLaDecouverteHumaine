@@ -20,7 +20,8 @@ export default function QuizDialog({
   const firstOptionRef = useRef<HTMLButtonElement>(null)
   const doneButtonRef = useRef<HTMLButtonElement>(null)
 
-  const answered = chosen !== undefined
+  const isInfoOnly = Boolean(invention.infoOnly)
+  const answered = isInfoOnly || chosen !== undefined
   const correct = chosen === invention.answer
 
   useEffect(() => {
@@ -32,7 +33,11 @@ export default function QuizDialog({
   }, [answered, invention.id])
 
   return (
-    <div className="dialog" role="dialog" aria-labelledby={titleId}>
+    <div
+      className={`dialog${invention.special === 'nuit-info' ? ' dialog--nuit-info' : ''}`}
+      role="dialog"
+      aria-labelledby={titleId}
+    >
       <header className="dialog__header">
         <div>
           <p className="dialog__year">{formatYear(invention.year, anticipation)}</p>
@@ -69,15 +74,17 @@ export default function QuizDialog({
         </>
       ) : (
         <div className="dialog__result">
-          <p
-            role="status"
-            aria-live="polite"
-            className={`dialog__feedback ${correct ? 'dialog__feedback--ok' : 'dialog__feedback--ko'}`}
-          >
-            {correct
-              ? 'Bonne réponse.'
-              : `Pas tout à fait : la bonne réponse était « ${invention.options[invention.answer]} ».`}
-          </p>
+          {!isInfoOnly && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`dialog__feedback ${correct ? 'dialog__feedback--ok' : 'dialog__feedback--ko'}`}
+            >
+              {correct
+                ? 'Bonne réponse.'
+                : `Pas tout à fait : la bonne réponse était « ${invention.options[invention.answer]} ».`}
+            </p>
+          )}
           <p className="dialog__text">{invention.text}</p>
           {invention.credit && (
             <p className="dialog__credit">

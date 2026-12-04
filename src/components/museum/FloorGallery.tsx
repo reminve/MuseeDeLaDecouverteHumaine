@@ -441,7 +441,8 @@ export default function FloorGallery({
               <p className="floor__kicker">Fin de l'étage {floor.number}</p>
               {isLast && <p className="floor__years">Étage ?</p>}
               <p className="floor__title">
-                {Object.keys(answers).length} sur {floor.inventions.length} inventions découvertes
+                {Object.keys(answers).length} sur{' '}
+                {floor.inventions.filter((i) => !i.infoOnly).length} inventions découvertes
               </p>
               {hasChallenge && (
                 <div className="challenge-offer">
@@ -549,7 +550,10 @@ type ExhibitProps = {
 
 function Exhibit({ invention, active, answered, anticipation, withBench, onOpen }: ExhibitProps) {
   return (
-    <section className={`exhibit${active ? ' exhibit--active' : ''}`} data-year={invention.year}>
+    <section
+      className={`exhibit${active ? ' exhibit--active' : ''}${invention.special === 'nuit-info' ? ' exhibit--nuit-info' : ''}`}
+      data-year={invention.year}
+    >
       <button
         type="button"
         className="exhibit__frame"
@@ -565,7 +569,7 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
             behavior: reduced ? 'auto' : 'smooth',
           })
         }}
-        aria-label={`${invention.name}, ${formatYear(invention.year, anticipation)} : ouvrir la question`}
+        aria-label={`${invention.name}, ${formatYear(invention.year, anticipation)} : ${invention.infoOnly ? 'ouvrir la présentation' : 'ouvrir la question'}`}
       >
         <span className="exhibit__mat">
           <span className="exhibit__picture">
