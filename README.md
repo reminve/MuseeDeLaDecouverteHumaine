@@ -25,9 +25,14 @@ Vite indique l'adresse locale (généralement http://localhost:5173). Vérificat
 
 ## Liens
 
-- **Déploiement :** le site n'est pas encore hébergé. La page Decathlon sera accessible à
-  `https://<domaine>/musee/decathlon` après déploiement.
+- **GitHub Pages :** :
+  https://reminve.github.io/MuseeDeLaDecouverteHumaine/
+- **Étage Decathlon :**
+  https://reminve.github.io/MuseeDeLaDecouverteHumaine/musee/decathlon
 - **Code source :** [reminve/MuseeDeLaDecouverteHumaine](https://github.com/reminve/MuseeDeLaDecouverteHumaine)
+
+Le déploiement se lance automatiquement à chaque push sur `main`. Dans GitHub, choisir
+**Settings → Pages → Build and deployment → GitHub Actions**.
 
 ## Défi Decathlon — Description produit caméléon
 
