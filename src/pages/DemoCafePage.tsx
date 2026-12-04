@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { lithaLoader } from 'litha-coffee-component'
 import { LithaCoffeeComponent } from 'litha-coffee-component/react'
 import './DemoCafePage.css'
 
@@ -9,11 +8,7 @@ const THEMES = [
   { name: 'Néon', green: '#6d1b7b', sage: '#d59bf6', sun: '#ff7b00' },
 ] as const
 
-type Props = {
-  onReturnToMuseum: () => void
-}
-
-export default function DemoCafePage({ onReturnToMuseum }: Props) {
+export default function DemoCafePage() {
   const timerRef = useRef<number | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
@@ -69,25 +64,6 @@ export default function DemoCafePage({ onReturnToMuseum }: Props) {
         setProgress(pct)
       }
     }, 240)
-  }
-
-  const startAsyncWrap = () => {
-    clearTimer()
-    void lithaLoader.wrap(
-      () =>
-        new Promise<void>((resolve) => {
-          let pct = 0
-          timerRef.current = window.setInterval(() => {
-            pct += 10
-            lithaLoader.setProgress(pct)
-            if (pct >= 100) {
-              clearTimer()
-              resolve()
-            }
-          }, 200)
-        }),
-      { label: label || '2026', progress: 0, modal: false, dismissible: true },
-    )
   }
 
   const cycleTheme = () => {

@@ -690,7 +690,7 @@ function App() {
 
   let pageContent: React.ReactNode
   if (isDemoCafe) {
-    pageContent = <DemoCafePage onReturnToMuseum={handleReturnToMuseum} />
+    pageContent = <DemoCafePage />
   } else if (isNotFound) {
     pageContent = <Nuclear404Page onReturnToMuseum={handleReturnToMuseum} />
   } else if (isMuseum) {
