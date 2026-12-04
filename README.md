@@ -29,6 +29,8 @@ Vite indique l'adresse locale (généralement http://localhost:5173). Vérificat
   https://reminve.github.io/MuseeDeLaDecouverteHumaine/
 - **Étage Decathlon :**
   https://reminve.github.io/MuseeDeLaDecouverteHumaine/musee/decathlon
+- **Démo Café (`litha-coffee-component`) :**
+  https://reminve.github.io/MuseeDeLaDecouverteHumaine/democafe
 - **Code source :** [reminve/MuseeDeLaDecouverteHumaine](https://github.com/reminve/MuseeDeLaDecouverteHumaine)
 
 Le déploiement se lance automatiquement à chaque push sur `main`. Dans GitHub, choisir
@@ -72,7 +74,7 @@ avec une mise choisie avant chacune, toujours doublée en cas de bonne réponse 
 
 1. Réussir un ou deux quiz, puis aller au bout de l'étage : Femri propose son pari
    (« Relever le défi » ou « Non merci »).
-2. Tout miser et perdre : Femri dépanne de 10 points, une seule fois. Retomber à zéro élimine
+2. Tout miser et perdre : Femri dépanne de 30 points, une seule fois. Retomber à zéro élimine
    des défis pour le reste de la visite.
 3. Finir le casse-briques de l'étage mystère : le rang s'affiche sur l'écran de fin.
 
