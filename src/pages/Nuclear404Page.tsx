@@ -258,7 +258,7 @@ export default function Nuclear404Page() {
 
       ctx.clearRect(-30, -30, width + 60, height + 60)
 
-      const paddleSpeed = 13
+      const paddleSpeed = 15
       if (keys.left) paddle.x -= paddleSpeed
       if (keys.right) paddle.x += paddleSpeed
       paddle.w = Math.max(120, Math.min(190, width * 0.16))
