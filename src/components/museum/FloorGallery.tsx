@@ -2,6 +2,7 @@ import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { FLOORS, formatYear, type Floor, type Invention } from '../../data/floors'
 import {
   CHALLENGE_QUESTIONS,
+  canPlayChallenge,
   finishChallenge,
   getScore,
   offerChallenge,
@@ -63,8 +64,7 @@ export default function FloorGallery({
   const score = useScore()
   const challengeStatus = score.challenges[floor.number]
   const hasChallenge = floor.challenge.length >= CHALLENGE_QUESTIONS
-  const canChallenge =
-    hasChallenge && !score.eliminated && challengeStatus === undefined && score.points > 0
+  const canChallenge = hasChallenge && challengeStatus === undefined && canPlayChallenge(score)
   // Le défi est proposé et accepté dans la bulle de Femri ; l'étage ne fait que l'afficher.
   const challengeOpen = score.active === floor.number
   const [challengeTotal, setChallengeTotal] = useState<number | null>(null)
@@ -138,7 +138,8 @@ export default function FloorGallery({
     if (canChallenge) {
       leaveAmount.current = 0
       setLeaving(0)
-      if (getScore().offer !== floor.number) offerChallenge(floor.number, true)
+      // Rappel explicite : Femri revient même s'il avait été coupé.
+      offerChallenge(floor.number, true)
       return
     }
     leftFloor.current = true
@@ -433,7 +434,9 @@ export default function FloorGallery({
                           : challengeStatus === 'refused'
                             ? 'Défi de Femri refusé : vos points sont à l’abri.'
                             : score.points === 0
-                              ? 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
+                              ? canChallenge
+                                ? 'Aucun point ? Femri vous en prête 10 pour jouer, une seule fois.'
+                                : 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
                               : `Vous avez ${score.points} points à jouer avec Femri.`}
                   </p>
                   {canChallenge && !challengeOpen && (

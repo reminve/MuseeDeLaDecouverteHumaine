@@ -13,12 +13,13 @@ Elle fait partie du parcours du musée, sans page à part.
    sur trois questions plus difficiles, portant sur les découvertes de l'étage. Répondez-lui
    directement (« Relever le défi » ou « Non merci ») ; refuser garde vos points. Il le
    propose même si vous n'avez pas consulté toutes les œuvres : tant que vous ne lui avez pas
-   répondu, on ne monte pas à l'étage suivant. Le panneau de
+   répondu, on ne monte pas à l'étage suivant, et sa bulle ne peut pas être fermée. Sans aucun
+   point, il vous prête ses 10 points de dépannage pour jouer (une seule fois par visite). Le panneau de
    fin d'étage permet de revoir sa proposition, même si Femri a été coupé.
 4. Avant chaque question, choisissez votre mise (10, 25, 50 ou tout). Bonne réponse : la mise
    est **toujours doublée**. Mauvaise réponse : elle est perdue. Une courte explication suit
    chaque réponse.
-   - **Tombé à zéro ?** La première fois, Femri vous dépanne de **10 points** et prévient que
+   - **Tombé à zéro ?** Si son dépannage n'a pas encore servi, Femri vous redonne **10 points** et prévient que
      c'est la seule fois.
    - **Retombé à zéro ?** Vous êtes **éliminé** : le défi s'arrête, Femri l'annonce, et il ne
      propose plus de défi à la fin des étages suivants. La visite et les quiz continuent.

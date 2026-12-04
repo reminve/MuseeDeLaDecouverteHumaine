@@ -43,6 +43,11 @@ export interface FemriGuideProps {
   secondaryActionLabel?: string
   onSecondaryAction?: () => void
   dismissible?: boolean
+  /**
+   * Femri attend une réponse (défi du casino) : la bulle reste ouverte, sans
+   * croix ni moyen de la masquer ou de couper Femri, jusqu'au choix du visiteur.
+   */
+  locked?: boolean
   clearRightTimeline?: boolean
   side?: 'right' | 'left'
   panic?: boolean
@@ -65,6 +70,7 @@ export function FemriGuide({
   secondaryActionLabel,
   onSecondaryAction,
   dismissible = false,
+  locked = false,
   clearRightTimeline = false,
   side = 'right',
   panic = false,
@@ -105,9 +111,10 @@ export function FemriGuide({
   const isBubbleOpen =
     status === 'active' &&
     Boolean(token) &&
-    (isLowIntrusion
-      ? manualOpenToken === token || Boolean(actionLabel)
-      : !dismissible || dismissedToken !== token)
+    (locked ||
+      (isLowIntrusion
+        ? manualOpenToken === token || Boolean(actionLabel)
+        : !dismissible || dismissedToken !== token))
 
   useEffect(() => {
     if (!visible || status !== 'active' || !isBubbleOpen || !message || !token) {
@@ -194,6 +201,7 @@ export function FemriGuide({
     (typedState.token === token ? typedState.speaking : Boolean(message))
 
   const toggleBubble = () => {
+    if (locked) return
     if (!token) {
       onRequestMessage?.()
       return
@@ -236,10 +244,11 @@ export function FemriGuide({
     onIntrusionChange(next)
   }
 
-  const isAvatarInteractive = dismissible || isLowIntrusion || Boolean(onRequestMessage)
+  const isAvatarInteractive =
+    !locked && (dismissible || isLowIntrusion || Boolean(onRequestMessage))
 
   const handleBubbleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape' && isBubbleOpen && (dismissible || isLowIntrusion)) {
+    if (event.key === 'Escape' && isBubbleOpen && !locked && (dismissible || isLowIntrusion)) {
       event.stopPropagation()
       handleCloseBubble()
     }
@@ -265,7 +274,7 @@ export function FemriGuide({
           <div className="femri-companion__header">
             <span className="femri-companion__badge">FEMRI</span>
             <span className="femri-companion__role">GUIDE DU MUSÉE</span>
-            {(dismissible || isLowIntrusion) && (
+            {!locked && (dismissible || isLowIntrusion) && (
               <button
                 type="button"
                 className="femri-companion__close"
@@ -367,15 +376,17 @@ export function FemriGuide({
               {INTRUSION_LABELS[intrusion]}
             </button>
           )}
-          <button
-            type="button"
-            className="femri-dock__btn femri-dock__btn--danger"
-            onClick={() => onStatusChange('muted')}
-            title="Couper la mascotte"
-            aria-label="Couper la mascotte Femri"
-          >
-            Couper
-          </button>
+          {!locked && (
+            <button
+              type="button"
+              className="femri-dock__btn femri-dock__btn--danger"
+              onClick={() => onStatusChange('muted')}
+              title="Couper la mascotte"
+              aria-label="Couper la mascotte Femri"
+            >
+              Couper
+            </button>
+          )}
         </div>
       </div>
     </aside>

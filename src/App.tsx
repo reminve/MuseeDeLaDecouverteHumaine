@@ -14,6 +14,7 @@ import { YearRoulette } from './components/YearRoulette'
 import { getFloor, type Invention } from './data/floors'
 import {
   acceptChallenge,
+  resetScore,
   BAILOUT_POINTS,
   getScore,
   offerChallenge,
@@ -356,6 +357,8 @@ function App() {
   }, [elevatorLoading, extractionDurationMs])
 
   const openElevatorDoors = useCallback(() => {
+    // Entrée dans le musée depuis l'accueil : nouvelle visite, le score repart de zéro.
+    resetScore()
     clearTimers()
     setElevatorProgress(100)
     setElevatorLoading(false)
@@ -552,7 +555,10 @@ function App() {
   const challengeOfferOpen = score.offer !== null && !quizOpen
   const femriLine = challengeOfferOpen
     ? {
-        message: `Fin de l'étage ! Tu as ${score.points} points. Je te propose un pari : trois questions corsées sur cet étage, et chaque bonne réponse double ta mise. Tu relèves le défi ?`,
+        message:
+          score.points > 0
+            ? `Fin de l'étage ! Tu as ${score.points} points. Je te propose un pari : trois questions corsées sur cet étage, et chaque bonne réponse double ta mise. Tu relèves le défi ?`
+            : `Fin de l'étage ! Tu n'as pas encore de points… Je t'en prête ${BAILOUT_POINTS} pour jouer, mais une seule fois : si tu retombes à zéro, tu seras éliminé. Trois questions corsées sur cet étage, chaque bonne réponse double ta mise. Tu relèves le défi ?`,
         avatars: [femri1],
         key: -score.offerKey,
       }
@@ -883,6 +889,7 @@ function App() {
         }
         onSecondaryAction={handleRefuseChallenge}
         dismissible={isInteractive}
+        locked={challengeOfferOpen}
         clearRightTimeline={showRoulette}
         side={quizOpen ? 'left' : 'right'}
         panic={isFemriPanicking}

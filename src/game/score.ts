@@ -11,7 +11,10 @@ export const QUIZ_POINTS = 10
 /** Au défi, une bonne réponse rapporte toujours deux fois la mise. */
 export const PAYOUT = 2
 export const CHALLENGE_QUESTIONS = 3
-/** Points offerts par Femri la première fois que le joueur tombe à zéro au défi. */
+/**
+ * Points offerts par Femri, une seule fois : quand le joueur tombe à zéro au
+ * défi, ou pour lui permettre de jouer s'il arrive en fin d'étage sans point.
+ */
 export const BAILOUT_POINTS = 10
 
 export type ChallengeStatus = 'refused' | 'played'
@@ -134,7 +137,9 @@ export function settleChallenge(
  * demandé, Femri répond même s'il avait été coupé.
  */
 export function offerChallenge(floor: number, explicit = false) {
-  if (state.eliminated || state.active !== null || state.challenges[floor] || state.points === 0) return
+  if (state.eliminated || state.active !== null || state.challenges[floor]) return
+  // Sans point et sans dépannage disponible, il n'y a rien à miser.
+  if (state.points === 0 && state.bailoutUsed) return
   set({ ...state, offer: floor, offerKey: state.offerKey + 1, offerExplicit: explicit })
   offerListeners.forEach((listener) => listener())
 }
@@ -154,9 +159,22 @@ export function withdrawOffer(floor: number) {
   if (state.offer === floor) set({ ...state, offer: null })
 }
 
+/** Le visiteur pourra-t-il jouer le défi ? (sans point, Femri lui prête de quoi miser) */
+export function canPlayChallenge(s: ScoreState): boolean {
+  return !s.eliminated && (s.points > 0 || !s.bailoutUsed)
+}
+
 export function acceptChallenge() {
   if (state.offer === null) return
-  set({ ...state, active: state.offer, offer: null })
+  // Aucun point : Femri offre ses 10 points de dépannage pour pouvoir miser.
+  const bailout = state.points === 0
+  set({
+    ...state,
+    points: bailout ? BAILOUT_POINTS : state.points,
+    bailoutUsed: state.bailoutUsed || bailout,
+    active: state.offer,
+    offer: null,
+  })
 }
 
 export function refuseChallenge() {
