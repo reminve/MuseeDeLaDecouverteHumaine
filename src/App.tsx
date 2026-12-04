@@ -1,11 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LithaCoffeeComponent } from './components/litha-coffee/react'
 import ChatPage from './components/ChatPage'
+import { FemriGuide } from './components/FemriGuide'
+import {
+  loadFemriPreferences,
+  saveFemriPreferences,
+  type FemriIntrusion,
+  type FemriPreferences,
+  type FemriStatus,
+} from './components/femriPreferences'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
+import { getFloor, type Invention } from './data/floors'
 import MuseePage from './pages/MuseePage'
-import { getFloor } from './data/floors'
 import Nuclear404Page from './pages/Nuclear404Page'
+import femri1 from '../femri1.png'
+import femri2 from '../femri2.png'
+import femri3 from '../femri3.png'
+import femri4 from '../femri4.png'
+import femri5 from '../femri5.png'
 import './App.css'
 
 const FINAL_SCROLL_YEAR = 2047
@@ -17,7 +30,147 @@ const DROP_TO_2006_DELAY_MS = 3000
 const SPIN_TO_2006_MS = 1400
 const ELEVATOR_DOOR_CLOSE_MS = 650
 const INTRO_ELEVATOR_EXTRACTION_MS = 4400
+const INTRO_AUTO_OPEN_DELAY_MS = 5500
 const FLOOR_ELEVATOR_MS = 1500
+const FINAL_ELEVATOR_MS = 3800
+const IDLE_TIMEOUT_MS = 30000
+
+const FEMRI_INTRO_MESSAGE =
+  "Salut, moi c'est Femri ! Bienvenue au Musée de la Découverte Humaine, bâti en un peu moins de 15h22 par les ingénieux Rémi, Yanis et Matthieu. Utilisez la molette de votre souris pour voyager d'époque en époque !"
+
+const FEMRI_PANIC_2047_MESSAGE =
+  "Heu… il y a un problème ! On n'a pas encore découvert cette époque… 2047 n'existe pas sur nos plans ! Attendez, l'ascenseur s'emballe !!"
+
+const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
+const FEMRI_PANIC_AVATARS = [femri2, femri5, femri2, femri5]
+const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
+
+const FEMRI_IDLE_LINES: ReadonlyArray<{
+  text: (year: number) => string
+  avatars: string[]
+}> = [
+  {
+    text: () => "Eh oh… t'es toujours là ?",
+    avatars: [femri2],
+  },
+  {
+    text: () => "Hey, c'est bizarre… plus rien ne bouge depuis un moment.",
+    avatars: [femri2],
+  },
+  {
+    text: () => "Allô ? Y'a quelqu'un derrière l'écran ?",
+    avatars: [femri5],
+  },
+  {
+    text: (y) => `Tu fais une sieste ou tu es resté bloqué en ${y} ?`,
+    avatars: [femri5],
+  },
+  {
+    text: () => "Je ne voudrais pas te presser, mais j'ai un os à ronger moi…",
+    avatars: [femri3],
+  },
+  {
+    text: () => 'Bon… je m’appuie sur le panneau en t’attendant alors.',
+    avatars: [femri5],
+  },
+  {
+    text: () => 'Psst… bouge la souris que je sache que tu es encore là !',
+    avatars: [femri2],
+  },
+]
+
+const FEMRI_RETURN_LINES: ReadonlyArray<{
+  text: string
+  avatars: string[]
+}> = [
+  {
+    text: "Ah ! Je croyais t'avoir perdu dans une faille temporelle !",
+    avatars: [femri1],
+  },
+  {
+    text: "Ouf, te revoilà ! J'allais lancer une alerte au musée…",
+    avatars: [femri1],
+  },
+  {
+    text: "Aaah, te voilà ! J'ai failli me sentir tout seul sur mon socle.",
+    avatars: [femri3],
+  },
+  {
+    text: "Haha, tu m'as fait peur ! Allez, on reprend la visite ?",
+    avatars: [femri4],
+  },
+  {
+    text: "De retour ! Tu vois, j'ai gardé l'époque bien au chaud.",
+    avatars: [femri1],
+  },
+]
+
+const FEMRI_WRONG_EXCLAMATIONS = [
+  'Aïe, raté !',
+  'Oups, pas tout à fait !',
+  'Oh là là, presque !',
+  'Aïe aïe aïe, loupé !',
+  'Mince, pas celle-là !',
+]
+
+const FEMRI_WRONG_EXPLANATIONS: Record<string, string> = {
+  smartphone:
+    "Avant 2007 et l'iPhone, on tapait encore sur un bon vieux clavier à touches.",
+  'deep-learning':
+    "En 2012, AlexNet a révolutionné l'IA en reconnaissant des images avec une précision inédite.",
+  crispr:
+    "CRISPR-Cas9 sert de ciseaux génétiques capables de découper et modifier l'ADN.",
+  higgs:
+    'Le boson de Higgs a été observé en 2012 au CERN, dans le grand collisionneur près de Genève.',
+  'reusable-rocket':
+    "En 2015, le premier étage de la Falcon 9 a marqué l'histoire en revenant se poser à la verticale.",
+  'black-hole':
+    'Les astronomes ont relié des radiotélescopes partout sur Terre pour former un télescope géant virtuel.',
+  mrna:
+    'Un vaccin à ARN messager donne à nos cellules les instructions pour fabriquer une protéine du virus.',
+  jwst:
+    'Le télescope James Webb observe à 1,5 million de kilomètres de la Terre, bien au froid.',
+  'generative-ai':
+    "ChatGPT a battu tous les records en atteignant 100 millions d'utilisateurs en environ 2 mois.",
+  fusion:
+    'La fusion nucléaire vise à reproduire la réaction qui alimente le Soleil et les étoiles.',
+}
+
+function getWrongAnswerExplanation(invention: Invention): string {
+  const custom = FEMRI_WRONG_EXPLANATIONS[invention.id]
+  if (custom) return custom
+  const firstSentence = invention.text.split(/(?<=[.!?])\s+/)[0] ?? invention.text
+  return firstSentence
+}
+
+function pickRandomIndex(length: number, exclude: number): number {
+  if (length <= 1) return 0
+  let idx = Math.floor(Math.random() * length)
+  if (idx === exclude) {
+    idx = (idx + 1 + Math.floor(Math.random() * (length - 1))) % length
+  }
+  return idx
+}
+
+function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
+  if (year === 2026) {
+    return {
+      message: 'Étage spécial Decathlon (2026) ! Faites défiler pour découvrir les produits et leurs innovations sportives.',
+      avatars: [femri4],
+    }
+  }
+  const floor = getFloor(year)
+  if (floor) {
+    return {
+      message: `Étage ${floor.number} (${year}) — ${floor.title} ! Cliquez sur les cadres pour explorer, ou changez d'époque.`,
+      avatars: [femri4],
+    }
+  }
+  return {
+    message: `L'étage ${year} est encore en chantier… Scrollez pour découvrir les autres époques !`,
+    avatars: [femri5],
+  }
+}
 
 type Phase = 'chat' | 'thinking' | 'glitch' | 'elevator-closing' | 'museum'
 type RoulettePhase =
@@ -25,6 +178,7 @@ type RoulettePhase =
   | 'to-2026'
   | 'waiting-2006'
   | 'to-2006'
+  | 'ready-intro'
   | 'floor-transition'
   | 'opening-doors'
   | 'interactive'
@@ -45,29 +199,42 @@ function usePath() {
 
 function App() {
   const { path, navigate } = usePath()
+  const startsDirectlyOnMuseum = path === '/musee'
   const startsOnDecathlon = path === '/musee/decathlon'
-  const startsDirectlyOnMuseum = path === '/musee' || startsOnDecathlon
-  const startsOnNotFound = path !== '/' && path !== '/musee' && !startsOnDecathlon
+  const startsOnNotFound =
+    path !== '/' && path !== '/musee' && path !== '/musee/decathlon'
 
   const [phase, setPhase] = useState<Phase>(
-    startsDirectlyOnMuseum || startsOnNotFound ? 'museum' : 'chat',
+    startsDirectlyOnMuseum || startsOnDecathlon || startsOnNotFound ? 'museum' : 'chat',
   )
   const [prompt, setPrompt] = useState<string | null>(null)
   const [elevatorExploding, setElevatorExploding] = useState(false)
 
   const [year, setYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound
+      ? FINAL_SCROLL_YEAR
+      : startsOnDecathlon
+        ? 2026
+        : startsDirectlyOnMuseum
+          ? 2006
+          : 2046,
   )
   const [liveYear, setLiveYear] = useState(
-    startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : startsDirectlyOnMuseum ? 2006 : 2046,
+    startsOnNotFound
+      ? FINAL_SCROLL_YEAR
+      : startsOnDecathlon
+        ? 2026
+        : startsDirectlyOnMuseum
+          ? 2006
+          : 2046,
   )
-  // Année de l'étage affiché derrière les portes : ne change qu'une fois les
-  // portes de l'ascenseur fermées (l'intro arrive toujours en 2006).
   const [pageYear, setPageYear] = useState(
     startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : 2006,
   )
   const [roulettePhase, setRoulettePhase] = useState<RoulettePhase>(
-    startsDirectlyOnMuseum || startsOnNotFound ? 'interactive' : 'intro',
+    startsDirectlyOnMuseum || startsOnDecathlon || startsOnNotFound
+      ? 'interactive'
+      : 'intro',
   )
 
   const [elevatorLoading, setElevatorLoading] = useState(false)
@@ -75,10 +242,55 @@ function App() {
   const [extractionDurationMs, setExtractionDurationMs] = useState(
     INTRO_ELEVATOR_EXTRACTION_MS,
   )
+  const [quizOpen, setQuizOpen] = useState(false)
+  const [femriPrefs, setFemriPrefs] = useState<FemriPreferences>(
+    loadFemriPreferences,
+  )
+  const [femriForceOpenKey, setFemriForceOpenKey] = useState(0)
+
+  const initialGuide = startsDirectlyOnMuseum || startsOnDecathlon
+    ? getMuseumGuideLine(startsOnDecathlon ? 2026 : 2006)
+    : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
+  const [guideState, setGuideState] = useState<{
+    message: string | null
+    avatars: string[]
+    key: number
+  }>({
+    message: initialGuide.message,
+    avatars: initialGuide.avatars,
+    key: 0,
+  })
 
   const dropTimerRef = useRef<number | undefined>(undefined)
   const floorTimerRef = useRef<number | undefined>(undefined)
+  const autoOpenTimerRef = useRef<number | undefined>(undefined)
   const pageYearTimerRef = useRef<number | undefined>(undefined)
+  const idleTimerRef = useRef<number | undefined>(undefined)
+  const isIdleRef = useRef(false)
+  const lastIdleIdxRef = useRef(-1)
+  const lastReturnIdxRef = useRef(-1)
+  const lastWrongIdxRef = useRef(-1)
+  const hadActiveQuizRef = useRef(false)
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
+  const yearRef = useRef(year)
+  const femriPrefsRef = useRef(femriPrefs)
+
+  useEffect(() => {
+    yearRef.current = year
+  }, [year])
+
+  useEffect(() => {
+    femriPrefsRef.current = femriPrefs
+    saveFemriPreferences(femriPrefs)
+  }, [femriPrefs])
+
+  const showGuideLine = useCallback((message: string | null, avatars: string[]) => {
+    setGuideState((prev) => ({
+      message,
+      avatars,
+      key: prev.key + 1,
+    }))
+  }, [])
 
   const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
@@ -88,6 +300,10 @@ function App() {
     if (floorTimerRef.current !== undefined) {
       window.clearTimeout(floorTimerRef.current)
       floorTimerRef.current = undefined
+    }
+    if (autoOpenTimerRef.current !== undefined) {
+      window.clearTimeout(autoOpenTimerRef.current)
+      autoOpenTimerRef.current = undefined
     }
     if (pageYearTimerRef.current !== undefined) {
       window.clearTimeout(pageYearTimerRef.current)
@@ -104,8 +320,6 @@ function App() {
     const t = window.setTimeout(() => setElevatorExploding(false), 900)
     return () => window.clearTimeout(t)
   }, [elevatorExploding])
-
-  // Fausse réflexion de l'IA, puis glitch + démarrage de la roulette (2046 -> 2026).
   useEffect(() => {
     if (phase !== 'thinking') return
     const t = window.setTimeout(() => {
@@ -117,7 +331,6 @@ function App() {
     return () => window.clearTimeout(t)
   }, [clearTimers, phase])
 
-  // Fait progresser le baromètre et la tasse pendant que l'ascenseur voyage.
   useEffect(() => {
     if (!elevatorLoading) return
 
@@ -141,13 +354,20 @@ function App() {
     }
   }, [elevatorLoading, extractionDurationMs])
 
-  // À la fin du bug de l'IA : l'ascenseur temporel se ferme d'abord, puis le musée se place derrière les portes.
+  const openElevatorDoors = useCallback(() => {
+    clearTimers()
+    setElevatorProgress(100)
+    setElevatorLoading(false)
+    setRoulettePhase('opening-doors')
+  }, [clearTimers])
+
   const handleGlitchDone = useCallback(() => {
     setPhase('elevator-closing')
     setExtractionDurationMs(INTRO_ELEVATOR_EXTRACTION_MS)
+    showGuideLine(FEMRI_INTRO_MESSAGE, FEMRI_INTRO_AVATARS)
     setElevatorProgress(0)
     setElevatorLoading(true)
-  }, [])
+  }, [showGuideLine])
 
   useEffect(() => {
     if (phase !== 'elevator-closing') return
@@ -158,7 +378,6 @@ function App() {
     return () => window.clearTimeout(t)
   }, [navigate, phase])
 
-  // Au scroll d'un étage dans le musée : relance l'ascenseur pendant 1.5s.
   const handleUserYearChange = useCallback(
     (nextYear: number) => {
       setYear(nextYear)
@@ -166,13 +385,31 @@ function App() {
 
       if (roulettePhase !== 'interactive') return
 
+      isIdleRef.current = false
+      setQuizOpen(false)
       clearTimers()
       setRoulettePhase('floor-transition')
-      setExtractionDurationMs(FLOOR_ELEVATOR_MS - ELEVATOR_DOOR_CLOSE_MS)
+
+      const isFinalYear = nextYear === FINAL_SCROLL_YEAR
+      const prefs = femriPrefsRef.current
+      const rideDuration =
+        isFinalYear && prefs.status === 'active' && prefs.intrusion !== 'low'
+          ? FINAL_ELEVATOR_MS
+          : FLOOR_ELEVATOR_MS
+
+      if (isFinalYear) {
+        showGuideLine(FEMRI_PANIC_2047_MESSAGE, FEMRI_PANIC_AVATARS)
+      } else if (prefs.status === 'active' && prefs.intrusion === 'high') {
+        const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
+        showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
+      } else {
+        showGuideLine(null, [femri4])
+      }
+
+      setExtractionDurationMs(rideDuration - ELEVATOR_DOOR_CLOSE_MS)
       setElevatorProgress(0)
       setElevatorLoading(true)
 
-      // On change d'étage seulement quand les portes sont fermées.
       pageYearTimerRef.current = window.setTimeout(() => {
         pageYearTimerRef.current = undefined
         setPageYear(nextYear)
@@ -180,7 +417,7 @@ function App() {
 
       floorTimerRef.current = window.setTimeout(() => {
         floorTimerRef.current = undefined
-        if (nextYear === FINAL_SCROLL_YEAR) {
+        if (isFinalYear) {
           setElevatorExploding(true)
           navigate(FINAL_SCROLL_ROUTE)
         } else {
@@ -193,9 +430,9 @@ function App() {
         setElevatorProgress(100)
         setElevatorLoading(false)
         setRoulettePhase('opening-doors')
-      }, FLOOR_ELEVATOR_MS)
+      }, rideDuration)
     },
-    [clearTimers, navigate, path, roulettePhase],
+    [clearTimers, navigate, path, roulettePhase, showGuideLine],
   )
 
   const handleYearCommit = useCallback(
@@ -209,27 +446,231 @@ function App() {
           setYear(2006)
         }, DROP_TO_2006_DELAY_MS)
       } else if (roulettePhase === 'to-2006' && settledYear === 2006) {
-        // Arrivé en 2006 : ouverture des portes de l'ascenseur sur le musée.
         setElevatorProgress(100)
-        setElevatorLoading(false)
-        setRoulettePhase('opening-doors')
+        setRoulettePhase('ready-intro')
+        clearTimers()
+        const introDelay =
+          femriPrefsRef.current.status === 'active' &&
+          femriPrefsRef.current.intrusion !== 'low'
+            ? INTRO_AUTO_OPEN_DELAY_MS
+            : 1200
+        autoOpenTimerRef.current = window.setTimeout(() => {
+          autoOpenTimerRef.current = undefined
+          openElevatorDoors()
+        }, introDelay)
       }
     },
-    [clearTimers, roulettePhase],
+    [clearTimers, openElevatorDoors, roulettePhase],
   )
+
+  const handleActiveInventionChange = useCallback(
+    (invention: Invention | null) => {
+      setQuizOpen(invention !== null)
+      if (invention !== null) {
+        hadActiveQuizRef.current = true
+        showGuideLine(null, [femri2])
+      } else if (hadActiveQuizRef.current) {
+        hadActiveQuizRef.current = false
+        showGuideLine(null, [femri4])
+      }
+    },
+    [showGuideLine],
+  )
+
+  const handleWrongAnswer = useCallback(
+    (invention: Invention) => {
+      const prefs = femriPrefsRef.current
+      if (prefs.status !== 'active' || prefs.intrusion === 'low') return
+      const idx = pickRandomIndex(
+        FEMRI_WRONG_EXCLAMATIONS.length,
+        lastWrongIdxRef.current,
+      )
+      lastWrongIdxRef.current = idx
+      const exclamation = FEMRI_WRONG_EXCLAMATIONS[idx]
+      const explanation = getWrongAnswerExplanation(invention)
+      showGuideLine(`${exclamation} ${explanation}`, [femri2, femri3])
+    },
+    [showGuideLine],
+  )
+
+  const handleFemriStatusChange = useCallback((status: FemriStatus) => {
+    if (status !== 'active') {
+      isIdleRef.current = false
+    }
+    setFemriPrefs((prev) => ({ ...prev, status }))
+  }, [])
+
+  const handleFemriIntrusionChange = useCallback(
+    (intrusion: FemriIntrusion) => {
+      if (intrusion !== 'high') {
+        isIdleRef.current = false
+      }
+      setFemriPrefs((prev) => ({ ...prev, intrusion }))
+      if (intrusion === 'high') {
+        showGuideLine(
+          "Mode complet activé : je t'accompagne à chaque étape !",
+          [femri1],
+        )
+      } else if (intrusion === 'medium') {
+        showGuideLine(
+          "Mode discret activé : je n'interviens plus que pour l'essentiel.",
+          [femri4],
+        )
+      }
+    },
+    [showGuideLine],
+  )
+
+  const handleRecallFemri = useCallback(() => {
+    setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
+    const line = getMuseumGuideLine(yearRef.current)
+    showGuideLine(`Me revoilà ! ${line.message}`, [femri1])
+    setFemriForceOpenKey((prev) => prev + 1)
+  }, [showGuideLine])
+
+  const handleRequestFemriMessage = useCallback(() => {
+    const line = getMuseumGuideLine(yearRef.current)
+    showGuideLine(line.message, line.avatars)
+    setFemriForceOpenKey((prev) => prev + 1)
+  }, [showGuideLine])
 
   const handleElevatorComplete = useCallback(() => {
     setElevatorProgress(null)
     setElevatorExploding(false)
     setRoulettePhase('interactive')
-  }, [])
+    isIdleRef.current = false
+    const line = getMuseumGuideLine(year)
+    showGuideLine(line.message, line.avatars)
+  }, [showGuideLine, year])
 
   const isMuseum = path === '/musee' || path === '/musee/decathlon'
-  const isNotFound = path !== '/' && path !== '/musee' && !startsOnDecathlon
+  const isNotFound =
+    path !== '/' && path !== '/musee' && path !== '/musee/decathlon'
   const isInteractive = roulettePhase === 'interactive'
-  // Sur un étage construit, la frise de l'étage (en haut) remplace la roulette ;
-  // la roulette reste visible à droite pendant les trajets en ascenseur.
-  const showRoulette = !(isMuseum && isInteractive && (getFloor(pageYear) !== null || pageYear === 2026))
+
+  useEffect(() => {
+    if (isNotFound) {
+      document.title = '404 — Étage introuvable | Musée de la Découverte Humaine'
+      return
+    }
+    if (isMuseum) {
+      if (pageYear === 2026) {
+        document.title = 'Étage spécial Decathlon (2026) | Musée de la Découverte Humaine'
+        return
+      }
+      const floor = getFloor(pageYear)
+      document.title = floor
+        ? `Étage ${floor.number} (${floor.from}–${floor.to}) — ${floor.title} | Musée`
+        : `Époque ${pageYear} — Musée de la Découverte Humaine`
+      return
+    }
+    document.title = 'Nuitudiants AI'
+  }, [isMuseum, isNotFound, pageYear])
+
+  const handleReturnToMuseum = useCallback(() => {
+    clearTimers()
+    setElevatorExploding(false)
+    setElevatorLoading(false)
+    setElevatorProgress(null)
+    setYear(2006)
+    setLiveYear(2006)
+    setPageYear(2006)
+    setRoulettePhase('interactive')
+    setPhase('museum')
+    navigate('/musee')
+  }, [clearTimers, navigate])
+
+  const isFemriIdleEnabled =
+    isMuseum &&
+    isInteractive &&
+    femriPrefs.status === 'active' &&
+    femriPrefs.intrusion === 'high'
+
+  useEffect(() => {
+    if (!isFemriIdleEnabled) {
+      isIdleRef.current = false
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = undefined
+      }
+      return
+    }
+
+    const scheduleIdle = () => {
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+      }
+      idleTimerRef.current = window.setTimeout(() => {
+        isIdleRef.current = true
+        const idx = pickRandomIndex(
+          FEMRI_IDLE_LINES.length,
+          lastIdleIdxRef.current,
+        )
+        lastIdleIdxRef.current = idx
+        const entry = FEMRI_IDLE_LINES[idx]
+        showGuideLine(entry.text(yearRef.current), entry.avatars)
+        scheduleIdle()
+      }, IDLE_TIMEOUT_MS)
+    }
+
+    const handleActivity = () => {
+      if (isIdleRef.current) {
+        isIdleRef.current = false
+        const idx = pickRandomIndex(
+          FEMRI_RETURN_LINES.length,
+          lastReturnIdxRef.current,
+        )
+        lastReturnIdxRef.current = idx
+        const entry = FEMRI_RETURN_LINES[idx]
+        showGuideLine(entry.text, entry.avatars)
+      }
+      scheduleIdle()
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const prev = lastPointerRef.current
+      if (prev) {
+        const dist = Math.hypot(event.clientX - prev.x, event.clientY - prev.y)
+        if (dist < 8) return
+      }
+      lastPointerRef.current = { x: event.clientX, y: event.clientY }
+      handleActivity()
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleActivity()
+      }
+    }
+
+    scheduleIdle()
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
+    window.addEventListener('pointerdown', handleActivity, { passive: true })
+    window.addEventListener('keydown', handleActivity)
+    window.addEventListener('wheel', handleActivity, { passive: true })
+    window.addEventListener('touchstart', handleActivity, { passive: true })
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      if (idleTimerRef.current !== undefined) {
+        window.clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = undefined
+      }
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerdown', handleActivity)
+      window.removeEventListener('keydown', handleActivity)
+      window.removeEventListener('wheel', handleActivity)
+      window.removeEventListener('touchstart', handleActivity)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [isFemriIdleEnabled, showGuideLine])
+
+  const showRoulette = !(
+    isMuseum &&
+    isInteractive &&
+    (pageYear === 2026 || getFloor(pageYear) !== null)
+  )
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||
@@ -243,15 +684,24 @@ function App() {
         ? SPIN_TO_2006_MS
         : undefined
 
-  // Encre claire (blanc) sur le chat, le glitch, la 404 rouge/violet néon et les portes sombres ;
-  // passe en encre foncée dès que les portes s'ouvrent sur le musée clair.
+  const isFemriVisible = phase === 'elevator-closing' || isMuseum
+  const isFemriPanicking =
+    year === FINAL_SCROLL_YEAR && roulettePhase === 'floor-transition'
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
   if (isNotFound) {
-    pageContent = <Nuclear404Page />
+    pageContent = <Nuclear404Page onReturnToMuseum={handleReturnToMuseum} />
   } else if (isMuseum) {
-    pageContent = <MuseePage year={pageYear} onChangeYear={handleUserYearChange} />
+    pageContent = (
+      <MuseePage
+        year={pageYear}
+        onChangeYear={handleUserYearChange}
+        onWrongAnswer={handleWrongAnswer}
+        onActiveInventionChange={handleActiveInventionChange}
+        onProductDetailsChange={setQuizOpen}
+      />
+    )
   } else if (phase === 'elevator-closing') {
     pageContent = (
       <div style={{ width: '100%', height: '100%', background: '#fff' }} />
@@ -302,6 +752,27 @@ function App() {
           />
         </aside>
       )}
+      <FemriGuide
+        visible={isFemriVisible}
+        message={guideState.message}
+        messageKey={guideState.key}
+        avatars={guideState.avatars}
+        actionLabel={
+          roulettePhase === 'ready-intro' ? 'Entrer dans le musée →' : undefined
+        }
+        onAction={openElevatorDoors}
+        dismissible={isInteractive}
+        clearRightTimeline={showRoulette}
+        side={quizOpen ? 'left' : 'right'}
+        panic={isFemriPanicking}
+        status={femriPrefs.status}
+        intrusion={femriPrefs.intrusion}
+        forceOpenKey={femriForceOpenKey}
+        onStatusChange={handleFemriStatusChange}
+        onIntrusionChange={handleFemriIntrusionChange}
+        onRecall={handleRecallFemri}
+        onRequestMessage={handleRequestFemriMessage}
+      />
     </>
   )
 }

@@ -254,10 +254,6 @@ export function YearRoulette({
     [safeMax, safeMin, updateDisplayYear],
   )
 
-  /**
-   * Weighted roulette spin animation from current scrollTop to `targetYear`.
-   * Rolls every intermediate year across the pixel readout in lockstep with the 3D bars.
-   */
   const spinToYear = useCallback(
     (
       targetYear: number,

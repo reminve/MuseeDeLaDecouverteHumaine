@@ -4,6 +4,7 @@ import './DecathlonPage.css'
 
 type Props = {
   onChangeYear: (year: number) => void
+  onProductDetailsChange?: (open: boolean) => void
 }
 
 type ReadingLevel = 'discovery' | 'technical'
@@ -11,7 +12,10 @@ type ReadingLevel = 'discovery' | 'technical'
 const LEAVE_THRESHOLD = 900
 const LEAVE_RESET_MS = 900
 
-export default function DecathlonPage({ onChangeYear }: Props) {
+export default function DecathlonPage({
+  onChangeYear,
+  onProductDetailsChange,
+}: Props) {
   const floorRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const leaveTimer = useRef<number | undefined>(undefined)
@@ -31,13 +35,17 @@ export default function DecathlonPage({ onChangeYear }: Props) {
     setActiveId(null)
     setSelectedSize('')
     setShoeSize('')
+    onProductDetailsChange?.(false)
   }
 
   function open(product: DecathlonProduct) {
     setActiveId(product.id)
     setSelectedSize('')
     setShoeSize('')
+    onProductDetailsChange?.(true)
   }
+
+  useEffect(() => () => onProductDetailsChange?.(false), [onProductDetailsChange])
 
   function resetExitProgress() {
     window.clearTimeout(leaveTimer.current)

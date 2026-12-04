@@ -95,6 +95,23 @@
   font-size: 20px;
   color: var(--muted);
 }
+.floor__exit-btn {
+  margin-top: 14px;
+  padding: 10px 18px;
+  border: 3px solid var(--frame);
+  background: var(--base);
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.floor__exit-btn:hover {
+  background: var(--frame);
+}
+.floor__exit-btn:focus-visible {
+  outline: 3px solid var(--frame);
+  outline-offset: 3px;
+}
 
 /* ---------- Œuvres ---------- */
 .exhibit {
@@ -194,7 +211,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floor__track {
+  .floor__track,
+  .floor__leave-bar {
     transition: none;
   }
   .dialog {
@@ -225,9 +243,16 @@
   font-family: var(--font);
   font-size: 28px;
   line-height: 1;
+  min-width: 32px;
+  min-height: 32px;
   cursor: pointer;
 }
 .dialog__close:hover {
+  color: var(--ink);
+}
+.dialog__close:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 2px;
   color: var(--ink);
 }
 
@@ -253,7 +278,10 @@
 .dialog__option:hover,
 .dialog__option:focus-visible {
   background: var(--stripe);
-  outline: none;
+}
+.dialog__option:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 2px;
 }
 
 .dialog__feedback {
@@ -335,7 +363,10 @@
 .timeline__tick:focus-visible,
 .timeline__tick--active {
   color: var(--ink);
-  outline: none;
+}
+.timeline__tick:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 4px;
 }
 .timeline__tick--active .timeline__bar {
   height: 20px;
@@ -427,7 +458,10 @@
 .dialog__done:hover,
 .dialog__done:focus-visible {
   background: var(--frame);
-  outline: none;
+}
+.dialog__done:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 3px;
 }
 
 /* =====================================================================

@@ -14,7 +14,7 @@ export default function FloorTimeline({ from, to, position, onPick }: Props) {
 
   return (
     <nav className="timeline" aria-label="Frise de l'étage">
-      <span className="timeline__readout" aria-live="polite">
+      <span className="timeline__readout" aria-hidden="true">
         {current}
       </span>
       <div className="timeline__ruler">
@@ -26,6 +26,7 @@ export default function FloorTimeline({ from, to, position, onPick }: Props) {
             className={`timeline__tick${y === current ? ' timeline__tick--active' : ''}`}
             onClick={() => onPick(y)}
             aria-label={`Aller à ${y}`}
+            aria-current={y === current ? 'step' : undefined}
           >
             <span className="timeline__bar" />
             <span className="timeline__year">{y}</span>

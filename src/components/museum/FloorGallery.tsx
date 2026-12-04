@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { formatYear, type Floor, type Invention } from '../../data/floors'
+import { FLOORS, formatYear, type Floor, type Invention } from '../../data/floors'
 import FloorTimeline from './FloorTimeline'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
@@ -8,6 +8,8 @@ type Props = {
   floor: Floor
   /** Demande à l'ascenseur d'aller à une autre année (étage). */
   onChangeYear: (year: number) => void
+  onWrongAnswer?: (invention: Invention) => void
+  onActiveInventionChange?: (invention: Invention | null) => void
   /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
 }
@@ -35,9 +37,16 @@ const LEAVE_RESET_MS = 900
  * horizontalement. Survoler un cadre zoome dessus (cadre à gauche)
  * et ouvre la question à droite.
  */
-export default function FloorGallery({ floor, onChangeYear, isLast = false }: Props) {
-  const floorRef = useRef<HTMLDivElement>(null)
+export default function FloorGallery({
+  floor,
+  onChangeYear,
+  onWrongAnswer,
+  onActiveInventionChange,
+  isLast = false,
+}: Props) {
+  const floorRef = useRef<HTMLElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
   const coolingDown = useRef(false)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [zoom, setZoom] = useState<Zoom | null>(null)
@@ -82,17 +91,24 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     setPosition(floor.to)
   }
 
+  function prefersReducedMotion(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+  }
+
   function scrollToYear(year: number) {
     const el = scrollerRef.current
     if (!el) return
-    if (activeId !== null) close()
+    if (activeId !== null) close(false)
     const pts = anchors()
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1]
       const [x1, y1] = pts[i]
       if (year <= y1) {
         const x = y1 === y0 ? x0 : x0 + ((year - y0) / (y1 - y0)) * (x1 - x0)
-        el.scrollTo({ left: x, behavior: 'smooth' })
+        el.scrollTo({ left: x, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
         return
       }
     }
@@ -125,6 +141,7 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     const scale = Math.min(MAX_SCALE, (area.height * 0.7) / height, (freeWidth * 0.85) / width)
     // Le mur zoomé doit toujours couvrir tout l'écran en hauteur.
     const y = area.height * TARGET_Y - (top + height / 2) * scale
+    openerRef.current = frame
     setZoom({
       scale,
       x: freeWidth / 2 + scroll - (left + width / 2) * scale,
@@ -133,11 +150,15 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     setActiveId(id)
   }
 
-  function close() {
+  function close(restoreFocus = true) {
     coolingDown.current = true
     window.setTimeout(() => (coolingDown.current = false), REOPEN_COOLDOWN_MS)
     setActiveId(null)
     setZoom(null)
+    if (restoreFocus && openerRef.current) {
+      const opener = openerRef.current
+      window.requestAnimationFrame(() => opener.focus({ preventScroll: true }))
+    }
   }
 
   // Molette -> défilement horizontal (et dézoom si une œuvre est ouverte).
@@ -151,23 +172,24 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     // Molette au-dessus de la question : on ne bouge pas.
     if ((e.target as Element).closest('.dialog')) return
     if (activeId !== null) {
-      close()
+      close(false)
       return
     }
     const raw = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
     const delta = e.deltaMode === 1 ? raw * 40 : raw
     const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft
 
-    // Retour vers le début de la galerie.
+    // Retour en arrière dans l'étage avant de remonter à l'époque précédente.
     if (delta <= 0) {
-      if (el.scrollLeft > 1) {
+      if (el.scrollLeft > 1 || floor.from <= FLOORS[0].from) {
+        window.clearTimeout(leaveTimer.current)
         leaveAmount.current = 0
         setLeaving(0)
-        el.scrollLeft += delta
+        el.scrollLeft = Math.max(0, el.scrollLeft + delta)
         return
       }
 
-      if (floor.number === 1 || leftFloor.current) return
+      if (leftFloor.current) return
       const next = Math.min(1, leaveAmount.current + Math.abs(delta) / LEAVE_THRESHOLD)
       leaveAmount.current = next
       setLeaving(next)
@@ -205,12 +227,44 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
     }
 
     // Ralentissement progressif à l'approche de la fin.
+    window.clearTimeout(leaveTimer.current)
+    leaveAmount.current = 0
+    setLeaving(0)
     const speed = remaining < SLOW_ZONE_PX ? Math.max(MIN_SPEED, remaining / SLOW_ZONE_PX) : 1
     el.scrollLeft += Math.min(remaining, delta * speed)
   })
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key === 'Escape' && activeId !== null) close()
+    if (e.key === 'Escape' && activeId !== null) {
+      close(true)
+      return
+    }
+    if (activeId !== null) return
+    const target = e.target as HTMLElement | null
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.isContentEditable)
+    ) {
+      return
+    }
+    const el = scrollerRef.current
+    if (!el) return
+    const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth'
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      el.scrollBy({ left: 320, behavior })
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      el.scrollBy({ left: -320, behavior })
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      el.scrollTo({ left: 0, behavior })
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      el.scrollTo({ left: el.scrollWidth, behavior })
+    }
   })
 
   useEffect(() => {
@@ -229,15 +283,23 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
 
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
 
+  useEffect(() => {
+    onActiveInventionChange?.(active)
+    return () => onActiveInventionChange?.(null)
+  }, [active, onActiveInventionChange])
+
   return (
-    <div className={`floor floor--n${floor.number}${zoom ? ' floor--zoomed' : ''}`} ref={floorRef}>
+    <main
+      className={`floor floor--n${floor.number}${zoom ? ' floor--zoomed' : ''}`}
+      ref={floorRef}
+      aria-label={`Étage ${floor.number} : ${floor.title}`}
+    >
       <div
         className="floor__scroller"
         ref={scrollerRef}
         onScroll={updatePosition}
         onClick={(e) => {
-          // Clic à côté de l'œuvre : on dézoome.
-          if (activeId !== null && !(e.target as Element).closest('.exhibit__frame')) close()
+          if (activeId !== null && !(e.target as Element).closest('.exhibit__frame')) close(false)
         }}
       >
         <div
@@ -257,7 +319,14 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
               {floor.anticipation && (
                 <p className="floor__note">À partir d'ici, l'histoire est imaginée.</p>
               )}
-              <p className="floor__hint">Faites défiler pour visiter l'étage →</p>
+              <p className="floor__hint">
+                Faites défiler ou utilisez ← → pour visiter l'étage
+              </p>
+              {floor.from > FLOORS[0].from && (
+                <p className="floor__note">
+                  Scrollez vers le haut au début de l'étage pour revenir à l'époque précédente.
+                </p>
+              )}
             </div>
           </section>
 
@@ -287,9 +356,22 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
               )}
               <p className="floor__hint">
                 {isLast
-                  ? "Scrollez pour monter à l'étage mystère ↓"
-                  : "Scrollez pour passer à l'étage supérieur ↓"}
+                  ? "Scrollez ou cliquez ci-dessous pour monter à l'étage mystère"
+                  : "Scrollez ou cliquez ci-dessous pour passer à l'étage supérieur"}
               </p>
+              <button
+                type="button"
+                className="floor__exit-btn"
+                onClick={() => {
+                  if (leftFloor.current) return
+                  leftFloor.current = true
+                  onChangeYear(floor.to + 1)
+                }}
+              >
+                {isLast
+                  ? "Monter à l'étage mystère →"
+                  : "Passer à l'étage supérieur →"}
+              </button>
               <div className="floor__leave" aria-hidden="true">
                 <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
               </div>
@@ -311,11 +393,16 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
           invention={active}
           anticipation={floor.anticipation}
           chosen={answers[active.id]}
-          onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
-          onClose={close}
+          onAnswer={(i) => {
+            setAnswers((prev) => ({ ...prev, [active.id]: i }))
+            if (i !== active.answer) {
+              onWrongAnswer?.(active)
+            }
+          }}
+          onClose={() => close(true)}
         />
       )}
-    </div>
+    </main>
   )
 }
 
@@ -335,6 +422,17 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
         type="button"
         className="exhibit__frame"
         onClick={(e) => onOpen(e.currentTarget, false)}
+        onFocus={(e) => {
+          if (active) return
+          const reduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          e.currentTarget.scrollIntoView({
+            inline: 'center',
+            block: 'nearest',
+            behavior: reduced ? 'auto' : 'smooth',
+          })
+        }}
         aria-label={`${invention.name}, ${formatYear(invention.year, anticipation)} : ouvrir la question`}
       >
         <span className="exhibit__mat">
