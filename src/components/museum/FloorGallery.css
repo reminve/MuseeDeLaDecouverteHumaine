@@ -30,6 +30,11 @@
   background: var(--wall);
   scrollbar-width: none;
 }
+/* Femri attend une réponse (ou défi en cours) : plus aucun défilement, même tactile. */
+.floor__scroller--frozen {
+  overflow-x: hidden;
+  touch-action: none;
+}
 .floor__scroller::-webkit-scrollbar {
   display: none;
 }
