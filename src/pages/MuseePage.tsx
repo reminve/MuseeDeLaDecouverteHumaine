@@ -1,5 +1,5 @@
 import FloorGallery from '../components/museum/FloorGallery'
-import { getFloor } from '../data/floors'
+import { FLOORS, getFloor } from '../data/floors'
 
 type Props = {
   /** Année affichée par la roulette : détermine l'étage. */
@@ -11,7 +11,14 @@ type Props = {
 export default function MuseePage({ year, onChangeYear }: Props) {
   const floor = getFloor(year)
   if (floor) {
-    return <FloorGallery key={floor.number} floor={floor} onChangeYear={onChangeYear} />
+    return (
+      <FloorGallery
+        key={floor.number}
+        floor={floor}
+        onChangeYear={onChangeYear}
+        isLast={floor === FLOORS[FLOORS.length - 1]}
+      />
+    )
   }
 
   // Prototype : seuls les étages suivants restent à construire.

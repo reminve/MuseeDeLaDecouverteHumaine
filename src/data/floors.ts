@@ -252,8 +252,81 @@ export const FLOOR_3: Floor = {
   ],
 }
 
+export const FLOOR_4: Floor = {
+  number: 4,
+  from: 2036,
+  to: 2046,
+  title: "L'abondance",
+  anticipation: true,
+  inventions: [
+    {
+      id: 'mars',
+      year: 2037,
+      name: 'Les premiers humains sur Mars',
+      question: 'Combien de temps dure environ le voyage de la Terre à Mars ?',
+      options: ['Trois jours', 'Six à neuf mois', 'Cinq ans'],
+      answer: 1,
+      text:
+        "Après des mois de voyage, un équipage international pose le pied sur la planète rouge. " +
+        "Un message envoyé à la Terre met jusqu'à vingt minutes pour arriver : l'humanité devient multiplanétaire.",
+    },
+    {
+      id: 'helium-3',
+      year: 2039,
+      name: "L'extraction d'hélium-3 sur la Lune",
+      question: "Pourquoi va-t-on chercher l'hélium-3 sur la Lune plutôt que sur Terre ?",
+      options: [
+        'Il est presque absent sur Terre, alors que le vent solaire en a déposé dans le sol lunaire',
+        'Il est plus léger sur la Lune',
+        'Il est interdit sur Terre',
+      ],
+      answer: 0,
+      text:
+        "Depuis la base lunaire de l'étage précédent, des robots chauffent le sol de la Lune pour en libérer l'hélium-3, " +
+        "accumulé par le vent solaire pendant des milliards d'années. Quelques tonnes suffisent à alimenter des réacteurs pendant des années.",
+    },
+    {
+      id: 'commercial-fusion',
+      year: 2040,
+      name: 'La fusion commerciale',
+      question: "Quel est l'un des grands avantages de la fusion par rapport aux centrales à charbon ?",
+      options: ['Elle ne rejette pas de CO₂', "Elle fonctionne sans aucun combustible", "Elle ne produit pas d'électricité"],
+      answer: 0,
+      text:
+        "Les centrales à fusion se multiplient et fournissent une électricité propre, abondante et disponible jour et nuit. " +
+        "Le charbon et le gaz ferment les uns après les autres : l'énergie cesse d'être une ressource rare.",
+    },
+    {
+      id: 'lab-grown-organs',
+      year: 2043,
+      name: 'Les organes cultivés en laboratoire',
+      question: 'À partir de quoi peut-on cultiver un organe sur mesure ?',
+      options: ['Des cellules du patient lui-même', 'Du plastique recyclé', 'Des cellules de plantes'],
+      answer: 0,
+      text:
+        'Cultivés à partir des propres cellules du patient, reins, foies et cœurs ne sont plus rejetés par le corps. ' +
+        "Les listes d'attente pour les greffes disparaissent.",
+    },
+    {
+      id: 'helium-3-fusion',
+      year: 2046,
+      name: 'La fusion à l’hélium-3',
+      question: "Quel est l'avantage de la fusion deutérium/hélium-3 ?",
+      options: [
+        'Elle ne produit presque pas de neutrons, donc presque pas de déchets radioactifs',
+        'Elle fonctionne à température ambiante',
+        "Elle n'a besoin d'aucun réacteur",
+      ],
+      answer: 0,
+      text:
+        "Alimenté par l'hélium-3 venu de la Lune, le premier réacteur deutérium/hélium-3 s'allume. " +
+        'Une énergie presque sans déchets, née de quarante ans de découvertes : de l’écran tactile de 2007 jusqu’aux étoiles.',
+    },
+  ],
+}
+
 /** Étages construits, dans l'ordre. */
-export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2, FLOOR_3]
+export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2, FLOOR_3, FLOOR_4]
 
 /** Étage correspondant à une année, ou null s'il n'est pas encore construit. */
 export function getFloor(year: number): Floor | null {

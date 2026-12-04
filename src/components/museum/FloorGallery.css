@@ -668,3 +668,188 @@
   outline-color: var(--accent);
   outline-offset: -22px;
 }
+
+/* =====================================================================
+   Étage 4 (2036 – 2046) : « L'abondance » — anticipation, fin de visite
+   L'étage est une base martienne : mur en panneaux de module d'habitat
+   (joints gris, membrures d'acier, gaine technique en hauteur), bande de signalisation
+   jaune et noire au-dessus d'un sol en tôle, cadres en acier, cartels
+   façon plaques d'équipement, banc orange, et de vrais hublots
+   ouverts sur le paysage de Mars (dômes de la base, Terre au loin).
+   ===================================================================== */
+.floor--n4 {
+  --wall: #e3e6ea;
+  --seam: #c2c8d0;
+  --steel: #59616c;
+  --base: #3a4049;
+  --frame: #59616c;
+  --accent: #e0622a;
+  --hazard: #f2c230;
+  --wallpaper: none;
+}
+
+/* Panneaux de module : joints verticaux, deux joints horizontaux,
+   gaine technique en haut, bande de signalisation au-dessus du sol. */
+.floor--n4 .floor__track {
+  background:
+    linear-gradient(to top, var(--base) 0 12%, transparent 12%),
+    repeating-linear-gradient(45deg, var(--hazard) 0 12px, #2b3038 12px 24px) 0 88% / 100% 12px no-repeat,
+    linear-gradient(to bottom, transparent 15%, var(--steel) 15% calc(15% + 10px), transparent calc(15% + 10px)),
+    linear-gradient(to bottom, transparent 72%, var(--seam) 72% calc(72% + 3px), transparent calc(72% + 3px)),
+    repeating-linear-gradient(90deg, transparent 0 584px, #a3abb6 584px 600px),
+    repeating-linear-gradient(90deg, var(--wall) 0 197px, var(--seam) 197px 200px);
+}
+
+/* Panneaux d'entrée / sortie : signalétique avec bandeau orange */
+.floor--n4 .floor__intro {
+  border-top: 10px solid var(--accent);
+}
+.floor--n4 .floor__kicker,
+.floor--n4 .floor__note {
+  color: var(--accent);
+}
+.floor--n4 .timeline__marker {
+  border-top-color: var(--accent);
+}
+
+/* Cadres en acier, passe-partout clair */
+.floor--n4 .exhibit__frame {
+  border-width: 10px;
+  background: #f4f5f7;
+}
+.floor--n4 .exhibit__frame:focus-visible {
+  outline-color: var(--accent);
+}
+.floor--n4 .exhibit__placeholder {
+  background: #d5d9df;
+  color: #6b737e;
+}
+
+/* Cartels : plaques d'équipement sombres, liseré orange */
+.floor--n4 .exhibit__label {
+  background: #2b3038;
+  color: #fff;
+  border-left: 8px solid var(--accent);
+}
+.floor--n4 .exhibit__year {
+  color: #aab2bd;
+}
+.floor--n4 .exhibit__seen {
+  color: var(--hazard);
+}
+
+/* Banc métallique, assise orange */
+.floor--n4 .bench__seat {
+  height: 14px;
+  background: var(--accent);
+}
+.floor--n4 .bench__leg {
+  top: 14px;
+  width: 10px;
+  height: 32px;
+  background: var(--steel);
+}
+
+/* Hublots : grand cadre d'acier aux coins en escalier, paysage martien */
+.floor--n4 .bay {
+  width: 320px;
+}
+.floor--n4 .window {
+  --corners: polygon(
+    0 16px, 8px 16px, 8px 8px, 16px 8px, 16px 0,
+    calc(100% - 16px) 0, calc(100% - 16px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 16px, 100% 16px,
+    100% calc(100% - 16px), calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 16px) calc(100% - 8px), calc(100% - 16px) 100%,
+    16px 100%, 16px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 16px), 0 calc(100% - 16px)
+  );
+  position: relative;
+  display: block;
+  width: 260px;
+  height: 170px;
+  padding: 0;
+  overflow: hidden;
+  border: 16px solid var(--steel);
+  /* Ciel de Mars en aplats : caramel, puis brume claire à l'horizon */
+  background: linear-gradient(to bottom, #d98e5a 0 38%, #e8a874 38% 58%, #f0c497 58%);
+  clip-path: var(--corners);
+}
+/* Montagnes au loin, en escalier */
+.floor--n4 .window::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 52%;
+  background: #b5552f;
+  clip-path: polygon(
+    0 30%, 10% 30%, 10% 15%, 18% 15%, 18% 0, 28% 0, 28% 20%, 38% 20%, 38% 40%,
+    56% 40%, 56% 25%, 66% 25%, 66% 10%, 74% 10%, 74% 30%, 86% 30%, 86% 45%, 100% 45%, 100% 100%, 0 100%
+  );
+}
+/* Sol rouge au premier plan */
+.floor--n4 .window::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 24%;
+  background: #8c3a22;
+}
+.floor--n4 .window__pane {
+  display: none;
+}
+/* Les dômes de la base, dehors (au-dessus du sol) */
+.floor--n4 .window__pane:nth-child(1),
+.floor--n4 .window__pane:nth-child(2) {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  bottom: 22%;
+  background: #f4f5f7;
+  clip-path: polygon(
+    0 100%, 0 60%, 10% 60%, 10% 30%, 25% 30%, 25% 10%, 40% 10%, 40% 0,
+    60% 0, 60% 10%, 75% 10%, 75% 30%, 90% 30%, 90% 60%, 100% 60%, 100% 100%
+  );
+}
+.floor--n4 .window__pane:nth-child(1) {
+  left: 30px;
+  width: 64px;
+  height: 34px;
+  /* Hublot éclairé du dôme */
+  background-image: linear-gradient(var(--hazard), var(--hazard));
+  background-repeat: no-repeat;
+  background-size: 8px 8px;
+  background-position: 50% 70%;
+}
+.floor--n4 .window__pane:nth-child(2) {
+  left: 100px;
+  width: 36px;
+  height: 20px;
+  background-color: #d5d9df;
+}
+/* Couloir pressurisé reliant les deux dômes */
+.floor--n4 .window__pane:nth-child(3) {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  bottom: 22%;
+  left: 90px;
+  width: 14px;
+  height: 8px;
+  background: #d5d9df;
+}
+/* La Terre, petit point bleu dans le ciel */
+.floor--n4 .window__planet {
+  display: block;
+  position: absolute;
+  top: 18px;
+  right: 40px;
+  width: 8px;
+  height: 8px;
+  background: #4f8fe8;
+}
+/* Plaque de signalisation sous le hublot */
+.floor--n4 .window__sill {
+  width: 140px;
+  height: 12px;
+  margin-top: 10px;
+  background: repeating-linear-gradient(45deg, var(--hazard) 0 8px, #2b3038 8px 16px);
+}
