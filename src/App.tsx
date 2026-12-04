@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { LithaCoffeeComponent } from 'litha-coffee-component/react'
 import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
@@ -12,6 +12,18 @@ import {
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
 import { getFloor, type Invention } from './data/floors'
+import {
+  acceptChallenge,
+  BAILOUT_POINTS,
+  getScore,
+  offerChallenge,
+  rankFor,
+  refuseChallenge,
+  resetScore,
+  subscribeOffers,
+  useScore,
+  type ZeroEvent,
+} from './game/score'
 import MuseePage from './pages/MuseePage'
 import DemoCafePage from './pages/DemoCafePage'
 import Nuclear404Page from './pages/Nuclear404Page'
@@ -461,7 +473,10 @@ function App() {
         showGuideLine(null, [femri2])
       } else if (hadActiveQuizRef.current) {
         hadActiveQuizRef.current = false
-        showGuideLine(null, [femri4])
+        // Une proposition de défi attendait : Femri la reformule.
+        const pending = getScore().offer
+        if (pending !== null) offerChallenge(pending)
+        else showGuideLine(null, [femri4])
       }
     },
     [showGuideLine],
@@ -515,6 +530,86 @@ function App() {
       showGuideLine(bonus ? `${praise} Bonus : ${bonus}` : praise, [femri1, femri4])
     },
     [pickFemriFact, showGuideLine],
+  )
+
+  // Défi de fin d'étage : Femri le propose dans sa bulle, avec les deux choix.
+  // La proposition s'affiche même en mode minimal : c'est une question posée au visiteur.
+  const score = useScore()
+  const showChallengeOffer = useEffectEvent(() => {
+    const current = getScore()
+    if (current.offer === null) return
+    if (femriPrefsRef.current.status !== 'active') {
+      // Femri coupé : il ne revient que si le visiteur a demandé à parler du défi.
+      if (!current.offerExplicit) return
+      setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
+    }
+    // Rouvre la bulle, même si le visiteur avait fermé la réplique précédente.
+    setFemriForceOpenKey((prev) => prev + 1)
+  })
+  useEffect(() => subscribeOffers(() => showChallengeOffer()), [])
+  // Tant que le visiteur n'a pas répondu, la proposition reste dans la bulle :
+  // les autres répliques (inactivité, année, anecdotes…) ne peuvent plus l'écraser.
+  // Seul un quiz ouvert la met de côté ; elle revient quand il se referme.
+  const challengeOfferOpen = score.offer !== null && !quizOpen
+  const femriLine = challengeOfferOpen
+    ? {
+        message: `Fin de l'étage ! Tu as ${score.points} points. Je te propose un pari : trois questions corsées sur cet étage, et chaque bonne réponse double ta mise. Tu relèves le défi ?`,
+        avatars: [femri1],
+        key: -score.offerKey,
+      }
+    : guideState
+
+  const handleAcceptChallenge = useCallback(() => {
+    acceptChallenge()
+    showGuideLine("C'est parti ! Choisis ta mise avant chaque question. Bonne chance !", [femri4])
+  }, [showGuideLine])
+
+  const handleRefuseChallenge = useCallback(() => {
+    refuseChallenge()
+    showGuideLine('Pas de souci, tes points restent bien au chaud. Bonne suite de visite !', [femri4])
+  }, [showGuideLine])
+
+  const handleChallengeResult = useCallback(
+    (correct: boolean, net: number, event?: ZeroEvent) => {
+      const prefs = femriPrefsRef.current
+      if (prefs.status !== 'active') return
+      // Tomber à zéro est toujours annoncé, quel que soit le mode de présence.
+      if (event) {
+        showGuideLine(
+          event === 'bailout'
+            ? `Aïe, plus un seul point ! Allez, je te dépanne de ${BAILOUT_POINTS} points… mais une seule fois : si tu retombes à zéro, tu es éliminé des défis !`
+            : "Zéro, encore… Je t'avais prévenu : tu es éliminé. Je ne te proposerai plus de défi, mais la visite continue !",
+          event === 'bailout' ? [femri3] : [femri2, femri5],
+        )
+        setFemriForceOpenKey((prev) => prev + 1)
+        return
+      }
+      if (prefs.intrusion === 'low') return
+      showGuideLine(
+        correct
+          ? `Doublé ! +${net} points, j'en connais un qui a bien visité l'étage.`
+          : `Aïe, ${-net} points de perdus… Même les meilleurs se font avoir.`,
+        correct ? [femri1, femri4] : [femri2, femri3],
+      )
+    },
+    [showGuideLine],
+  )
+
+  const handleChallengeFinish = useCallback(
+    (total: number, points: number) => {
+      const prefs = femriPrefsRef.current
+      if (prefs.status !== 'active' || prefs.intrusion === 'low') return
+      // L'élimination vient d'être annoncée : pas de bilan par-dessus.
+      if (getScore().eliminated && total < 0 && points === 0) return
+      const { rank, next } = rankFor(points)
+      const verdict =
+        total > 0 ? `Bien joué, +${total} points !` : total < 0 ? `Le défi t'a coûté ${-total} points.` : 'Opération blanche.'
+      showGuideLine(
+        `${verdict} Tu as ${points} points : rang ${rank.label} pour l'instant${next ? ` (${next.label} à partir de ${next.min})` : ', le plus haut !'}.`,
+        [femri4],
+      )
+    },
+    [showGuideLine],
   )
 
   const handleFemriStatusChange = useCallback((status: FemriStatus) => {
@@ -596,6 +691,8 @@ function App() {
   }, [isDemoCafe, isMuseum, isNotFound, pageYear])
 
   const handleReturnToMuseum = useCallback(() => {
+    // Nouvelle visite : le score repart de zéro.
+    resetScore()
     clearTimers()
     setElevatorExploding(false)
     setElevatorLoading(false)
@@ -728,6 +825,8 @@ function App() {
         onAnswer={handleAnswer}
         onActiveInventionChange={handleActiveInventionChange}
         onProductDetailsChange={setQuizOpen}
+        onChallengeResult={handleChallengeResult}
+        onChallengeFinish={handleChallengeFinish}
       />
     )
   } else if (phase === 'elevator-closing') {
@@ -784,13 +883,21 @@ function App() {
       )}
       <FemriGuide
         visible={isFemriVisible}
-        message={guideState.message}
-        messageKey={guideState.key}
-        avatars={guideState.avatars}
+        message={femriLine.message}
+        messageKey={femriLine.key}
+        avatars={femriLine.avatars}
         actionLabel={
-          roulettePhase === 'ready-intro' ? 'Entrer dans le musée →' : undefined
+          roulettePhase === 'ready-intro'
+            ? 'Entrer dans le musée →'
+            : challengeOfferOpen
+              ? 'Relever le défi'
+              : undefined
         }
-        onAction={openElevatorDoors}
+        onAction={roulettePhase === 'ready-intro' ? openElevatorDoors : handleAcceptChallenge}
+        secondaryActionLabel={
+          roulettePhase !== 'ready-intro' && challengeOfferOpen ? 'Non merci' : undefined
+        }
+        onSecondaryAction={handleRefuseChallenge}
         dismissible={isInteractive}
         clearRightTimeline={showRoulette}
         side={quizOpen ? 'left' : 'right'}

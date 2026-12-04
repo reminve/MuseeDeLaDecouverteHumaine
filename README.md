@@ -44,6 +44,15 @@ Sans Docker, le serveur de développement peut être lancé avec `npm install` p
   d'erreur, félicitations parfois) selon le niveau d'intrusion choisi, mémorisé dans le
   navigateur.
 
+## Défi CGI : le défi de Femri
+
+Les bonnes réponses aux quiz rapportent des points. En fin d'étage, Femri propose de les jouer
+(on peut refuser) : trois questions plus difficiles sur les découvertes de l'étage, avec une
+mise choisie avant chacune et toujours doublée en cas de bonne réponse. À la fin de la visite,
+le score donne un rang : Bronze, Argent, Or ou Platine. Aucun argent réel.
+
+Guide pour le jury : [CASINO.md](CASINO.md).
+
 ## Défi Decathlon : la description produit caméléon
 
 Six produits sont exposés ; les deux produits du défi ont chacun une fiche dédiée, construite

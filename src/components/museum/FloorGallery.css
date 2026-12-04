@@ -895,3 +895,99 @@
   margin-top: 10px;
   background: repeating-linear-gradient(45deg, var(--hazard) 0 8px, #2b3038 8px 16px);
 }
+
+/* ---------- Points et défi de Femri ---------- */
+.timeline__points {
+  padding-left: 16px;
+  border-left: 3px solid var(--stripe);
+  color: var(--base);
+  font-size: 28px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.challenge-offer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 3px dashed var(--stripe);
+}
+.challenge-offer__text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.challenge-offer__link {
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 20px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.challenge-offer__link:hover {
+  color: var(--ink);
+}
+.challenge-offer__link:focus-visible {
+  outline: 3px solid var(--base);
+  outline-offset: 3px;
+}
+
+/* Dialogue du défi : à gauche, pour laisser visible le panneau de fin d'étage. */
+.dialog.challenge {
+  right: auto;
+  left: 48px;
+}
+.challenge__stake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+.challenge__stake > span {
+  margin-right: 4px;
+  color: var(--muted);
+}
+.challenge__chip {
+  min-width: 44px;
+  padding: 4px 10px;
+  border: 3px solid var(--base);
+  background: #fff;
+  color: var(--base);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+.challenge__chip[aria-pressed='true'] {
+  background: var(--base);
+  color: #fff;
+}
+.challenge__chip:focus-visible {
+  outline: 3px solid var(--frame);
+  outline-offset: 2px;
+}
+.challenge__payout {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.floor__exit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.challenge__notice {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border-left: 6px solid var(--base);
+  background: color-mix(in srgb, var(--stripe) 35%, #fff);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.challenge__notice--out {
+  border-left-color: #b04a2f;
+}

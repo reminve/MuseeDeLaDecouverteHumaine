@@ -347,6 +347,52 @@
   font-size: 32px;
   line-height: 1.15;
 }
+/* Rang final : médaille pixel aux couleurs du rang. */
+.nuke-rank {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  margin: 20px 0 0;
+  text-align: left;
+}
+.nuke-rank__medal {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: var(--medal);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.35);
+}
+.nuke-rank--bronze {
+  --medal: #b8733a;
+  --medal-ink: #7f4a1c;
+}
+.nuke-rank--silver {
+  --medal: #b9c0c8;
+  --medal-ink: #535b64;
+}
+.nuke-rank--gold {
+  --medal: #e0b12a;
+  --medal-ink: #8a6a00;
+}
+.nuke-rank--platinum {
+  --medal: #9fe3e6;
+  --medal-ink: #1b7279;
+}
+.nuke-rank__text {
+  margin: 0;
+  font-size: 24px;
+}
+.nuke-rank__text strong {
+  color: var(--medal-ink);
+  font-weight: 400;
+}
+.nuke-rank__next {
+  display: block;
+  font-size: 18px;
+  opacity: 0.75;
+}
 .nuke-end__author {
   margin: 20px 0 0;
   font-size: 22px;
