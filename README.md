@@ -65,3 +65,8 @@ ont demandé une gestion des événements clavier et souris.
 Claude et Antigravity ont servi d'assistants de développement, notamment pour l'accessibilité
 et les fiches Decathlon. Le code a été relu et ajusté par nous même. Les données et réactions
 du site ne reposent pas sur une IA en ligne.
+
+## Licence
+
+Le code original est publié sous MIT ; les illustrations et autres assets tiers gardent leurs
+licences respectives. Voir [LICENSE](./LICENSE) et [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
