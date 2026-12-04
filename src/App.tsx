@@ -32,6 +32,16 @@ import femri2 from './assets/femri/femri2.png'
 import femri3 from './assets/femri/femri3.png'
 import femri4 from './assets/femri/femri4.png'
 import femri5 from './assets/femri/femri5.png'
+import {
+  playErrorSound,
+  playFloorMusic,
+  playGlitchSound,
+  setMuseumAudioMuted,
+  stopAllMuseumAudio,
+  stopErrorSound,
+  stopFloorMusic,
+  stopGlitchSound,
+} from './utils/museumAudio'
 import './App.css'
 
 const FINAL_SCROLL_YEAR = 2047
@@ -284,6 +294,7 @@ function App() {
   useEffect(() => {
     femriPrefsRef.current = femriPrefs
     saveFemriPreferences(femriPrefs)
+    setMuseumAudioMuted(femriPrefs.soundMuted)
   }, [femriPrefs])
 
   const showGuideLine = useCallback((message: string | null, avatars: string[]) => {
@@ -314,8 +325,19 @@ function App() {
   }, [])
 
   useEffect(() => {
-    return () => clearTimers()
+    return () => {
+      clearTimers()
+      stopAllMuseumAudio()
+    }
   }, [clearTimers])
+
+  useEffect(() => {
+    if (phase === 'glitch') {
+      playGlitchSound()
+      return () => stopGlitchSound()
+    }
+    stopGlitchSound()
+  }, [phase])
 
   useEffect(() => {
     if (!elevatorExploding) return
@@ -645,6 +667,10 @@ function App() {
     [showGuideLine],
   )
 
+  const handleToggleSoundMute = useCallback(() => {
+    setFemriPrefs((prev) => ({ ...prev, soundMuted: !prev.soundMuted }))
+  }, [])
+
   const handleRecallFemri = useCallback(() => {
     setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
     const line = getMuseumGuideLine(yearRef.current)
@@ -671,6 +697,48 @@ function App() {
   const isMuseum = normalizedPath === '/musee' || normalizedPath === '/musee/decathlon'
   const isNotFound = normalizedPath !== '/' && !isMuseum && !isDemoCafe
   const isInteractive = roulettePhase === 'interactive'
+  const isFloorMusicActive = isMuseum && isInteractive && !elevatorLoading
+
+  useEffect(() => {
+    if (!isFloorMusicActive) {
+      stopFloorMusic()
+      return
+    }
+
+    let cancelled = false
+    let unlockCleanup: (() => void) | null = null
+
+    void playFloorMusic().then((started) => {
+      if (cancelled || started) return
+      const unlock = () => {
+        if (cancelled) return
+        void playFloorMusic()
+        unlockCleanup?.()
+        unlockCleanup = null
+      }
+      window.addEventListener('pointerdown', unlock, { passive: true })
+      window.addEventListener('keydown', unlock)
+      window.addEventListener('wheel', unlock, { passive: true })
+      unlockCleanup = () => {
+        window.removeEventListener('pointerdown', unlock)
+        window.removeEventListener('keydown', unlock)
+        window.removeEventListener('wheel', unlock)
+      }
+    })
+
+    return () => {
+      cancelled = true
+      unlockCleanup?.()
+    }
+  }, [isFloorMusicActive])
+
+  useEffect(() => {
+    if (isNotFound) {
+      playErrorSound()
+      return () => stopErrorSound()
+    }
+    stopErrorSound()
+  }, [isNotFound])
 
   useEffect(() => {
     if (isDemoCafe) {
@@ -849,6 +917,7 @@ function App() {
             isLoading={elevatorLoading}
             progress={elevatorProgress}
             label={String(liveYear)}
+            muted={femriPrefs.soundMuted}
             onComplete={handleElevatorComplete}
           />
         </div>
@@ -895,9 +964,11 @@ function App() {
         panic={isFemriPanicking}
         status={femriPrefs.status}
         intrusion={femriPrefs.intrusion}
+        soundMuted={femriPrefs.soundMuted}
         forceOpenKey={femriForceOpenKey}
         onStatusChange={handleFemriStatusChange}
         onIntrusionChange={handleFemriIntrusionChange}
+        onToggleSoundMute={handleToggleSoundMute}
         onRecall={handleRecallFemri}
         onRequestMessage={handleRequestFemriMessage}
       />
