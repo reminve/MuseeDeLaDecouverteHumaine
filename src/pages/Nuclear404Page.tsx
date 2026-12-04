@@ -34,6 +34,8 @@ export default function Nuclear404Page() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [broken, setBroken] = useState<Set<string>>(() => new Set())
   const brokenRef = useRef<Set<string>>(new Set())
+  // Tout le décor est détruit : la partie est gagnée et la visite se termine.
+  const [won, setWon] = useState(false)
 
   useEffect(() => {
     const page = pageRef.current
@@ -188,6 +190,7 @@ export default function Nuclear404Page() {
     let frame = 0
     let rafId = 0
     let resetTimer = 0
+    let finished = false
 
     const spawnElementExplosion = (rect: DOMRect, color: string) => {
       const bx = rect.left + rect.width * 0.5
@@ -268,7 +271,7 @@ export default function Nuclear404Page() {
         Math.min(width - paddle.w * 0.5, paddle.x),
       )
 
-      if (frame > 20) {
+      if (frame > 20 && !finished) {
         if (ball.respawnTimer > 0) {
           ball.respawnTimer--
           ball.trail.length = 0
@@ -361,6 +364,8 @@ export default function Nuclear404Page() {
           }
 
           if (aliveCount === 0 && resetTimer === 0) {
+            // Victoire : plus de balle, une dernière explosion puis le message de fin.
+            finished = true
             spawnExplosion(width * 0.5, height * 0.94, 0.95, true)
             resetTimer = 95
           }
@@ -369,10 +374,7 @@ export default function Nuclear404Page() {
 
       if (resetTimer > 0) {
         resetTimer--
-        if (resetTimer === 0) {
-          brokenRef.current.clear()
-          setBroken(new Set())
-        }
+        if (resetTimer === 0) setWon(true)
       }
 
       // Ondes de choc
@@ -473,17 +475,19 @@ export default function Nuclear404Page() {
       }
 
       // Balle orange haute visibilité (contour sombre, cœur #ff7b00, reflet #fff3b0)
-      ctx.fillStyle = '#180624'
-      ctx.fillRect(ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2)
-      ctx.fillStyle = '#ff7b00'
-      ctx.fillRect(
-        ball.x - ball.r + 2,
-        ball.y - ball.r + 2,
-        ball.r * 2 - 4,
-        ball.r * 2 - 4,
-      )
-      ctx.fillStyle = '#fff3b0'
-      ctx.fillRect(ball.x - ball.r + 4, ball.y - ball.r + 4, 5, 5)
+      if (!finished) {
+        ctx.fillStyle = '#180624'
+        ctx.fillRect(ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2)
+        ctx.fillStyle = '#ff7b00'
+        ctx.fillRect(
+          ball.x - ball.r + 2,
+          ball.y - ball.r + 2,
+          ball.r * 2 - 4,
+          ball.r * 2 - 4,
+        )
+        ctx.fillStyle = '#fff3b0'
+        ctx.fillRect(ball.x - ball.r + 4, ball.y - ball.r + 4, 5, 5)
+      }
 
       ctx.restore()
       rafId = window.requestAnimationFrame(tick)
@@ -647,6 +651,19 @@ export default function Nuclear404Page() {
           />
         </section>
       </div>
+
+      {won && (
+        <div className="nuke-end" role="dialog" aria-label="Fin de la visite">
+          <div className="nuke-end__card">
+            <p className="nuke-end__message">
+              Merci à toi d'avoir joué ! Tu es arrivé au bout de la visite. On espère que tu
+              auras passé un aussi bon moment en y jouant que nous en la concevant ^^ <br/>
+              Il est maintenant temps pour nous d'aller dormir, bonne nuit !
+            </p>
+            <p className="nuke-end__author">L'équipe 9110 - Rémi, Matthieu et Yanis</p>
+          </div>
+        </div>
+      )}
 
       {/* Barre de scroll en bas */}
       <div className="nuke-scrollbar" aria-hidden="true">
