@@ -210,7 +210,7 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
 
   return (
-    <div className={`floor${zoom ? ' floor--zoomed' : ''}`} ref={floorRef}>
+    <div className={`floor floor--n${floor.number}${zoom ? ' floor--zoomed' : ''}`} ref={floorRef}>
       <div
         className="floor__scroller"
         ref={scrollerRef}
@@ -344,6 +344,7 @@ function FakeWindow() {
         <span className="window__pane" />
         <span className="window__pane" />
         <span className="window__pane" />
+        <span className="window__planet" />
       </div>
       <div className="window__sill" />
     </section>

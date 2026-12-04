@@ -7,6 +7,7 @@
   --ink: #222;
   --muted: #666;
   --night: #1e3c4b;
+  --wallpaper: repeating-linear-gradient(90deg, var(--wall) 0 64px, var(--stripe) 64px 128px);
   --font: 'Jersey 25', monospace;
   /* Test sans ombres. Pour les remettre : 6px 6px 0 rgba(0, 0, 0, 0.12) */
   --shadow: none;
@@ -43,7 +44,7 @@
   padding-right: 120px;
   background:
     linear-gradient(to top, var(--base) 0 12%, transparent 12%),
-    repeating-linear-gradient(90deg, var(--wall) 0 64px, var(--stripe) 64px 128px);
+    var(--wallpaper);
 }
 
 .floor__track > section {
@@ -399,6 +400,9 @@
 .window__pane:nth-child(2) { background-position: 60% 20%, 25% 75%, 110% 110%; }
 .window__pane:nth-child(3) { background-position: 75% 35%, 110% 110%, 110% 110%; }
 .window__pane:nth-child(4) { background-position: 30% 50%, 80% 85%, 110% 110%; }
+.window__planet {
+  display: none;
+}
 .window__sill {
   width: 176px;
   height: 12px;
@@ -419,4 +423,101 @@
 .dialog__done:focus-visible {
   background: var(--frame);
   outline: none;
+}
+
+/* =====================================================================
+   Étage 2 (2016 – 2025) : « Voir l'invisible »
+   Même principe que l'étage 1, mais ambiance plus froide et moderne :
+   mur gris-bleu à doubles rayures fines, cadres fins à grand passe-partout,
+   hublots octogonaux ouverts sur l'espace, poufs corail.
+   ===================================================================== */
+.floor--n2 {
+  --wall: #eef1f5;
+  --stripe: #c9d5e6;
+  --base: #27324a;
+  --frame: #27324a;
+  --accent: #e0795a;
+  --night: #141b2d;
+  --wallpaper: repeating-linear-gradient(
+    90deg,
+    var(--wall) 0 92px,
+    var(--stripe) 92px 104px,
+    var(--wall) 104px 116px,
+    var(--stripe) 116px 128px
+  );
+}
+
+.floor--n2 .floor__kicker {
+  color: var(--accent);
+}
+.floor--n2 .timeline__marker {
+  border-top-color: var(--accent);
+}
+
+/* Cadres : fins, grand passe-partout blanc */
+.floor--n2 .exhibit__frame {
+  border-width: 6px;
+}
+.floor--n2 .exhibit__mat {
+  padding: 32px;
+}
+.floor--n2 .exhibit__placeholder {
+  background: #dde3ec;
+  color: #7a8597;
+}
+
+/* Cartel aligné à gauche avec un trait d'accent */
+.floor--n2 .exhibit__label {
+  align-items: flex-start;
+  border-left: 6px solid var(--accent);
+}
+
+/* Poufs : un simple bloc corail, sans pieds */
+.floor--n2 .bench {
+  width: 200px;
+  height: 34px;
+  bottom: -14px;
+}
+.floor--n2 .bench__seat {
+  height: 34px;
+  background: var(--accent);
+}
+.floor--n2 .bench__leg {
+  display: none;
+}
+
+/* Hublots octogonaux (cercle « pixelisé ») ouverts sur l'espace */
+.floor--n2 .window {
+  --octagon: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  position: relative;
+  display: block;
+  width: 170px;
+  height: 170px;
+  padding: 12px;
+  background: #8e9bb0;
+  clip-path: var(--octagon);
+}
+.floor--n2 .window__pane {
+  display: none;
+}
+.floor--n2 .window__pane:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: var(--octagon);
+  background-size: 4px 4px;
+  background-position: 25% 30%, 70% 20%, 40% 75%;
+}
+.floor--n2 .window__planet {
+  display: block;
+  position: absolute;
+  right: 52px;
+  bottom: 50px;
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  clip-path: var(--octagon);
+}
+.floor--n2 .window__sill {
+  display: none;
 }
