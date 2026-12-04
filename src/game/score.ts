@@ -33,8 +33,6 @@ export type ScoreState = {
   offer: number | null
   /** Incrémenté à chaque (re)proposition, pour que Femri la répète. */
   offerKey: number
-  /** Proposition demandée par le visiteur (et non déclenchée en arrivant au bout de l'étage). */
-  offerExplicit: boolean
   /** Étage dont le défi est en cours (non sauvegardé). */
   active: number | null
 }
@@ -48,7 +46,6 @@ const INITIAL: ScoreState = {
   eliminated: false,
   offer: null,
   offerKey: 0,
-  offerExplicit: false,
   active: null,
 }
 
@@ -132,15 +129,12 @@ export function settleChallenge(
   return { net, event: 'eliminated' }
 }
 
-/**
- * Femri propose (ou rappelle) le défi de cet étage. `explicit` : le visiteur l'a
- * demandé, Femri répond même s'il avait été coupé.
- */
-export function offerChallenge(floor: number, explicit = false) {
+/** Femri propose (ou rappelle) le défi de cet étage. */
+export function offerChallenge(floor: number) {
   if (state.eliminated || state.active !== null || state.challenges[floor]) return
   // Sans point et sans dépannage disponible, il n'y a rien à miser.
   if (state.points === 0 && state.bailoutUsed) return
-  set({ ...state, offer: floor, offerKey: state.offerKey + 1, offerExplicit: explicit })
+  set({ ...state, offer: floor, offerKey: state.offerKey + 1 })
   offerListeners.forEach((listener) => listener())
 }
 

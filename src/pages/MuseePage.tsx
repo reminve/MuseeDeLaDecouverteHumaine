@@ -13,6 +13,8 @@ type Props = {
   onProductDetailsChange?: (open: boolean) => void
   onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
   onChallengeFinish?: (total: number, points: number) => void
+  /** Femri est actif (complet, discret ou minimal) : lui seul propose le défi. */
+  femriActive?: boolean
 }
 
 export default function MuseePage({
@@ -23,6 +25,7 @@ export default function MuseePage({
   onProductDetailsChange,
   onChallengeResult,
   onChallengeFinish,
+  femriActive = true,
 }: Props) {
   if (year === 2026) {
     return (
@@ -44,6 +47,7 @@ export default function MuseePage({
         onActiveInventionChange={onActiveInventionChange}
         onChallengeResult={onChallengeResult}
         onChallengeFinish={onChallengeFinish}
+        femriActive={femriActive}
         isLast={floor === FLOORS[FLOORS.length - 1]}
       />
     )

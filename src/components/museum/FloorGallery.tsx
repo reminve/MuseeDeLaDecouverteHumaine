@@ -25,6 +25,8 @@ type Props = {
   onActiveInventionChange?: (invention: Invention | null) => void
   onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
   onChallengeFinish?: (total: number, points: number) => void
+  /** Femri coupé : pas de défi (ni proposition, ni blocage en fin d'étage). */
+  femriActive?: boolean
   /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
 }
@@ -59,12 +61,16 @@ export default function FloorGallery({
   onActiveInventionChange,
   onChallengeResult,
   onChallengeFinish,
+  femriActive = true,
   isLast = false,
 }: Props) {
   const score = useScore()
   const challengeStatus = score.challenges[floor.number]
   const hasChallenge = floor.challenge.length >= CHALLENGE_QUESTIONS
-  const canChallenge = hasChallenge && challengeStatus === undefined && canPlayChallenge(score)
+  const challengeAvailable =
+    hasChallenge && challengeStatus === undefined && canPlayChallenge(score)
+  // Seul Femri propose le défi : coupé, il ne le propose pas et ne retient pas le visiteur.
+  const canChallenge = challengeAvailable && femriActive
   // Le défi est proposé et accepté dans la bulle de Femri ; l'étage ne fait que l'afficher.
   const challengeOpen = score.active === floor.number
   const [challengeTotal, setChallengeTotal] = useState<number | null>(null)
@@ -138,8 +144,7 @@ export default function FloorGallery({
     if (canChallenge) {
       leaveAmount.current = 0
       setLeaving(0)
-      // Rappel explicite : Femri revient même s'il avait été coupé.
-      offerChallenge(floor.number, true)
+      offerChallenge(floor.number)
       return
     }
     leftFloor.current = true
@@ -353,6 +358,10 @@ export default function FloorGallery({
   useEffect(() => {
     if (wantsOffer && getScore().offer !== floor.number) offerChallenge(floor.number)
   }, [wantsOffer, floor.number])
+  // Femri coupé pendant qu'une proposition attendait (quiz ouvert) : elle tombe.
+  useEffect(() => {
+    if (!femriActive) withdrawOffer(floor.number)
+  }, [femriActive, floor.number])
 
   useEffect(() => {
     onActiveInventionChange?.(active)
@@ -433,7 +442,9 @@ export default function FloorGallery({
                           ? `Défi de Femri joué${challengeTotal !== null ? ` : ${challengeTotal >= 0 ? '+' : '−'}${Math.abs(challengeTotal)} points` : ''}.`
                           : challengeStatus === 'refused'
                             ? 'Défi de Femri refusé : vos points sont à l’abri.'
-                            : score.points === 0
+                            : challengeAvailable && !femriActive
+                              ? 'Femri est coupé : rappelez-le pour qu’il vous propose son défi.'
+                              : score.points === 0
                               ? canChallenge
                                 ? 'Aucun point ? Femri vous en prête 10 pour jouer, une seule fois.'
                                 : 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
@@ -443,7 +454,7 @@ export default function FloorGallery({
                     <button
                       type="button"
                       className="challenge-offer__link"
-                      onClick={() => offerChallenge(floor.number, true)}
+                      onClick={() => offerChallenge(floor.number)}
                     >
                       Voir la proposition de Femri
                     </button>

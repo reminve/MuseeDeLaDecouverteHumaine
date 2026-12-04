@@ -15,7 +15,8 @@ Elle fait partie du parcours du musée, sans page à part.
    propose même si vous n'avez pas consulté toutes les œuvres : tant que vous ne lui avez pas
    répondu, on ne monte pas à l'étage suivant, et sa bulle ne peut pas être fermée. Sans aucun
    point, il vous prête ses 10 points de dépannage pour jouer (une seule fois par visite). Le panneau de
-   fin d'étage permet de revoir sa proposition, même si Femri a été coupé.
+   fin d'étage permet de revoir sa proposition. Si Femri est coupé, il ne propose pas de
+   défi (et ne retient pas le visiteur) : le rappeler suffit pour qu'il le propose.
 4. Avant chaque question, choisissez votre mise (10, 25, 50 ou tout). Bonne réponse : la mise
    est **toujours doublée**. Mauvaise réponse : elle est perdue. Une courte explication suit
    chaque réponse.

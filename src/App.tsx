@@ -540,11 +540,8 @@ function App() {
   const showChallengeOffer = useEffectEvent(() => {
     const current = getScore()
     if (current.offer === null) return
-    if (femriPrefsRef.current.status !== 'active') {
-      // Femri coupé : il ne revient que si le visiteur a demandé à parler du défi.
-      if (!current.offerExplicit) return
-      setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
-    }
+    // Femri coupé : pas de défi (il n'est proposé qu'en complet, discret ou minimal).
+    if (femriPrefsRef.current.status !== 'active') return
     // Rouvre la bulle, même si le visiteur avait fermé la réplique précédente.
     setFemriForceOpenKey((prev) => prev + 1)
   })
@@ -817,6 +814,7 @@ function App() {
         onProductDetailsChange={setQuizOpen}
         onChallengeResult={handleChallengeResult}
         onChallengeFinish={handleChallengeFinish}
+        femriActive={femriPrefs.status === 'active'}
       />
     )
   } else if (phase === 'elevator-closing') {
