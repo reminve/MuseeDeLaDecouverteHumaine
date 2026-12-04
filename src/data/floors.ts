@@ -17,7 +17,14 @@ export type Floor = {
   from: number
   to: number
   title: string
+  /** Étage d'anticipation : les dates et les faits sont imaginés. */
+  anticipation?: boolean
   inventions: Invention[]
+}
+
+/** Année affichée : « vers 2030 » pour un étage d'anticipation. */
+export function formatYear(year: number, anticipation?: boolean): string {
+  return anticipation ? `vers ${year}` : String(year)
 }
 
 export const FLOOR_1: Floor = {
@@ -172,8 +179,154 @@ export const FLOOR_2: Floor = {
   ],
 }
 
+export const FLOOR_3: Floor = {
+  number: 3,
+  from: 2026,
+  to: 2035,
+  title: 'La transition',
+  anticipation: true,
+  inventions: [
+    {
+      id: 'ai-researchers',
+      year: 2027,
+      name: 'Les IA chercheuses',
+      question: "Quel est le principal atout d'une IA chercheuse ?",
+      options: [
+        'Tester des millions d’hypothèses bien plus vite qu’un humain',
+        'Remplacer complètement les laboratoires',
+        'Prédire l’avenir avec certitude',
+      ],
+      answer: 0,
+      text:
+        "Les IA proposent de nouvelles molécules et de nouveaux matériaux, que des laboratoires robotisés testent jour et nuit. " +
+        "Des découvertes qui demandaient des décennies prennent quelques mois, et les chercheurs se concentrent sur les bonnes questions.",
+    },
+    {
+      id: 'moon-base',
+      year: 2029,
+      name: 'La base lunaire permanente',
+      question: 'Comment s’appelle le programme de la NASA qui ramène des humains sur la Lune ?',
+      options: ['Apollo', 'Artemis', 'Gemini'],
+      answer: 1,
+      text:
+        'Après les premiers pas du programme Artemis, une base habitée en permanence s’installe près du pôle Sud lunaire. ' +
+        "La glace d'eau cachée dans ses cratères fournit de l'eau, de l'oxygène et du carburant : la Lune devient une escale.",
+    },
+    {
+      id: 'quantum-computer',
+      year: 2030,
+      name: "L'ordinateur quantique fiable",
+      question: "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
+      options: ['Le pixel', "L'octet", 'Le qubit'],
+      answer: 2,
+      text:
+        'En apprenant à corriger leurs propres erreurs, les ordinateurs quantiques deviennent enfin fiables. ' +
+        "Ils simulent des molécules entières, ce qui accélère l'invention de médicaments, de batteries et d'engrais plus propres.",
+    },
+    {
+      id: 'cancer-vaccine',
+      year: 2031,
+      name: 'Les vaccins personnalisés contre le cancer',
+      question: 'Pourquoi parle-t-on de vaccin « personnalisé » contre le cancer ?',
+      options: [
+        'Il est conçu à partir des mutations de la tumeur de chaque patient',
+        'Il est choisi selon le groupe sanguin',
+        'Il se prend en sirop, à la maison',
+      ],
+      answer: 0,
+      text:
+        "Héritiers des vaccins à ARN messager de l'étage précédent, ces vaccins sont fabriqués sur mesure en quelques semaines. " +
+        'Ils apprennent au système immunitaire à reconnaître la tumeur du patient, et à elle seule.',
+    },
+    {
+      id: 'fusion-grid',
+      year: 2034,
+      name: 'La fusion sur le réseau',
+      question: 'Quel combustible utilisent la plupart des réacteurs à fusion en projet ?',
+      options: ['De l’uranium', 'Du charbon', 'Deux formes d’hydrogène : le deutérium et le tritium'],
+      answer: 2,
+      text:
+        "Douze ans après le premier gain net de 2022, un réacteur pilote envoie ses premiers kilowattheures sur le réseau électrique. " +
+        'Une électricité sans CO₂ et sans déchets à vie longue : la grande transition énergétique est lancée.',
+    },
+  ],
+}
+
+export const FLOOR_4: Floor = {
+  number: 4,
+  from: 2036,
+  to: 2046,
+  title: "L'abondance",
+  anticipation: true,
+  inventions: [
+    {
+      id: 'mars',
+      year: 2037,
+      name: 'Les premiers humains sur Mars',
+      question: 'Combien de temps dure environ le voyage de la Terre à Mars ?',
+      options: ['Trois jours', 'Six à neuf mois', 'Cinq ans'],
+      answer: 1,
+      text:
+        "Après des mois de voyage, un équipage international pose le pied sur la planète rouge. " +
+        "Un message envoyé à la Terre met jusqu'à vingt minutes pour arriver : l'humanité devient multiplanétaire.",
+    },
+    {
+      id: 'helium-3',
+      year: 2039,
+      name: "L'extraction d'hélium-3 sur la Lune",
+      question: "Pourquoi va-t-on chercher l'hélium-3 sur la Lune plutôt que sur Terre ?",
+      options: [
+        'Il est presque absent sur Terre, alors que le vent solaire en a déposé dans le sol lunaire',
+        'Il est plus léger sur la Lune',
+        'Il est interdit sur Terre',
+      ],
+      answer: 0,
+      text:
+        "Depuis la base lunaire de l'étage précédent, des robots chauffent le sol de la Lune pour en libérer l'hélium-3, " +
+        "accumulé par le vent solaire pendant des milliards d'années. Quelques tonnes suffisent à alimenter des réacteurs pendant des années.",
+    },
+    {
+      id: 'commercial-fusion',
+      year: 2040,
+      name: 'La fusion commerciale',
+      question: "Quel est l'un des grands avantages de la fusion par rapport aux centrales à charbon ?",
+      options: ['Elle ne rejette pas de CO₂', "Elle fonctionne sans aucun combustible", "Elle ne produit pas d'électricité"],
+      answer: 0,
+      text:
+        "Les centrales à fusion se multiplient et fournissent une électricité propre, abondante et disponible jour et nuit. " +
+        "Le charbon et le gaz ferment les uns après les autres : l'énergie cesse d'être une ressource rare.",
+    },
+    {
+      id: 'lab-grown-organs',
+      year: 2043,
+      name: 'Les organes cultivés en laboratoire',
+      question: 'À partir de quoi peut-on cultiver un organe sur mesure ?',
+      options: ['Des cellules du patient lui-même', 'Du plastique recyclé', 'Des cellules de plantes'],
+      answer: 0,
+      text:
+        'Cultivés à partir des propres cellules du patient, reins, foies et cœurs ne sont plus rejetés par le corps. ' +
+        "Les listes d'attente pour les greffes disparaissent.",
+    },
+    {
+      id: 'helium-3-fusion',
+      year: 2046,
+      name: 'La fusion à l’hélium-3',
+      question: "Quel est l'avantage de la fusion deutérium/hélium-3 ?",
+      options: [
+        'Elle ne produit presque pas de neutrons, donc presque pas de déchets radioactifs',
+        'Elle fonctionne à température ambiante',
+        "Elle n'a besoin d'aucun réacteur",
+      ],
+      answer: 0,
+      text:
+        "Alimenté par l'hélium-3 venu de la Lune, le premier réacteur deutérium/hélium-3 s'allume. " +
+        'Une énergie presque sans déchets, née de quarante ans de découvertes : de l’écran tactile de 2007 jusqu’aux étoiles.',
+    },
+  ],
+}
+
 /** Étages construits, dans l'ordre. */
-export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2]
+export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2, FLOOR_3, FLOOR_4]
 
 /** Étage correspondant à une année, ou null s'il n'est pas encore construit. */
 export function getFloor(year: number): Floor | null {

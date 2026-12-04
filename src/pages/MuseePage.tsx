@@ -1,5 +1,5 @@
 import FloorGallery from '../components/museum/FloorGallery'
-import { getFloor, type Invention } from '../data/floors'
+import { FLOORS, getFloor, type Invention } from '../data/floors'
 
 type Props = {
   /** Année affichée par la roulette : détermine l'étage. */
@@ -25,6 +25,7 @@ export default function MuseePage({
         onChangeYear={onChangeYear}
         onWrongAnswer={onWrongAnswer}
         onActiveInventionChange={onActiveInventionChange}
+        isLast={floor === FLOORS[FLOORS.length - 1]}
       />
     )
   }

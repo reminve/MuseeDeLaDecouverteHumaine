@@ -1,0 +1,325 @@
+.nuke-page {
+  --wall: #180624;
+  --stripe: #2b093d;
+  --base: #4a0a28;
+  --neon-red: #ff1e56;
+  --neon-purple: #b5179e;
+  --frame: #3b1548;
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  /* Même structure de mur que la première décennie, en palette rouge / violet néon */
+  background:
+    radial-gradient(circle at 50% 94%, rgba(255, 30, 86, 0.34) 0%, rgba(181, 23, 158, 0.16) 45%, transparent 78%),
+    linear-gradient(to top, var(--base) 0 12%, transparent 12%),
+    repeating-linear-gradient(90deg, var(--wall) 0 64px, var(--stripe) 64px 128px);
+  color: #ffffff;
+  font-family: 'Jersey 25', monospace;
+  image-rendering: pixelated;
+  animation: nuke-quake 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  touch-action: none;
+  user-select: none;
+}
+
+.nuke-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.nuke-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 94%, #ffffff 0%, #ff1e56 45%, rgba(181, 23, 158, 0.65) 85%, transparent 100%);
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  animation: nuke-flash 0.9s ease-out forwards;
+}
+
+.is-broken {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+/* ---------- Frise en haut façon FloorTimeline ---------- */
+.nuke-timeline {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, calc(100% - 48px));
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  z-index: 10;
+}
+
+.nuke-timeline__seg {
+  height: 36px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--neon-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nuke-timeline__bar {
+  width: 4px;
+  height: 14px;
+  background: var(--frame);
+}
+
+/* ---------- Galerie statique ---------- */
+.nuke-gallery {
+  position: relative;
+  height: 88%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.5vw, 52px);
+  padding: 64px 72px 24px 32px;
+  z-index: 10;
+}
+
+/* Fenêtres (style .window) */
+.nuke-bay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nuke-window {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 136px;
+  height: 190px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--neon-purple);
+}
+
+.nuke-window__pane {
+  background-color: #240b42;
+  background-image:
+    linear-gradient(#ffffff, #ffffff), linear-gradient(#ff1e56, #ff1e56);
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  background-position: 24% 30%, 72% 72%;
+}
+
+.nuke-window__sill {
+  width: 162px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--neon-purple);
+  border-top: none;
+}
+
+/* Cadres d'exposition + cartels + bancs */
+.nuke-exhibit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.nuke-exhibit__frame {
+  padding: 12px;
+  background: var(--frame);
+  border: 2px solid var(--neon-red);
+}
+
+.nuke-exhibit__mat {
+  padding: 14px;
+  background: #ffffff;
+}
+
+.nuke-exhibit__picture {
+  width: 110px;
+  height: 132px;
+  background: linear-gradient(135deg, #2b093d 0%, #5c103b 100%);
+}
+
+.nuke-exhibit__label {
+  width: 130px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--neon-purple);
+}
+
+.nuke-bench {
+  position: relative;
+  width: 150px;
+  height: 36px;
+  margin-top: 6px;
+}
+
+.nuke-bench__seat {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  background: #6e2845;
+  border: 2px solid var(--neon-red);
+}
+
+.nuke-bench__leg {
+  position: absolute;
+  top: 14px;
+  width: 14px;
+  height: 22px;
+  background: var(--frame);
+}
+
+.nuke-bench__leg:nth-child(2) {
+  left: 16px;
+}
+
+.nuke-bench__leg:nth-child(3) {
+  right: 16px;
+}
+
+/* 404_ central */
+.nuke-code {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(5.5rem, 13vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow:
+    0 0 22px rgba(255, 30, 86, 0.9),
+    0 0 48px rgba(181, 23, 158, 0.75);
+  flex-shrink: 0;
+}
+
+.nuke-code > span {
+  display: inline-block;
+}
+
+.nuke-cursor {
+  color: var(--neon-red);
+  animation: nuke-blink 1s steps(1, end) infinite;
+}
+
+/* Barre de scroll en bas */
+.nuke-scrollbar {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 64px));
+  height: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.nuke-scrollbar__thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--neon-red);
+}
+
+@media (max-width: 1120px) {
+  .nuke-bay {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  .nuke-exhibit--side {
+    display: none;
+  }
+}
+
+@keyframes nuke-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes nuke-flash {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes nuke-quake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-14px, 10px, 0); }
+  26% { transform: translate3d(14px, -10px, 0); }
+  40% { transform: translate3d(-10px, -6px, 0); }
+  56% { transform: translate3d(8px, 6px, 0); }
+  74% { transform: translate3d(-4px, 3px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuke-page,
+  .nuke-flash {
+    animation: none !important;
+  }
+  .nuke-flash {
+    display: none;
+  }
+}
+
+/* ---------- Message de fin (partie gagnée) ---------- */
+.nuke-end {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(24, 6, 36, 0.72);
+  animation: nuke-end-in 0.6s ease-out both;
+}
+.nuke-end__card {
+  max-width: 620px;
+  padding: 32px 40px;
+  background: #ffffff;
+  color: #180624;
+  border-top: 10px solid var(--neon-red);
+  text-align: center;
+}
+.nuke-end__message {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+}
+.nuke-end__author {
+  margin: 20px 0 0;
+  font-size: 22px;
+  color: var(--neon-purple);
+}
+@keyframes nuke-end-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nuke-end {
+    animation: none;
+  }
+}

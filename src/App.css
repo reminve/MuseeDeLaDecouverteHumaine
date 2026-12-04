@@ -15,6 +15,43 @@
   pointer-events: none;
 }
 
+.elevator-shell--exploding {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  animation: elevator-detonate 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes elevator-detonate {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+  18% {
+    transform: translate3d(-14px, 10px, 0) scale(1.06);
+    filter: brightness(4) saturate(2);
+    opacity: 1;
+  }
+  38% {
+    transform: translate3d(14px, -10px, 0) scale(1.16);
+    filter: brightness(6.5) contrast(1.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.48);
+    filter: brightness(10) blur(10px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevator-shell--exploding {
+    animation: none;
+  }
+}
+
 @media (max-width: 480px) {
   .roulette-overlay {
     right: 10px;
