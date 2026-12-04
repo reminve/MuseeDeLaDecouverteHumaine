@@ -8,7 +8,8 @@ type Props = {
   floor: Floor
   /** Demande à l'ascenseur d'aller à une autre année (étage). */
   onChangeYear: (year: number) => void
-  onWrongAnswer?: (invention: Invention) => void
+  /** Réponse donnée à une question (pour les réactions de Femri). */
+  onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
   /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
@@ -40,7 +41,7 @@ const LEAVE_RESET_MS = 900
 export default function FloorGallery({
   floor,
   onChangeYear,
-  onWrongAnswer,
+  onAnswer,
   onActiveInventionChange,
   isLast = false,
 }: Props) {
@@ -395,9 +396,7 @@ export default function FloorGallery({
           chosen={answers[active.id]}
           onAnswer={(i) => {
             setAnswers((prev) => ({ ...prev, [active.id]: i }))
-            if (i !== active.answer) {
-              onWrongAnswer?.(active)
-            }
+            onAnswer?.(active, i === active.answer)
           }}
           onClose={() => close(true)}
         />

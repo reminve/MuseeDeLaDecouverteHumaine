@@ -299,6 +299,14 @@
   font-size: 22px;
   line-height: 1.25;
 }
+.dialog__credit {
+  margin: -6px 0 14px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.dialog__credit a {
+  color: inherit;
+}
 
 /* ---------- Jauge de sortie (fin d'étage) ---------- */
 .floor__leave {

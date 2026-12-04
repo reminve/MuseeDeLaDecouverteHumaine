@@ -12,7 +12,12 @@
         {
           "id": "smartphone",
           "year": 2007,
-          "image": null,
+          "image": "smartphone.png",
+          "credit": {
+            "author": "Carl Berkeley",
+            "license": "CC BY-SA 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:IPhone_First_Generation_(cropped).jpg"
+          },
           "name": {
             "fr": "Le smartphone tactile"
           },
@@ -29,12 +34,23 @@
           "answer": 0,
           "text": {
             "fr": "En 2007, l'iPhone remplace les touches par un grand écran tactile, suivi en 2008 par Android. Internet, GPS, photo et applications tiennent désormais dans une poche : aujourd’hui, des milliards de personnes se connectent au monde avant tout par leur smartphone."
+          },
+          "femri": {
+            "fr": [
+              "Petit détail : le premier iPhone n'avait ni App Store ni copier-coller. Ils sont arrivés après, comme des invités en retard à la fête.",
+              "Avant lui, envoyer un SMS demandait parfois d'appuyer quatre fois sur la même touche pour une seule lettre. Les pouces de l'époque étaient de vrais athlètes !"
+            ]
           }
         },
         {
           "id": "bitcoin-blockchain",
           "year": 2009,
-          "image": null,
+          "image": "bitcoin-blockchain.png",
+          "credit": {
+            "author": "Isokivi",
+            "license": "CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Bitcoin_%22challenge_coin%22.jpg"
+          },
           "name": {
             "fr": "La blockchain et le Bitcoin"
           },
@@ -51,12 +67,23 @@
           "answer": 1,
           "text": {
             "fr": "Créé en 2009 sous le pseudonyme Satoshi Nakamoto, le Bitcoin introduit la blockchain : un grand livre de comptes numérique sécurisé et partagé par tous, permettant d'échanger de la valeur sur Internet sans intermédiaire bancaire."
+          },
+          "femri": {
+            "fr": [
+              "En 2010, un programmeur a payé deux pizzas 10 000 bitcoins. Aujourd'hui, ce seraient sans doute les pizzas les plus chères de l'histoire !",
+              "Personne ne sait toujours qui se cache derrière Satoshi Nakamoto. Le plus grand mystère de l'informatique tient dans un pseudonyme."
+            ]
           }
         },
         {
           "id": "4g-mobile-web",
           "year": 2010,
-          "image": null,
+          "image": "4g-mobile-web.png",
+          "credit": {
+            "author": "David Ratledge",
+            "license": "CC BY 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Cellular_Telephone_Tower_-_Knoxville,_Tennessee_-_May_26,_2014.jpg"
+          },
           "name": {
             "fr": "Le déploiement de la 4G et du streaming"
           },
@@ -73,12 +100,23 @@
           "answer": 1,
           "text": {
             "fr": "Avec des débits dix fois supérieurs à la 3G, la 4G transforme l'Internet mobile. Les réseaux sociaux explosent, la vidéo en streaming devient la norme et l'économie des applications redessine nos modes de vie."
+          },
+          "femri": {
+            "fr": [
+              "Avec la 3G, charger une vidéo, c'était surtout regarder un petit cercle tourner. La 4G a mis ce cercle au chômage !",
+              "Le « G » veut simplement dire « génération ». La 4G est donc la quatrième, rien à voir avec des gigas ou des gâteaux."
+            ]
           }
         },
         {
           "id": "deep-learning",
           "year": 2012,
-          "image": null,
+          "image": "deep-learning.png",
+          "credit": {
+            "author": "Axd",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Lee-sedol-alphago-divine-move.jpg"
+          },
           "name": {
             "fr": "L'apprentissage profond (Deep Learning)"
           },
@@ -95,12 +133,23 @@
           "answer": 1,
           "text": {
             "fr": "Nourri par les milliards de données circulant sur Internet, AlexNet écrase la compétition ImageNet en 2012 en reconnaissant des objets sur des photos. C'est le point de départ de l'IA moderne : traduction, recommandation et reconnaissance vocale."
+          },
+          "femri": {
+            "fr": [
+              "AlexNet s'est entraîné sur deux cartes graphiques de jeu vidéo, installées dans une chambre d'étudiant. Les GPU ont trouvé bien mieux à faire que les explosions !",
+              "Son taux d'erreur était environ dix points sous celui du deuxième. En compétition, c'est comme finir un marathon pendant que les autres lacent encore leurs chaussures."
+            ]
           }
         },
         {
           "id": "cloud-iot",
           "year": 2014,
-          "image": null,
+          "image": "cloud-iot.png",
+          "credit": {
+            "author": "BalticServers.com",
+            "license": "CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+          },
           "name": {
             "fr": "Le Cloud et les objets connectés"
           },
@@ -117,6 +166,12 @@
           "answer": 1,
           "text": {
             "fr": "Au milieu des années 2010, le calcul et le stockage migrent massivement vers d'immenses centres de données. Montres, enceintes intelligentes et capteurs domestiques se connectent à ce « nuage », reliant le monde physique au réseau mondial."
+          },
+          "femri": {
+            "fr": [
+              "Le « nuage » n'a rien de vaporeux : ce sont des hangars géants remplis de serveurs, qu'on refroidit parfois avec l'eau d'un lac ou l'air glacé du Grand Nord.",
+              "Aujourd'hui, même certains frigos et brosses à dents sont connectés. Ta brosse à dents en sait peut-être plus sur toi que ton médecin !"
+            ]
           }
         }
       ]
@@ -132,7 +187,12 @@
         {
           "id": "reusable-rockets",
           "year": 2017,
-          "image": null,
+          "image": "reusable-rockets.png",
+          "credit": {
+            "author": "SpaceX",
+            "license": "CC0",
+            "url": "https://commons.wikimedia.org/wiki/File:Falcon_9_first_stage_landing_on_Droneship.jpg"
+          },
           "name": {
             "fr": "La banalisation des fusées réutilisables"
           },
@@ -149,12 +209,23 @@
           "answer": 0,
           "text": {
             "fr": "Après un premier atterrissage historique fin 2015, SpaceX fait revoler pour la première fois un premier étage déjà utilisé en 2017. La réutilisation devient la norme industrielle et ouvre la voie à des lancements hebdomadaires."
+          },
+          "femri": {
+            "fr": [
+              "Un premier étage qui revient se poser debout, c'est un peu comme lancer un crayon par-dessus un immeuble et le voir retomber droit sur sa gomme.",
+              "Avant, on jetait la fusée après chaque vol. Imagine prendre l'avion et voir l'avion partir à la casse à l'atterrissage !"
+            ]
           }
         },
         {
           "id": "black-hole",
           "year": 2019,
-          "image": null,
+          "image": "black-hole.png",
+          "credit": {
+            "author": "Event Horizon Telescope",
+            "license": "CC BY 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg"
+          },
           "name": {
             "fr": "La première image d'un trou noir"
           },
@@ -171,12 +242,23 @@
           "answer": 1,
           "text": {
             "fr": "En avril 2019, l'Event Horizon Telescope dévoile la première image d'un trou noir, au cœur de la galaxie M87, à 55 millions d’années-lumière. Des radiotélescopes répartis sur plusieurs continents ont observé ensemble, comme un œil virtuel de la taille de la Terre."
+          },
+          "femri": {
+            "fr": [
+              "Les données étaient si lourdes qu'Internet ne suffisait pas : on a transporté des centaines de disques durs en avion. Le plus gros colis de l'astronomie !",
+              "Ce trou noir pèse environ 6,5 milliards de fois la masse du Soleil. Même pas la peine de chercher une balance assez grande."
+            ]
           }
         },
         {
           "id": "perseverance-ingenuity",
           "year": 2021,
-          "image": null,
+          "image": "perseverance-ingenuity.png",
+          "credit": {
+            "author": "NASA/JPL-Caltech/ASU, Simeon Schmauß",
+            "license": "CC BY 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:NASA%27s_Ingenuity_helicopter_on_Mars_by_Perseverance_Mastcam-Z,_Sol_768_(53475637956).jpg"
+          },
           "name": {
             "fr": "Le premier vol sur une autre planète"
           },
@@ -193,12 +275,23 @@
           "answer": 1,
           "text": {
             "fr": "Arrivé sur Mars avec le rover Perseverance, le drone Ingenuity réussit en avril 2021 le premier vol motorisé et contrôlé dans l'atmosphère très ténue d'une autre planète, prouvant que l'exploration aérienne extraterrestre est possible."
+          },
+          "femri": {
+            "fr": [
+              "Ingenuity cachait un petit morceau de tissu du Flyer des frères Wright, le premier avion de 1903. Un clin d'œil de 118 ans !",
+              "Prévu pour 5 vols, il en a finalement réussi 72. Le stagiaire qui fait quatorze fois plus que prévu !"
+            ]
           }
         },
         {
           "id": "jwst",
           "year": 2021,
-          "image": null,
+          "image": "jwst.png",
+          "credit": {
+            "author": "NASA/MSFC, David Higginbotham",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:James_Webb_Primary_Mirror.jpg"
+          },
           "name": {
             "fr": "Le télescope spatial James Webb"
           },
@@ -215,12 +308,23 @@
           "answer": 1,
           "text": {
             "fr": "Lancé le 25 décembre 2021, James Webb observe l’Univers en infrarouge grâce à un miroir de 6,5 mètres. Loin de la Terre, à l’abri de la chaleur du Soleil, il photographie les premières galaxies et analyse l'atmosphère d'exoplanètes."
+          },
+          "femri": {
+            "fr": [
+              "Son miroir est recouvert d'une fine couche d'or. Il en contient à peine 48 grammes, de quoi faire une balle de golf, pas un trésor de pirate.",
+              "Son pare-soleil a la taille d'un court de tennis. D'un côté on cuit à plus de 80 °C, de l'autre on gèle vers -230 °C. Pas idéal pour un pique-nique."
+            ]
           }
         },
         {
           "id": "starship-catching",
           "year": 2024,
-          "image": null,
+          "image": "starship-catching.png",
+          "credit": {
+            "author": "Steve Jurvetson",
+            "license": "CC BY 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Starship_Booster_Return_on_Final_Approach_(54063904149).jpg"
+          },
           "name": {
             "fr": "Les lanceurs super-lourds réutilisables"
           },
@@ -237,6 +341,12 @@
           "answer": 0,
           "text": {
             "fr": "Avec le retour du propulseur Super Heavy directement sur son pas de tir, l'humanité franchit un cap vers des fusées géantes entièrement réutilisables, capables d'envoyer plus de 100 tonnes en orbite à moindre coût."
+          },
+          "femri": {
+            "fr": [
+              "La tour qui rattrape le propulseur est surnommée « Mechazilla », et ses bras « les baguettes ». Des baguettes qui attrapent un gratte-ciel de 70 mètres !",
+              "Le propulseur Super Heavy compte 33 moteurs. C'est un orchestre où tous les musiciens doivent jouer exactement en même temps."
+            ]
           }
         }
       ]
@@ -253,7 +363,12 @@
         {
           "id": "autonomous-agents",
           "year": 2027,
-          "image": null,
+          "image": "autonomous-agents.png",
+          "credit": {
+            "author": "Grendelkhan",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Waymo_self-driving_car_front_view.gk.jpg"
+          },
           "name": {
             "fr": "Les agents IA autonomes"
           },
@@ -270,12 +385,23 @@
           "answer": 0,
           "text": {
             "fr": "L'IA cesse d'être un simple outil de conversation : dotée de capacités de raisonnement et d'action, elle navigue sur le web, code, gère des projets et collabore avec d'autres IA pour accomplir des objectifs complets sous supervision humaine."
+          },
+          "femri": {
+            "fr": [
+              "Un chatbot te dit comment réserver un train. Un agent ouvre le site, compare les horaires et prend le billet. Il ne manque plus qu'il porte ta valise !",
+              "Le vrai défi, c'est la confiance : un agent doit savoir quand s'arrêter et demander l'avis d'un humain avant de cliquer sur « payer »."
+            ]
           }
         },
         {
           "id": "ai-researchers",
           "year": 2028,
-          "image": null,
+          "image": "ai-researchers.png",
+          "credit": {
+            "author": "NIAID",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Robot_arm_handles_an_assay_plate.jpg"
+          },
           "name": {
             "fr": "Les IA chercheuses et la science accélérée"
           },
@@ -292,12 +418,23 @@
           "answer": 0,
           "text": {
             "fr": "Couplées à des laboratoires robotisés, les IA conçoivent de nouvelles protéines, des matériaux supraconducteurs et des batteries révolutionnaires. Des décennies de recherche fondamentale sont compressées en quelques mois."
+          },
+          "femri": {
+            "fr": [
+              "En 2020, AlphaFold a prédit la forme de protéines qu'on cherchait à décoder depuis cinquante ans. L'IA chercheuse a commencé par un énorme puzzle en 3D !",
+              "Une IA peut proposer des milliers d'idées, mais c'est toujours le labo qui tranche. La nature n'accepte pas les réponses du genre « source : j'ai l'intuition »."
+            ]
           }
         },
         {
           "id": "humanoid-robotics",
           "year": 2030,
-          "image": null,
+          "image": "humanoid-robotics.png",
+          "credit": {
+            "author": "DARPA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Atlas_frontview_2013.jpg"
+          },
           "name": {
             "fr": "La robotique humanoïde généraliste"
           },
@@ -314,12 +451,23 @@
           "answer": 0,
           "text": {
             "fr": "Grâce à l'IA embarquée, les robots comprennent leur environnement, manipulent des objets fragiles et apprennent de nouvelles tâches par simple imitation. Ils investissent les usines, la logistique et l'aide à la personne."
+          },
+          "femri": {
+            "fr": [
+              "Plier une serviette a longtemps été un cauchemar pour les robots. Courir un marathon, ça va. Faire la lessive, c'est une autre histoire !",
+              "Pourquoi une forme humaine ? Parce que nos maisons, nos escaliers et nos poignées de porte sont faits pour nous. Le robot s'adapte au monde, pas l'inverse."
+            ]
           }
         },
         {
           "id": "ai-personalized-medicine",
           "year": 2032,
-          "image": null,
+          "image": "ai-personalized-medicine.png",
+          "credit": {
+            "author": "RPSkokie",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:DNBSEQ-G400.jpg"
+          },
           "name": {
             "fr": "La médecine prédictive pilotée par IA"
           },
@@ -336,12 +484,23 @@
           "answer": 0,
           "text": {
             "fr": "En croisant génome, imagerie et données biologiques en temps réel, l'IA modélise le corps de chaque patient et conçoit des vaccins ARN et des thérapies sur mesure contre le cancer et les maladies neurodégénératives."
+          },
+          "femri": {
+            "fr": [
+              "Un « jumeau numérique », c'est ta copie virtuelle sur qui on teste les traitements en premier. Il prend les risques, toi tu prends le bon médicament.",
+              "Le séquençage d'un génome humain coûtait des milliards en 2003, quelques centaines d'euros aujourd'hui. Une sacrée promo !"
+            ]
           }
         },
         {
           "id": "agi-neurosymbolic",
           "year": 2035,
-          "image": null,
+          "image": "agi-neurosymbolic.png",
+          "credit": {
+            "author": "Daderot",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Oak_Ridge_-_Kraken_(Cray_XT5).JPG"
+          },
           "name": {
             "fr": "Les systèmes cognitifs généraux"
           },
@@ -358,6 +517,12 @@
           "answer": 0,
           "text": {
             "fr": "En fusionnant réseaux de neurones, raisonnement logique et puces neuromorphiques ultra-sobres, l'IA atteint une intelligence générale fiable. Elle devient le copilote indispensable de l'humanité pour relever les défis climatiques et spatiaux."
+          },
+          "femri": {
+            "fr": [
+              "Ton cerveau tourne avec environ 20 watts, à peu près une petite ampoule. Les gros modèles d'IA actuels avalent l'énergie d'une ville. Le défi, c'est de jouer dans la même catégorie.",
+              "Neurosymbolique, c'est marier l'intuition des réseaux de neurones et la rigueur de la logique. Un peu comme un artiste qui saurait enfin faire ses comptes."
+            ]
           }
         }
       ]
@@ -374,7 +539,12 @@
         {
           "id": "moon-base",
           "year": 2036,
-          "image": null,
+          "image": "moon-base.png",
+          "credit": {
+            "author": "NASA/SAIC, Pat Rawlings",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Mooncolony.jpg"
+          },
           "name": {
             "fr": "La base lunaire permanente"
           },
@@ -391,12 +561,23 @@
           "answer": 1,
           "text": {
             "fr": "Après le retour des astronautes du programme Artemis, une base internationale permanente s'établit au pôle Sud lunaire. L'eau extraite du sol fournit oxygène et hydrogène liquide : la Lune devient une station-service spatiale."
+          },
+          "femri": {
+            "fr": [
+              "Au fond de certains cratères polaires, le Soleil ne brille jamais. Il y fait autour de -240 °C : le congélateur le plus fiable du système solaire.",
+              "Avec l'eau de la Lune, on fabrique de l'oxygène pour respirer et du carburant pour repartir. Faire le plein sans redescendre sur Terre, c'est le rêve de tout road trip spatial."
+            ]
           }
         },
         {
           "id": "mars-landing",
           "year": 2038,
-          "image": null,
+          "image": "mars-landing.png",
+          "credit": {
+            "author": "NASA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:This_illustration_of_Moon_to_Mars_infrastructure_shows_astronauts_living_and_working_on_the_surface_of_Mars_(Moon_to_Mars_Infrastructure).png"
+          },
           "name": {
             "fr": "Les premiers humains sur Mars"
           },
@@ -413,12 +594,23 @@
           "answer": 1,
           "text": {
             "fr": "Propulsé par des vaisseaux lourds assemblés en orbite, un premier équipage pose le pied sur la planète rouge. Avec jusqu'à vingt minutes de délai radio avec la Terre, ces pionniers inaugurent l'ère multiplanétaire de l'humanité."
+          },
+          "femri": {
+            "fr": [
+              "Sur Mars, la gravité ne vaut que 38 % de celle de la Terre. Tu sauterais presque trois fois plus haut, combinaison comprise !",
+              "Pour y aller au plus court, on attend que la Terre et Mars soient bien alignées, ce qui arrive environ tous les 26 mois. Rater le départ, c'est deux ans de retard !"
+            ]
           }
         },
         {
           "id": "asteroid-mining",
           "year": 2041,
-          "image": null,
+          "image": "asteroid-mining.png",
+          "credit": {
+            "author": "NASA/Goddard/University of Arizona",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:OSIRIS-REx_landing.jpg"
+          },
           "name": {
             "fr": "L'exploitation minière des astéroïdes"
           },
@@ -435,12 +627,23 @@
           "answer": 1,
           "text": {
             "fr": "Pilotées par des IA autonomes, des sondes de forage capturent et exploitent de petits astéroïdes riches en métaux. Ces matériaux servent directement à construire des infrastructures en orbite sans avoir à les arracher à la gravité terrestre."
+          },
+          "femri": {
+            "fr": [
+              "En 2020, la sonde OSIRIS-REx a « tapoté » l'astéroïde Bennu pour récupérer un échantillon. Le sol était si mou qu'elle s'y est presque enfoncée, comme dans une piscine à balles.",
+              "Certains astéroïdes métalliques, comme Psyché, contiendraient plus de métal que toute l'humanité n'en a jamais extrait. Il faudra juste prévoir un grand camion."
+            ]
           }
         },
         {
           "id": "nuclear-propulsion",
           "year": 2044,
-          "image": null,
+          "image": "nuclear-propulsion.png",
+          "credit": {
+            "author": "DARPA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:DRACO_spacecraft.jpg"
+          },
           "name": {
             "fr": "La propulsion nucléaire spatiale"
           },
@@ -457,12 +660,23 @@
           "answer": 0,
           "text": {
             "fr": "Les moteurs chimiques atteignent leurs limites. Grâce aux réacteurs nucléaires spatiaux compacts, les vaisseaux accélèrent plus longtemps et plus fort, ouvrant la route vers les lunes glacées de Jupiter et de Saturne."
+          },
+          "femri": {
+            "fr": [
+              "Un moteur nucléaire thermique chauffe de l'hydrogène dans un réacteur, puis le recrache à toute vitesse. Une bouilloire spatiale extrêmement pressée !",
+              "L'idée ne date pas d'hier : dès les années 1960, le programme américain NERVA testait déjà ces moteurs au sol. Il aura fallu de la patience."
+            ]
           }
         },
         {
           "id": "europa-enceladus-probes",
           "year": 2046,
-          "image": null,
+          "image": "europa-enceladus-probes.png",
+          "credit": {
+            "author": "NASA/JPL-Caltech",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Europa_Clipper_Artist%27s_Concept_(PIA26068).jpg"
+          },
           "name": {
             "fr": "L'exploration des océans sous-glaciaires"
           },
@@ -479,6 +693,12 @@
           "answer": 0,
           "text": {
             "fr": "Des robots cryobot forent la banquise d'Europe et déploient des sous-marins autonomes dans ses abysses extraterrestres. Quarante ans après le premier smartphone, l'humanité sonde les océans du système solaire externe."
+          },
+          "femri": {
+            "fr": [
+              "Encelade crache des geysers d'eau dans l'espace depuis son pôle Sud. La sonde Cassini les a même traversés pour goûter l'eau !",
+              "Sous ses kilomètres de glace, l'océan d'Europe contiendrait plus d'eau que tous les océans de la Terre réunis. Prévoir un très, très long tuba."
+            ]
           }
         }
       ]

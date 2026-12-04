@@ -7,7 +7,7 @@ type Props = {
   year: number
   /** Demande un changement d'année (et donc d'étage) via l'ascenseur. */
   onChangeYear: (year: number) => void
-  onWrongAnswer?: (invention: Invention) => void
+  onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
   onProductDetailsChange?: (open: boolean) => void
 }
@@ -15,7 +15,7 @@ type Props = {
 export default function MuseePage({
   year,
   onChangeYear,
-  onWrongAnswer,
+  onAnswer,
   onActiveInventionChange,
   onProductDetailsChange,
 }: Props) {
@@ -35,7 +35,7 @@ export default function MuseePage({
         key={floor.number}
         floor={floor}
         onChangeYear={onChangeYear}
-        onWrongAnswer={onWrongAnswer}
+        onAnswer={onAnswer}
         onActiveInventionChange={onActiveInventionChange}
         isLast={floor === FLOORS[FLOORS.length - 1]}
       />
