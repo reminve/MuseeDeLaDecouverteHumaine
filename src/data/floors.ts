@@ -32,6 +32,16 @@ type RawInvention = {
   femri?: Localized<string[]>
 }
 
+/** Question du défi de Femri, posée en fin d'étage (plus difficile que les quiz). */
+export type ChallengeQuestion = {
+  question: string
+  options: string[]
+  /** Index de la bonne réponse dans `options`. */
+  answer: number
+  /** Courte explication affichée après la réponse. */
+  explanation: string
+}
+
 type RawFloor = {
   number: number
   from: number
@@ -39,6 +49,8 @@ type RawFloor = {
   anticipation?: boolean
   title: Localized<string>
   inventions: RawInvention[]
+  /** Trois questions sur les découvertes de l'étage, pour le défi de fin d'étage. */
+  challenge?: Localized<ChallengeQuestion[]>
 }
 
 type RawData = {
@@ -70,6 +82,7 @@ export type Floor = {
   /** Étage d'anticipation : les dates et les faits sont imaginés. */
   anticipation?: boolean
   inventions: Invention[]
+  challenge: ChallengeQuestion[]
 }
 
 const raw = data as RawData
@@ -119,6 +132,7 @@ export const FLOORS: Floor[] = raw.floors.map((f) => ({
     text: pick(i.text, i.id),
     femri: i.femri ? pick(i.femri, i.id) : [],
   })),
+  challenge: f.challenge ? pick(f.challenge, `défi de l'étage ${f.number}`) : [],
 }))
 
 /** Année affichée : « vers 2030 » pour un étage d'anticipation. */

@@ -174,7 +174,44 @@
             ]
           }
         }
-      ]
+      ],
+      "challenge": {
+        "fr": [
+          {
+            "question": "En 2010, combien de bitcoins un programmeur a-t-il dépensés pour deux pizzas ?",
+            "options": [
+              "10",
+              "1 000",
+              "10 000",
+              "1 million"
+            ],
+            "answer": 2,
+            "explanation": "10 000 bitcoins : sans doute les pizzas les plus chères de l'histoire."
+          },
+          {
+            "question": "Sur quel matériel le réseau AlexNet s'est-il entraîné en 2012 ?",
+            "options": [
+              "Un supercalculateur national",
+              "Deux cartes graphiques de jeu vidéo",
+              "Un ordinateur quantique",
+              "Des milliers de smartphones"
+            ],
+            "answer": 1,
+            "explanation": "Deux cartes graphiques de jeu vidéo, dans une chambre d'étudiant."
+          },
+          {
+            "question": "Que manquait-il au tout premier iPhone de 2007 ?",
+            "options": [
+              "L'écran tactile",
+              "L'accès à Internet",
+              "L'appareil photo",
+              "L'App Store et le copier-coller"
+            ],
+            "answer": 3,
+            "explanation": "L'App Store et le copier-coller sont arrivés après."
+          }
+        ]
+      }
     },
     {
       "number": 2,
@@ -349,7 +386,44 @@
             ]
           }
         }
-      ]
+      ],
+      "challenge": {
+        "fr": [
+          {
+            "question": "Prévu pour 5 vols, combien Ingenuity en a-t-il réussi sur Mars ?",
+            "options": [
+              "12",
+              "33",
+              "72",
+              "150"
+            ],
+            "answer": 2,
+            "explanation": "72 vols, quatorze fois plus que prévu."
+          },
+          {
+            "question": "Comment les données de la première image d'un trou noir ont-elles été rassemblées ?",
+            "options": [
+              "En transportant des centaines de disques durs en avion",
+              "Par satellite",
+              "Par Internet",
+              "Par câble sous-marin"
+            ],
+            "answer": 0,
+            "explanation": "Trop lourdes pour Internet : les disques durs ont pris l'avion."
+          },
+          {
+            "question": "Combien de moteurs compte le propulseur Super Heavy du Starship ?",
+            "options": [
+              "21",
+              "33",
+              "9",
+              "42"
+            ],
+            "answer": 1,
+            "explanation": "33 moteurs qui doivent fonctionner exactement ensemble."
+          }
+        ]
+      }
     },
     {
       "number": 3,
@@ -525,7 +599,44 @@
             ]
           }
         }
-      ]
+      ],
+      "challenge": {
+        "fr": [
+          {
+            "question": "Quel programme a prédit dès 2020 la forme de protéines étudiées depuis cinquante ans ?",
+            "options": [
+              "Deep Blue",
+              "Watson",
+              "AlexNet",
+              "AlphaFold"
+            ],
+            "answer": 3,
+            "explanation": "AlphaFold, le premier grand succès des IA chercheuses."
+          },
+          {
+            "question": "Quelle puissance consomme environ un cerveau humain ?",
+            "options": [
+              "2 watts",
+              "20 watts",
+              "200 watts",
+              "2 000 watts"
+            ],
+            "answer": 1,
+            "explanation": "Environ 20 watts, l'équivalent d'une petite ampoule."
+          },
+          {
+            "question": "Pourquoi donner une forme humaine aux robots généralistes ?",
+            "options": [
+              "Nos maisons, escaliers et poignées de porte sont faits pour des humains",
+              "C'est la forme qui consomme le moins d'énergie",
+              "Pour qu'ils puissent porter nos vêtements",
+              "Pour rassurer les enfants"
+            ],
+            "answer": 0,
+            "explanation": "Le robot s'adapte au monde, pas l'inverse."
+          }
+        ]
+      }
     },
     {
       "number": 4,
@@ -701,7 +812,44 @@
             ]
           }
         }
-      ]
+      ],
+      "challenge": {
+        "fr": [
+          {
+            "question": "Environ tous les combien la Terre et Mars sont-elles bien placées pour un départ ?",
+            "options": [
+              "Tous les 6 mois",
+              "Tous les 5 ans",
+              "Environ tous les 26 mois",
+              "Tous les 11 ans"
+            ],
+            "answer": 2,
+            "explanation": "Environ tous les 26 mois : rater le départ, c'est deux ans de retard."
+          },
+          {
+            "question": "Quel programme testait déjà des moteurs nucléaires thermiques au sol dans les années 1960 ?",
+            "options": [
+              "Apollo",
+              "Mercury",
+              "Artemis",
+              "NERVA"
+            ],
+            "answer": 3,
+            "explanation": "Le programme américain NERVA."
+          },
+          {
+            "question": "Quelle sonde a traversé les geysers d'Encelade pour en analyser l'eau ?",
+            "options": [
+              "Cassini",
+              "Voyager 2",
+              "Juno",
+              "New Horizons"
+            ],
+            "answer": 0,
+            "explanation": "La sonde Cassini, qui a « goûté » les geysers."
+          }
+        ]
+      }
     }
   ]
 }

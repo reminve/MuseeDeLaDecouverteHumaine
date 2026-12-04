@@ -1,4 +1,5 @@
 import FloorGallery from '../components/museum/FloorGallery'
+import type { ZeroEvent } from '../game/score'
 import { FLOORS, getFloor, type Invention } from '../data/floors'
 import DecathlonPage from './DecathlonPage'
 
@@ -10,6 +11,8 @@ type Props = {
   onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
   onProductDetailsChange?: (open: boolean) => void
+  onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
+  onChallengeFinish?: (total: number, points: number) => void
 }
 
 export default function MuseePage({
@@ -18,6 +21,8 @@ export default function MuseePage({
   onAnswer,
   onActiveInventionChange,
   onProductDetailsChange,
+  onChallengeResult,
+  onChallengeFinish,
 }: Props) {
   if (year === 2026) {
     return (
@@ -37,6 +42,8 @@ export default function MuseePage({
         onChangeYear={onChangeYear}
         onAnswer={onAnswer}
         onActiveInventionChange={onActiveInventionChange}
+        onChallengeResult={onChallengeResult}
+        onChallengeFinish={onChallengeFinish}
         isLast={floor === FLOORS[FLOORS.length - 1]}
       />
     )

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { getScore, rankFor } from '../game/score'
 import './Nuclear404Page.css'
 
 interface Particle {
@@ -36,6 +37,9 @@ export default function Nuclear404Page() {
   const [broken, setBroken] = useState<Set<string>>(() => new Set())
   const brokenRef = useRef<Set<string>>(new Set())
   const [won, setWon] = useState(false)
+  // Score de la visite, lu à l'arrivée sur l'étage mystère.
+  const [points] = useState(() => getScore().points)
+  const { rank, next } = rankFor(points)
 
   useEffect(() => {
     if (won) {
@@ -685,6 +689,17 @@ export default function Nuclear404Page() {
               auras passé un aussi bon moment en y jouant que nous en la concevant ^^ <br />
               Il est maintenant temps pour nous d'aller dormir, bonne nuit !
             </p>
+            <div className={`nuke-rank nuke-rank--${rank.id}`}>
+              <span className="nuke-rank__medal" aria-hidden="true" />
+              <p className="nuke-rank__text">
+                Score final : {points} points · rang <strong>{rank.label}</strong>
+                <span className="nuke-rank__next">
+                  {next
+                    ? `Encore ${next.min - points} points pour le rang ${next.label}.`
+                    : 'Le rang le plus haut du musée !'}
+                </span>
+              </p>
+            </div>
             <p className="nuke-end__author">L'équipe RFC9110 - Yanis, Matthieu et Rémi</p>
             <button
               type="button"
