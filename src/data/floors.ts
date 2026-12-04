@@ -8,11 +8,20 @@ import data from './discoveries.json'
 /** Texte traduit : une entrée par code de langue (« fr », « en »…). */
 type Localized<T> = Record<string, T>
 
+/** Crédit de l'illustration (obligatoire pour les licences CC BY / CC BY-SA). */
+export type Credit = {
+  author: string
+  license: string
+  /** Page de la source (ex. Wikimedia Commons). */
+  url: string
+}
+
 type RawInvention = {
   id: string
   year: number
   /** Nom de fichier dans `src/assets/discoveries/`, ou null pour le placeholder. */
   image: string | null
+  credit?: Credit
   name: Localized<string>
   question: Localized<string>
   options: Localized<string[]>
@@ -41,6 +50,7 @@ export type Invention = {
   name: string
   /** URL de l'illustration ; absente = placeholder. */
   image?: string
+  credit?: Credit
   question: string
   options: string[]
   answer: number
@@ -97,6 +107,7 @@ export const FLOORS: Floor[] = raw.floors.map((f) => ({
     id: i.id,
     year: i.year,
     image: resolveImage(i.image, i.id),
+    credit: i.credit,
     name: pick(i.name, i.id),
     question: pick(i.question, i.id),
     options: pick(i.options, i.id),

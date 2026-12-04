@@ -79,6 +79,15 @@ export default function QuizDialog({
               : `Pas tout à fait : la bonne réponse était « ${invention.options[invention.answer]} ».`}
           </p>
           <p className="dialog__text">{invention.text}</p>
+          {invention.credit && (
+            <p className="dialog__credit">
+              Image :{' '}
+              <a href={invention.credit.url} target="_blank" rel="noreferrer">
+                {invention.credit.author}
+              </a>
+              , {invention.credit.license}
+            </p>
+          )}
           <button
             ref={doneButtonRef}
             type="button"

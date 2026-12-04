@@ -12,7 +12,12 @@
         {
           "id": "smartphone",
           "year": 2007,
-          "image": null,
+          "image": "smartphone.png",
+          "credit": {
+            "author": "Carl Berkeley",
+            "license": "CC BY-SA 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:IPhone_First_Generation_(cropped).jpg"
+          },
           "name": {
             "fr": "Le smartphone tactile"
           },
@@ -34,7 +39,12 @@
         {
           "id": "bitcoin-blockchain",
           "year": 2009,
-          "image": null,
+          "image": "bitcoin-blockchain.png",
+          "credit": {
+            "author": "Isokivi",
+            "license": "CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Bitcoin_%22challenge_coin%22.jpg"
+          },
           "name": {
             "fr": "La blockchain et le Bitcoin"
           },
@@ -56,7 +66,12 @@
         {
           "id": "4g-mobile-web",
           "year": 2010,
-          "image": null,
+          "image": "4g-mobile-web.png",
+          "credit": {
+            "author": "David Ratledge",
+            "license": "CC BY 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Cellular_Telephone_Tower_-_Knoxville,_Tennessee_-_May_26,_2014.jpg"
+          },
           "name": {
             "fr": "Le déploiement de la 4G et du streaming"
           },
@@ -78,7 +93,12 @@
         {
           "id": "deep-learning",
           "year": 2012,
-          "image": null,
+          "image": "deep-learning.png",
+          "credit": {
+            "author": "Axd",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Lee-sedol-alphago-divine-move.jpg"
+          },
           "name": {
             "fr": "L'apprentissage profond (Deep Learning)"
           },
@@ -100,7 +120,12 @@
         {
           "id": "cloud-iot",
           "year": 2014,
-          "image": null,
+          "image": "cloud-iot.png",
+          "credit": {
+            "author": "BalticServers.com",
+            "license": "CC BY-SA 3.0",
+            "url": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+          },
           "name": {
             "fr": "Le Cloud et les objets connectés"
           },
@@ -132,7 +157,12 @@
         {
           "id": "reusable-rockets",
           "year": 2017,
-          "image": null,
+          "image": "reusable-rockets.png",
+          "credit": {
+            "author": "SpaceX",
+            "license": "CC0",
+            "url": "https://commons.wikimedia.org/wiki/File:Falcon_9_first_stage_landing_on_Droneship.jpg"
+          },
           "name": {
             "fr": "La banalisation des fusées réutilisables"
           },
@@ -154,7 +184,12 @@
         {
           "id": "black-hole",
           "year": 2019,
-          "image": null,
+          "image": "black-hole.png",
+          "credit": {
+            "author": "Event Horizon Telescope",
+            "license": "CC BY 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg"
+          },
           "name": {
             "fr": "La première image d'un trou noir"
           },
@@ -176,7 +211,12 @@
         {
           "id": "perseverance-ingenuity",
           "year": 2021,
-          "image": null,
+          "image": "perseverance-ingenuity.png",
+          "credit": {
+            "author": "NASA/JPL-Caltech/ASU, Simeon Schmauß",
+            "license": "CC BY 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:NASA%27s_Ingenuity_helicopter_on_Mars_by_Perseverance_Mastcam-Z,_Sol_768_(53475637956).jpg"
+          },
           "name": {
             "fr": "Le premier vol sur une autre planète"
           },
@@ -198,7 +238,12 @@
         {
           "id": "jwst",
           "year": 2021,
-          "image": null,
+          "image": "jwst.png",
+          "credit": {
+            "author": "NASA/MSFC, David Higginbotham",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:James_Webb_Primary_Mirror.jpg"
+          },
           "name": {
             "fr": "Le télescope spatial James Webb"
           },
@@ -220,7 +265,12 @@
         {
           "id": "starship-catching",
           "year": 2024,
-          "image": null,
+          "image": "starship-catching.png",
+          "credit": {
+            "author": "Steve Jurvetson",
+            "license": "CC BY 2.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Starship_Booster_Return_on_Final_Approach_(54063904149).jpg"
+          },
           "name": {
             "fr": "Les lanceurs super-lourds réutilisables"
           },
@@ -253,7 +303,12 @@
         {
           "id": "autonomous-agents",
           "year": 2026,
-          "image": null,
+          "image": "autonomous-agents.png",
+          "credit": {
+            "author": "Grendelkhan",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:Waymo_self-driving_car_front_view.gk.jpg"
+          },
           "name": {
             "fr": "Les agents IA autonomes"
           },
@@ -275,7 +330,12 @@
         {
           "id": "ai-researchers",
           "year": 2028,
-          "image": null,
+          "image": "ai-researchers.png",
+          "credit": {
+            "author": "NIAID",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Robot_arm_handles_an_assay_plate.jpg"
+          },
           "name": {
             "fr": "Les IA chercheuses et la science accélérée"
           },
@@ -297,7 +357,12 @@
         {
           "id": "humanoid-robotics",
           "year": 2030,
-          "image": null,
+          "image": "humanoid-robotics.png",
+          "credit": {
+            "author": "DARPA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Atlas_frontview_2013.jpg"
+          },
           "name": {
             "fr": "La robotique humanoïde généraliste"
           },
@@ -319,7 +384,12 @@
         {
           "id": "ai-personalized-medicine",
           "year": 2032,
-          "image": null,
+          "image": "ai-personalized-medicine.png",
+          "credit": {
+            "author": "RPSkokie",
+            "license": "CC BY-SA 4.0",
+            "url": "https://commons.wikimedia.org/wiki/File:DNBSEQ-G400.jpg"
+          },
           "name": {
             "fr": "La médecine prédictive pilotée par IA"
           },
@@ -341,7 +411,12 @@
         {
           "id": "agi-neurosymbolic",
           "year": 2035,
-          "image": null,
+          "image": "agi-neurosymbolic.png",
+          "credit": {
+            "author": "Daderot",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Oak_Ridge_-_Kraken_(Cray_XT5).JPG"
+          },
           "name": {
             "fr": "Les systèmes cognitifs généraux"
           },
@@ -374,7 +449,12 @@
         {
           "id": "moon-base",
           "year": 2036,
-          "image": null,
+          "image": "moon-base.png",
+          "credit": {
+            "author": "NASA/SAIC, Pat Rawlings",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Mooncolony.jpg"
+          },
           "name": {
             "fr": "La base lunaire permanente"
           },
@@ -396,7 +476,12 @@
         {
           "id": "mars-landing",
           "year": 2038,
-          "image": null,
+          "image": "mars-landing.png",
+          "credit": {
+            "author": "NASA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:This_illustration_of_Moon_to_Mars_infrastructure_shows_astronauts_living_and_working_on_the_surface_of_Mars_(Moon_to_Mars_Infrastructure).png"
+          },
           "name": {
             "fr": "Les premiers humains sur Mars"
           },
@@ -418,7 +503,12 @@
         {
           "id": "asteroid-mining",
           "year": 2041,
-          "image": null,
+          "image": "asteroid-mining.png",
+          "credit": {
+            "author": "NASA/Goddard/University of Arizona",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:OSIRIS-REx_landing.jpg"
+          },
           "name": {
             "fr": "L'exploitation minière des astéroïdes"
           },
@@ -440,7 +530,12 @@
         {
           "id": "nuclear-propulsion",
           "year": 2044,
-          "image": null,
+          "image": "nuclear-propulsion.png",
+          "credit": {
+            "author": "DARPA",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:DRACO_spacecraft.jpg"
+          },
           "name": {
             "fr": "La propulsion nucléaire spatiale"
           },
@@ -462,7 +557,12 @@
         {
           "id": "europa-enceladus-probes",
           "year": 2046,
-          "image": null,
+          "image": "europa-enceladus-probes.png",
+          "credit": {
+            "author": "NASA/JPL-Caltech",
+            "license": "Public domain",
+            "url": "https://commons.wikimedia.org/wiki/File:Europa_Clipper_Artist%27s_Concept_(PIA26068).jpg"
+          },
           "name": {
             "fr": "L'exploration des océans sous-glaciaires"
           },
