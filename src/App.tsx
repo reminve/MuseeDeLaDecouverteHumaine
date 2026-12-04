@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LithaCoffeeComponent } from './components/litha-coffee/react'
+import { LithaCoffeeComponent } from 'litha-coffee-component/react'
 import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
 import {
@@ -13,6 +13,7 @@ import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
 import { getFloor, type Invention } from './data/floors'
 import MuseePage from './pages/MuseePage'
+import DemoCafePage from './pages/DemoCafePage'
 import Nuclear404Page from './pages/Nuclear404Page'
 import femri1 from '../femri1.png'
 import femri2 from '../femri2.png'
@@ -193,8 +194,11 @@ function usePath() {
 
 function App() {
   const { path, navigate } = usePath()
-  const startsDirectlyOnMuseum = path === '/musee'
-  const startsOnNotFound = path !== '/' && path !== '/musee'
+  const normalizedPath = path.replace(/\/+$/, '') || '/'
+  const startsDirectlyOnMuseum = normalizedPath === '/musee'
+  const startsOnDemoCafe = normalizedPath === '/democafe'
+  const startsOnNotFound =
+    normalizedPath !== '/' && !startsDirectlyOnMuseum && !startsOnDemoCafe
 
   const [phase, setPhase] = useState<Phase>(
     startsDirectlyOnMuseum || startsOnNotFound ? 'museum' : 'chat',
@@ -520,11 +524,16 @@ function App() {
     showGuideLine(line.message, line.avatars)
   }, [showGuideLine, year])
 
-  const isMuseum = path === '/musee'
-  const isNotFound = path !== '/' && path !== '/musee'
+  const isDemoCafe = normalizedPath === '/democafe'
+  const isMuseum = normalizedPath === '/musee'
+  const isNotFound = normalizedPath !== '/' && !isMuseum && !isDemoCafe
   const isInteractive = roulettePhase === 'interactive'
 
   useEffect(() => {
+    if (isDemoCafe) {
+      document.title = 'Démo Café — litha-coffee-component'
+      return
+    }
     if (isNotFound) {
       document.title = '404 — Étage introuvable | Musée de la Découverte Humaine'
       return
@@ -537,7 +546,7 @@ function App() {
       return
     }
     document.title = 'Nuitudiants AI'
-  }, [isMuseum, isNotFound, pageYear])
+  }, [isDemoCafe, isMuseum, isNotFound, pageYear])
 
   const handleReturnToMuseum = useCallback(() => {
     clearTimers()
@@ -638,7 +647,8 @@ function App() {
     }
   }, [isFemriIdleEnabled, showGuideLine])
 
-  const showRoulette = !(isMuseum && isInteractive && getFloor(pageYear) !== null)
+  const showRoulette =
+    !isDemoCafe && !(isMuseum && isInteractive && getFloor(pageYear) !== null)
   const isIntroSequence =
     roulettePhase === 'intro' ||
     roulettePhase === 'to-2026' ||
@@ -652,13 +662,15 @@ function App() {
         ? SPIN_TO_2006_MS
         : undefined
 
-  const isFemriVisible = phase === 'elevator-closing' || isMuseum
+  const isFemriVisible = !isDemoCafe && (phase === 'elevator-closing' || isMuseum)
   const isFemriPanicking =
     year === FINAL_SCROLL_YEAR && roulettePhase === 'floor-transition'
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
-  if (isNotFound) {
+  if (isDemoCafe) {
+    pageContent = <DemoCafePage onReturnToMuseum={handleReturnToMuseum} />
+  } else if (isNotFound) {
     pageContent = <Nuclear404Page onReturnToMuseum={handleReturnToMuseum} />
   } else if (isMuseum) {
     pageContent = (
@@ -693,14 +705,16 @@ function App() {
   return (
     <>
       {pageContent}
-      <div className={elevatorExploding ? 'elevator-shell--exploding' : undefined}>
-        <LithaCoffeeComponent
-          isLoading={elevatorLoading}
-          progress={elevatorProgress}
-          label={String(liveYear)}
-          onComplete={handleElevatorComplete}
-        />
-      </div>
+      {!isDemoCafe && (
+        <div className={elevatorExploding ? 'elevator-shell--exploding' : undefined}>
+          <LithaCoffeeComponent
+            isLoading={elevatorLoading}
+            progress={elevatorProgress}
+            label={String(liveYear)}
+            onComplete={handleElevatorComplete}
+          />
+        </div>
+      )}
       {showRoulette && (
         <aside className="roulette-overlay" aria-label="Horodatage chronologique">
           <YearRoulette
