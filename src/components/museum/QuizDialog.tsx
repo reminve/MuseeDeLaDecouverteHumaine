@@ -1,7 +1,9 @@
-import type { Invention } from '../../data/floors'
+import { formatYear, type Invention } from '../../data/floors'
 
 type Props = {
   invention: Invention
+  /** Étage d'anticipation : année affichée « vers … ». */
+  anticipation?: boolean
   /** Réponse déjà donnée (index), ou undefined. */
   chosen: number | undefined
   onAnswer: (index: number) => void
@@ -9,7 +11,7 @@ type Props = {
 }
 
 /** Carte de question, puis réponse et présentation de l'invention. */
-export default function QuizDialog({ invention, chosen, onAnswer, onClose }: Props) {
+export default function QuizDialog({ invention, anticipation, chosen, onAnswer, onClose }: Props) {
   const answered = chosen !== undefined
   const correct = chosen === invention.answer
 
@@ -17,7 +19,7 @@ export default function QuizDialog({ invention, chosen, onAnswer, onClose }: Pro
     <div className="dialog" role="dialog" aria-label={invention.name}>
       <header className="dialog__header">
         <div>
-          <p className="dialog__year">{invention.year}</p>
+          <p className="dialog__year">{formatYear(invention.year, anticipation)}</p>
           <h2 className="dialog__name">{invention.name}</h2>
         </div>
         <button type="button" className="dialog__close" onClick={onClose} aria-label="Fermer">

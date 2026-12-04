@@ -17,7 +17,14 @@ export type Floor = {
   from: number
   to: number
   title: string
+  /** Étage d'anticipation : les dates et les faits sont imaginés. */
+  anticipation?: boolean
   inventions: Invention[]
+}
+
+/** Année affichée : « vers 2030 » pour un étage d'anticipation. */
+export function formatYear(year: number, anticipation?: boolean): string {
+  return anticipation ? `vers ${year}` : String(year)
 }
 
 export const FLOOR_1: Floor = {
@@ -172,8 +179,81 @@ export const FLOOR_2: Floor = {
   ],
 }
 
+export const FLOOR_3: Floor = {
+  number: 3,
+  from: 2026,
+  to: 2035,
+  title: 'La transition',
+  anticipation: true,
+  inventions: [
+    {
+      id: 'ai-researchers',
+      year: 2027,
+      name: 'Les IA chercheuses',
+      question: "Quel est le principal atout d'une IA chercheuse ?",
+      options: [
+        'Tester des millions d’hypothèses bien plus vite qu’un humain',
+        'Remplacer complètement les laboratoires',
+        'Prédire l’avenir avec certitude',
+      ],
+      answer: 0,
+      text:
+        "Les IA proposent de nouvelles molécules et de nouveaux matériaux, que des laboratoires robotisés testent jour et nuit. " +
+        "Des découvertes qui demandaient des décennies prennent quelques mois, et les chercheurs se concentrent sur les bonnes questions.",
+    },
+    {
+      id: 'moon-base',
+      year: 2029,
+      name: 'La base lunaire permanente',
+      question: 'Comment s’appelle le programme de la NASA qui ramène des humains sur la Lune ?',
+      options: ['Apollo', 'Artemis', 'Gemini'],
+      answer: 1,
+      text:
+        'Après les premiers pas du programme Artemis, une base habitée en permanence s’installe près du pôle Sud lunaire. ' +
+        "La glace d'eau cachée dans ses cratères fournit de l'eau, de l'oxygène et du carburant : la Lune devient une escale.",
+    },
+    {
+      id: 'quantum-computer',
+      year: 2030,
+      name: "L'ordinateur quantique fiable",
+      question: "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
+      options: ['Le pixel', "L'octet", 'Le qubit'],
+      answer: 2,
+      text:
+        'En apprenant à corriger leurs propres erreurs, les ordinateurs quantiques deviennent enfin fiables. ' +
+        "Ils simulent des molécules entières, ce qui accélère l'invention de médicaments, de batteries et d'engrais plus propres.",
+    },
+    {
+      id: 'cancer-vaccine',
+      year: 2031,
+      name: 'Les vaccins personnalisés contre le cancer',
+      question: 'Pourquoi parle-t-on de vaccin « personnalisé » contre le cancer ?',
+      options: [
+        'Il est conçu à partir des mutations de la tumeur de chaque patient',
+        'Il est choisi selon le groupe sanguin',
+        'Il se prend en sirop, à la maison',
+      ],
+      answer: 0,
+      text:
+        "Héritiers des vaccins à ARN messager de l'étage précédent, ces vaccins sont fabriqués sur mesure en quelques semaines. " +
+        'Ils apprennent au système immunitaire à reconnaître la tumeur du patient, et à elle seule.',
+    },
+    {
+      id: 'fusion-grid',
+      year: 2034,
+      name: 'La fusion sur le réseau',
+      question: 'Quel combustible utilisent la plupart des réacteurs à fusion en projet ?',
+      options: ['De l’uranium', 'Du charbon', 'Deux formes d’hydrogène : le deutérium et le tritium'],
+      answer: 2,
+      text:
+        "Douze ans après le premier gain net de 2022, un réacteur pilote envoie ses premiers kilowattheures sur le réseau électrique. " +
+        'Une électricité sans CO₂ et sans déchets à vie longue : la grande transition énergétique est lancée.',
+    },
+  ],
+}
+
 /** Étages construits, dans l'ordre. */
-export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2]
+export const FLOORS: Floor[] = [FLOOR_1, FLOOR_2, FLOOR_3]
 
 /** Étage correspondant à une année, ou null s'il n'est pas encore construit. */
 export function getFloor(year: number): Floor | null {

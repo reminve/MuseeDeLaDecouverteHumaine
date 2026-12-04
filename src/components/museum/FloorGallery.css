@@ -85,6 +85,11 @@
   margin: 6px 0 0;
   font-size: 28px;
 }
+.floor__note {
+  margin: 14px 0 0;
+  font-size: 20px;
+  color: var(--accent, var(--base));
+}
 .floor__hint {
   margin: 18px 0 0;
   font-size: 20px;
@@ -520,4 +525,146 @@
 }
 .floor--n2 .window__sill {
   display: none;
+}
+
+/* =====================================================================
+   Étage 3 (2026 – 2035) : « La transition » — anticipation
+   Futur optimiste, solaire : mur blanc chaud à rayures horizontales
+   moutarde, soubassement bleu canard, cadres aux coins crantés,
+   baies panoramiques sur la Lune, bancs plantés.
+   ===================================================================== */
+.floor--n3 {
+  --wall: #fbf6ec;
+  --stripe: #f1d99a;
+  --base: #1f5f5b;
+  --frame: #1f5f5b;
+  --accent: #d99a1e;
+  --night: #16324f;
+  --wallpaper: repeating-linear-gradient(
+    to bottom,
+    var(--wall) 0 56px,
+    var(--stripe) 56px 72px
+  );
+}
+
+.floor--n3 .floor__kicker {
+  color: var(--accent);
+}
+.floor--n3 .timeline__marker {
+  border-top-color: var(--accent);
+}
+
+/* Cadres : coins crantés « pixel », passe-partout crème */
+.floor--n3 .exhibit__frame {
+  --notch: 14px;
+  border-width: 10px;
+  background: #fffaf0;
+  clip-path: polygon(
+    var(--notch) 0, calc(100% - var(--notch)) 0, 100% var(--notch),
+    100% calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+    var(--notch) 100%, 0 calc(100% - var(--notch)), 0 var(--notch)
+  );
+}
+.floor--n3 .exhibit__placeholder {
+  background: #efe5cf;
+  color: #9a8a66;
+}
+
+/* Cartels inversés : fond bleu canard, texte clair */
+.floor--n3 .exhibit__label {
+  background: var(--base);
+  color: #fff;
+}
+.floor--n3 .exhibit__year {
+  color: var(--stripe);
+}
+.floor--n3 .exhibit__seen {
+  color: var(--stripe);
+}
+
+/* Bancs en bois clair, avec une plante en pot */
+.floor--n3 .bench__seat {
+  background: #c89b5e;
+}
+.floor--n3 .bench__leg {
+  background: var(--base);
+}
+.floor--n3 .bench::before,
+.floor--n3 .bench::after {
+  content: '';
+  position: absolute;
+  right: 18px;
+}
+.floor--n3 .bench::before {
+  /* pot */
+  bottom: 30px;
+  width: 28px;
+  height: 22px;
+  background: #b5563a;
+}
+.floor--n3 .bench::after {
+  /* feuillage, en octogone « pixel » */
+  bottom: 50px;
+  right: 8px;
+  width: 48px;
+  height: 40px;
+  background: #4c9a5a;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+/* Baies panoramiques : ciel de nuit, la Lune en grand, deux meneaux */
+.floor--n3 .bay {
+  width: 300px;
+}
+.floor--n3 .window {
+  position: relative;
+  display: block;
+  width: 240px;
+  height: 150px;
+  overflow: hidden;
+}
+.floor--n3 .window__pane {
+  display: none;
+}
+.floor--n3 .window__pane:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-position: 12% 25%, 45% 70%, 88% 82%;
+}
+.floor--n3 .window__planet {
+  display: block;
+  position: absolute;
+  top: 22px;
+  right: 34px;
+  width: 64px;
+  height: 64px;
+  background: #f2e6c4;
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+/* Meneaux par-dessus le ciel et la Lune */
+.floor--n3 .window::before,
+.floor--n3 .window::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  z-index: 1;
+  width: 8px;
+  background: #fff;
+}
+.floor--n3 .window::before {
+  left: calc(33% + 2px);
+}
+.floor--n3 .window::after {
+  left: calc(66% - 2px);
+}
+.floor--n3 .window__sill {
+  width: 264px;
+  background: var(--base);
+}
+/* Le cadre cranté coupe tout ce qui dépasse : focus clavier dessiné à l'intérieur. */
+.floor--n3 .exhibit__frame:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -22px;
 }

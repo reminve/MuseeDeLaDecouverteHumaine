@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { Floor, Invention } from '../../data/floors'
+import { formatYear, type Floor, type Invention } from '../../data/floors'
 import FloorTimeline from './FloorTimeline'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
@@ -226,11 +226,17 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
         >
           <section className="floor__entrance">
             <div className="floor__intro">
-              <p className="floor__kicker">Étage {floor.number}</p>
+              <p className="floor__kicker">
+                Étage {floor.number}
+                {floor.anticipation && ' · Anticipation'}
+              </p>
               <h1 className="floor__years">
                 {floor.from} – {floor.to}
               </h1>
               <p className="floor__title">{floor.title}</p>
+              {floor.anticipation && (
+                <p className="floor__note">À partir d'ici, l'histoire est imaginée.</p>
+              )}
               <p className="floor__hint">Faites défiler pour visiter l'étage →</p>
             </div>
           </section>
@@ -241,6 +247,7 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
                 invention={inv}
                 active={inv.id === activeId}
                 answered={answers[inv.id] !== undefined}
+                anticipation={floor.anticipation}
                 withBench={i % 2 === 0}
                 onOpen={(frame, fromHover) => open(inv.id, frame, fromHover)}
               />
@@ -274,6 +281,7 @@ export default function FloorGallery({ floor, onChangeYear }: Props) {
         <QuizDialog
           key={active.id}
           invention={active}
+          anticipation={floor.anticipation}
           chosen={answers[active.id]}
           onAnswer={(i) => setAnswers((prev) => ({ ...prev, [active.id]: i }))}
           onClose={close}
@@ -287,18 +295,19 @@ type ExhibitProps = {
   invention: Invention
   active: boolean
   answered: boolean
+  anticipation?: boolean
   withBench: boolean
   onOpen: (frame: HTMLElement, fromHover: boolean) => void
 }
 
-function Exhibit({ invention, active, answered, withBench, onOpen }: ExhibitProps) {
+function Exhibit({ invention, active, answered, anticipation, withBench, onOpen }: ExhibitProps) {
   return (
     <section className={`exhibit${active ? ' exhibit--active' : ''}`} data-year={invention.year}>
       <button
         type="button"
         className="exhibit__frame"
         onClick={(e) => onOpen(e.currentTarget, false)}
-        aria-label={`${invention.name}, ${invention.year} : ouvrir la question`}
+        aria-label={`${invention.name}, ${formatYear(invention.year, anticipation)} : ouvrir la question`}
       >
         <span className="exhibit__mat">
           <span className="exhibit__picture">
@@ -321,7 +330,7 @@ function Exhibit({ invention, active, answered, withBench, onOpen }: ExhibitProp
       </button>
       <div className="exhibit__label">
         <span className="exhibit__name">{invention.name}</span>
-        <span className="exhibit__year">{invention.year}</span>
+        <span className="exhibit__year">{formatYear(invention.year, anticipation)}</span>
         {answered && <span className="exhibit__seen">Découvert</span>}
       </div>
       {withBench && (
