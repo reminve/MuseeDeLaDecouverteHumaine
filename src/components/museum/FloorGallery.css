@@ -219,6 +219,15 @@
 .exhibit--nuit-info .exhibit__image {
   object-fit: contain;
   background: #0d1d30;
+  /* Bords du logo floutés : son fond carré se fond dans le cadre au lieu de former une boîte. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 11%, #000 89%, transparent),
+    linear-gradient(to bottom, transparent, #000 11%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 11%, #000 89%, transparent),
+    linear-gradient(to bottom, transparent, #000 11%, #000 95%, transparent);
+  mask-composite: intersect;
 }
 
 .exhibit--nuit-info .exhibit__label {
