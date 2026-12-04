@@ -132,7 +132,6 @@ const DIGIT_BITMAPS: Record<string, readonly string[]> = {
   ],
 }
 
-
 const DIGIT_PATHS: Record<string, string> = Object.fromEntries(
   Object.entries(DIGIT_BITMAPS).map(([digit, rows]) => {
     const segments: string[] = []
@@ -184,9 +183,6 @@ interface RollState {
   seq: number
 }
 
-/**
- * Single pixel-art digit with a directional mechanical drum roll whenever its value changes.
- */
 export function RollingPixelDigit({
   digit,
   direction,

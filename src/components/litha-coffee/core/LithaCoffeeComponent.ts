@@ -13,7 +13,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
   private cabinEl!: HTMLElement;
   private needleEl!: HTMLElement;
   private streamEl!: HTMLElement;
-  private liquidEl!: HTMLElement;
+  private liquidEls!: HTMLElement[];
   private glassEl!: HTMLElement;
   private captionEl!: HTMLElement;
   private statusTextEl!: HTMLElement;
@@ -49,7 +49,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.cabinEl = this.shadow.querySelector('.cabin-frame')!;
     this.needleEl = this.shadow.querySelector('.js-gauge-needle')!;
     this.streamEl = this.shadow.querySelector('.js-coffee-stream')!;
-    this.liquidEl = this.shadow.querySelector('.js-coffee-liquid')!;
+    this.liquidEls = Array.from(this.shadow.querySelectorAll('.js-coffee-liquid'));
     this.glassEl = this.shadow.querySelector('.glass-cup')!;
     this.captionEl = this.shadow.querySelector('.js-progress-caption')!;
     this.statusTextEl = this.shadow.querySelector('.js-status-text')!;
@@ -136,25 +136,21 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this._isLoading = true;
 
-    // 1. Réinitialiser les valeurs visuelles
-    this.liquidEl.style.height = '0%';
+    this.setLiquidHeight('0px');
     this.needleEl.style.transform = 'rotate(-130deg)';
     this.streamEl.classList.remove('is-flowing');
     this.captionEl.textContent = 'FERMETURE DES PORTES...';
 
     if (prefersReduced) {
-      // Sans animation : affichage direct portes fermées
       this.cabinEl.classList.remove('doors-open');
       this.overlayEl.classList.add('is-visible');
       this.streamEl.classList.add('is-flowing');
       this.startTime = performance.now();
       this.startLoop();
     } else {
-      // 2. Positionner les portes ouvertes sans transition, puis déclencher la fermeture
       this.cabinEl.classList.add('no-transition', 'doors-open');
       this.overlayEl.classList.add('is-visible');
 
-      // Force le navigateur à peindre l'état ouvert avant de fermer
       void this.cabinEl.offsetWidth;
 
       requestAnimationFrame(() => {
@@ -164,7 +160,6 @@ export class LithaCoffeeComponentElement extends HTMLElement {
         });
       });
 
-      // 3. Démarrer l'écoulement du café dès que les portes se rejoignent (650 ms)
       this.extractTimer = window.setTimeout(() => {
         if (!this._isLoading) return;
         this.streamEl.classList.add('is-flowing');
@@ -226,7 +221,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     this.closeTimer = window.setTimeout(() => {
       this.closeTimer = null;
       this.overlayEl.classList.remove('is-visible');
-      this.liquidEl.style.height = '0%';
+      this.setLiquidHeight('0px');
       this.needleEl.style.transform = 'rotate(-130deg)';
       this.dispatchEvent(new CustomEvent('litha:complete', { bubbles: true }));
     }, completeDelay);
@@ -256,15 +251,29 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     }
   }
 
+  private setLiquidHeight(height: string): void {
+    for (const el of this.liquidEls) {
+      el.style.height = height;
+    }
+  }
+
   private renderVisualState(pct: number, elapsedSec: number): void {
     const clamped = Math.max(0, Math.min(100, pct));
-    const microFlutter = this._isLoading ? Math.sin(elapsedSec * 18) * 1.5 : 0;
+    const isComplete = clamped >= 100;
+    const microFlutter = this._isLoading && !isComplete ? Math.sin(elapsedSec * 18) * 1.5 : 0;
     const angle = -130 + (clamped / 100) * 210 + microFlutter;
+    const liquidPx = Math.round((clamped / 100) * 24) * 2;
 
     this.needleEl.style.transform = `rotate(${angle.toFixed(1)}deg)`;
-    this.liquidEl.style.height = `${Math.min(88, clamped * 0.88)}%`;
+    this.setLiquidHeight(`${liquidPx}px`);
     this.glassEl.setAttribute('aria-valuenow', String(Math.round(clamped)));
-    this.captionEl.textContent = `EXTRACTION : ${Math.round(clamped)}%`;
+
+    if (isComplete) {
+      this.streamEl.classList.remove('is-flowing');
+      this.captionEl.textContent = 'CAFÉ PRÊT • 100%';
+    } else {
+      this.captionEl.textContent = `EXTRACTION : ${Math.round(clamped)}%`;
+    }
   }
 
   private renderIndeterminateState(elapsedSec: number): void {
@@ -274,7 +283,7 @@ export class LithaCoffeeComponentElement extends HTMLElement {
     const cyclicFill = 22 + ((Math.sin(elapsedSec * 1.6 - Math.PI / 2) + 1) / 2) * 56;
 
     this.needleEl.style.transform = `rotate(${angle.toFixed(1)}deg)`;
-    this.liquidEl.style.height = `${cyclicFill.toFixed(1)}%`;
+    this.setLiquidHeight(`${cyclicFill.toFixed(1)}%`);
     this.glassEl.removeAttribute('aria-valuenow');
     this.captionEl.textContent = 'PRESSION EN MONTÉE...';
   }

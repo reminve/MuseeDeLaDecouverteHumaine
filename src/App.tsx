@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LithaCoffeeComponent } from './components/litha-coffee/react'
 import ChatPage from './components/ChatPage'
+import { FemriGuide } from './components/FemriGuide'
 import GlitchTransition from './components/GlitchTransition'
 import { YearRoulette } from './components/YearRoulette'
+import { FLOOR_1 } from './data/floors'
 import MuseePage from './pages/MuseePage'
+import femri1 from '../femri1.png'
+import femri2 from '../femri2.png'
+import femri3 from '../femri3.png'
+import femri4 from '../femri4.png'
+import femri5 from '../femri5.png'
 import './App.css'
 
 const THINKING_MS = 1500
@@ -12,7 +19,27 @@ const DROP_TO_2006_DELAY_MS = 3000
 const SPIN_TO_2006_MS = 1400
 const ELEVATOR_DOOR_CLOSE_MS = 650
 const INTRO_ELEVATOR_EXTRACTION_MS = 4400
+const INTRO_AUTO_OPEN_DELAY_MS = 5500
 const FLOOR_ELEVATOR_MS = 1500
+
+const FEMRI_INTRO_MESSAGE =
+  "Salut, moi c'est Femri ! Bienvenue au Musée de la Découverte Humaine, bâti en un peu moins de 15h22 par les ingénieux Rémi, Yanis et Matthieu. Utilisez la molette de votre souris pour voyager d'époque en époque !"
+
+const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
+const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
+
+function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
+  if (year >= FLOOR_1.from && year <= FLOOR_1.to) {
+    return {
+      message: `Étage ${FLOOR_1.number} (${year}) — ${FLOOR_1.title} ! Cliquez sur les cadres pour explorer, ou scrollez pour voyager dans le temps.`,
+      avatars: [femri4],
+    }
+  }
+  return {
+    message: `L'étage ${year} est encore en chantier… Scrollez pour découvrir les autres époques !`,
+    avatars: [femri5],
+  }
+}
 
 type Phase = 'chat' | 'thinking' | 'glitch' | 'elevator-closing' | 'museum'
 type RoulettePhase =
@@ -20,6 +47,7 @@ type RoulettePhase =
   | 'to-2026'
   | 'waiting-2006'
   | 'to-2006'
+  | 'ready-intro'
   | 'floor-transition'
   | 'opening-doors'
   | 'interactive'
@@ -59,8 +87,19 @@ function App() {
     INTRO_ELEVATOR_EXTRACTION_MS,
   )
 
+  const initialGuide = startsDirectlyOnMuseum
+    ? getMuseumGuideLine(2006)
+    : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
+  const [guideMessage, setGuideMessage] = useState<string | null>(
+    initialGuide.message,
+  )
+  const [guideAvatars, setGuideAvatars] = useState<string[]>(
+    initialGuide.avatars,
+  )
+
   const dropTimerRef = useRef<number | undefined>(undefined)
   const floorTimerRef = useRef<number | undefined>(undefined)
+  const autoOpenTimerRef = useRef<number | undefined>(undefined)
 
   const clearTimers = useCallback(() => {
     if (dropTimerRef.current !== undefined) {
@@ -71,13 +110,16 @@ function App() {
       window.clearTimeout(floorTimerRef.current)
       floorTimerRef.current = undefined
     }
+    if (autoOpenTimerRef.current !== undefined) {
+      window.clearTimeout(autoOpenTimerRef.current)
+      autoOpenTimerRef.current = undefined
+    }
   }, [])
 
   useEffect(() => {
     return () => clearTimers()
   }, [clearTimers])
 
-  // Fausse réflexion de l'IA, puis glitch + démarrage de la roulette (2046 -> 2026).
   useEffect(() => {
     if (phase !== 'thinking') return
     const t = window.setTimeout(() => {
@@ -89,7 +131,6 @@ function App() {
     return () => window.clearTimeout(t)
   }, [clearTimers, phase])
 
-  // Fait progresser le baromètre et la tasse pendant que l'ascenseur voyage.
   useEffect(() => {
     if (!elevatorLoading) return
 
@@ -113,10 +154,18 @@ function App() {
     }
   }, [elevatorLoading, extractionDurationMs])
 
-  // À la fin du bug de l'IA : l'ascenseur temporel se ferme d'abord, puis le musée se place derrière les portes.
+  const openElevatorDoors = useCallback(() => {
+    clearTimers()
+    setElevatorProgress(100)
+    setElevatorLoading(false)
+    setRoulettePhase('opening-doors')
+  }, [clearTimers])
+
   const handleGlitchDone = useCallback(() => {
     setPhase('elevator-closing')
     setExtractionDurationMs(INTRO_ELEVATOR_EXTRACTION_MS)
+    setGuideAvatars(FEMRI_INTRO_AVATARS)
+    setGuideMessage(FEMRI_INTRO_MESSAGE)
     setElevatorProgress(0)
     setElevatorLoading(true)
   }, [])
@@ -130,7 +179,6 @@ function App() {
     return () => window.clearTimeout(t)
   }, [navigate, phase])
 
-  // Au scroll d'un étage dans le musée : relance l'ascenseur pendant 1.5s.
   const handleUserYearChange = useCallback(
     (nextYear: number) => {
       setYear(nextYear)
@@ -140,6 +188,9 @@ function App() {
 
       clearTimers()
       setRoulettePhase('floor-transition')
+      const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
+      setGuideAvatars([pose])
+      setGuideMessage(`Direction l'époque ${nextYear}…`)
       setExtractionDurationMs(FLOOR_ELEVATOR_MS - ELEVATOR_DOOR_CLOSE_MS)
       setElevatorProgress(0)
       setElevatorLoading(true)
@@ -165,19 +216,25 @@ function App() {
           setYear(2006)
         }, DROP_TO_2006_DELAY_MS)
       } else if (roulettePhase === 'to-2006' && settledYear === 2006) {
-        // Arrivé en 2006 : ouverture des portes de l'ascenseur sur le musée.
         setElevatorProgress(100)
-        setElevatorLoading(false)
-        setRoulettePhase('opening-doors')
+        setRoulettePhase('ready-intro')
+        clearTimers()
+        autoOpenTimerRef.current = window.setTimeout(() => {
+          autoOpenTimerRef.current = undefined
+          openElevatorDoors()
+        }, INTRO_AUTO_OPEN_DELAY_MS)
       }
     },
-    [clearTimers, roulettePhase],
+    [clearTimers, openElevatorDoors, roulettePhase],
   )
 
   const handleElevatorComplete = useCallback(() => {
     setElevatorProgress(null)
     setRoulettePhase('interactive')
-  }, [])
+    const line = getMuseumGuideLine(year)
+    setGuideMessage(line.message)
+    setGuideAvatars(line.avatars)
+  }, [year])
 
   const isMuseum = path === '/musee'
   const isInteractive = roulettePhase === 'interactive'
@@ -194,8 +251,8 @@ function App() {
         ? SPIN_TO_2006_MS
         : undefined
 
-  // Encre claire (blanc) sur le chat, le glitch et les portes sombres de l'ascenseur ;
-  // passe en encre foncée dès que les portes s'ouvrent sur le musée blanc.
+  const isFemriVisible = phase === 'elevator-closing' || isMuseum
+
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
@@ -247,6 +304,16 @@ function App() {
           ariaLabel="Sélecteur d'année"
         />
       </aside>
+      <FemriGuide
+        visible={isFemriVisible}
+        message={guideMessage}
+        avatars={guideAvatars}
+        actionLabel={
+          roulettePhase === 'ready-intro' ? 'Entrer dans le musée →' : undefined
+        }
+        onAction={openElevatorDoors}
+        dismissible={isInteractive}
+      />
     </>
   )
 }
