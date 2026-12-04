@@ -39,6 +39,9 @@ export interface FemriGuideProps {
   avatars: string[]
   actionLabel?: string
   onAction?: () => void
+  /** Second choix (ex. « Non merci »), affiché à côté de l'action principale. */
+  secondaryActionLabel?: string
+  onSecondaryAction?: () => void
   dismissible?: boolean
   clearRightTimeline?: boolean
   side?: 'right' | 'left'
@@ -59,6 +62,8 @@ export function FemriGuide({
   avatars,
   actionLabel,
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
   dismissible = false,
   clearRightTimeline = false,
   side = 'right',
@@ -278,13 +283,24 @@ export function FemriGuide({
           </p>
 
           {actionLabel && onAction && (
-            <button
-              type="button"
-              className="femri-companion__action"
-              onClick={onAction}
-            >
-              {actionLabel}
-            </button>
+            <div className="femri-companion__actions">
+              {secondaryActionLabel && onSecondaryAction && (
+                <button
+                  type="button"
+                  className="femri-companion__action femri-companion__action--secondary"
+                  onClick={onSecondaryAction}
+                >
+                  {secondaryActionLabel}
+                </button>
+              )}
+              <button
+                type="button"
+                className="femri-companion__action"
+                onClick={onAction}
+              >
+                {actionLabel}
+              </button>
+            </div>
           )}
 
           <div

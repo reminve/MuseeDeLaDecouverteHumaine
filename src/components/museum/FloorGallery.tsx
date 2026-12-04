@@ -1,5 +1,16 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { FLOORS, formatYear, type Floor, type Invention } from '../../data/floors'
+import {
+  CHALLENGE_QUESTIONS,
+  finishChallenge,
+  getScore,
+  offerChallenge,
+  rewardQuiz,
+  useScore,
+  withdrawOffer,
+  type ZeroEvent,
+} from '../../game/score'
+import ChallengeDialog from './ChallengeDialog'
 import FloorTimeline from './FloorTimeline'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
@@ -11,6 +22,8 @@ type Props = {
   /** Réponse donnée à une question (pour les réactions de Femri). */
   onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
+  onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
+  onChallengeFinish?: (total: number, points: number) => void
   /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
 }
@@ -43,8 +56,23 @@ export default function FloorGallery({
   onChangeYear,
   onAnswer,
   onActiveInventionChange,
+  onChallengeResult,
+  onChallengeFinish,
   isLast = false,
 }: Props) {
+  const score = useScore()
+  const challengeStatus = score.challenges[floor.number]
+  const hasChallenge = floor.challenge.length >= CHALLENGE_QUESTIONS
+  const canChallenge =
+    hasChallenge && !score.eliminated && challengeStatus === undefined && score.points > 0
+  // Le défi est proposé et accepté dans la bulle de Femri ; l'étage ne fait que l'afficher.
+  const challengeOpen = score.active === floor.number
+  const [challengeTotal, setChallengeTotal] = useState<number | null>(null)
+  // Le visiteur est au bout de l'étage (là où Femri propose son défi).
+  const [atEnd, setAtEnd] = useState(false)
+
+  // En quittant l'étage sans avoir répondu, la proposition tombe.
+  useEffect(() => () => withdrawOffer(floor.number), [floor.number])
   const floorRef = useRef<HTMLElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
@@ -79,6 +107,7 @@ export default function FloorGallery({
   function updatePosition() {
     const el = scrollerRef.current
     if (!el) return
+    setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 40)
     const pts = anchors()
     const x = el.scrollLeft
     for (let i = 1; i < pts.length; i++) {
@@ -101,7 +130,7 @@ export default function FloorGallery({
 
   function scrollToYear(year: number) {
     const el = scrollerRef.current
-    if (!el) return
+    if (!el || challengeOpen) return
     if (activeId !== null) close(false)
     const pts = anchors()
     for (let i = 1; i < pts.length; i++) {
@@ -116,7 +145,7 @@ export default function FloorGallery({
   }
 
   function open(id: string, frame: HTMLElement, fromHover: boolean) {
-    if (id === activeId) return
+    if (challengeOpen || id === activeId) return
     // Au survol, on ne passe pas d'une œuvre à l'autre pendant le zoom.
     if (fromHover && (activeId !== null || coolingDown.current)) return
     const floorEl = floorRef.current
@@ -170,6 +199,8 @@ export default function FloorGallery({
     if (!el || e.ctrlKey) return
     e.preventDefault()
     e.stopPropagation()
+    // Pendant le défi, l'étage ne bouge pas.
+    if (challengeOpen) return
     // Molette au-dessus de la question : on ne bouge pas.
     if ((e.target as Element).closest('.dialog')) return
     if (activeId !== null) {
@@ -236,6 +267,7 @@ export default function FloorGallery({
   })
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (challengeOpen) return
     if (e.key === 'Escape' && activeId !== null) {
       close(true)
       return
@@ -273,16 +305,37 @@ export default function FloorGallery({
     if (!el) return
     const wheel = (e: WheelEvent) => onWheel(e)
     const key = (e: KeyboardEvent) => onKey(e)
+    // Étage plus court que l'écran, ou redimensionnement : le bout peut être atteint sans défiler.
+    const scroller = scrollerRef.current
+    const resize = new ResizeObserver(() => {
+      if (scroller) setAtEnd(scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 40)
+    })
+    if (scroller) resize.observe(scroller)
     el.addEventListener('wheel', wheel, { passive: false })
     window.addEventListener('keydown', key)
     return () => {
       el.removeEventListener('wheel', wheel)
       window.removeEventListener('keydown', key)
+      resize.disconnect()
       window.clearTimeout(leaveTimer.current)
     }
   }, [])
 
+  // Le défi démarre (accepté dans la bulle de Femri) : une question ouverte se referme.
+  if (challengeOpen && activeId !== null) {
+    setActiveId(null)
+    setZoom(null)
+  }
+
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
+
+  // Au bout de l'étage, quiz refermé, avec des points : Femri propose son défi.
+  // Réévalué à chaque changement (points gagnés au dernier quiz, retour au bout…),
+  // et non sur le seul événement de défilement, qui pouvait être manqué.
+  const wantsOffer = canChallenge && atEnd && activeId === null && !challengeOpen
+  useEffect(() => {
+    if (wantsOffer && getScore().offer !== floor.number) offerChallenge(floor.number)
+  }, [wantsOffer, floor.number])
 
   useEffect(() => {
     onActiveInventionChange?.(active)
@@ -352,6 +405,32 @@ export default function FloorGallery({
               <p className="floor__title">
                 {Object.keys(answers).length} sur {floor.inventions.length} inventions découvertes
               </p>
+              {hasChallenge && (
+                <div className="challenge-offer">
+                  <p className="challenge-offer__text">
+                    {challengeOpen
+                      ? 'Défi de Femri en cours…'
+                      : score.eliminated
+                        ? 'Éliminé des défis de Femri : plus de pari pour cette visite.'
+                        : challengeStatus === 'played'
+                          ? `Défi de Femri joué${challengeTotal !== null ? ` : ${challengeTotal >= 0 ? '+' : '−'}${Math.abs(challengeTotal)} points` : ''}.`
+                          : challengeStatus === 'refused'
+                            ? 'Défi de Femri refusé : vos points sont à l’abri.'
+                            : score.points === 0
+                              ? 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
+                              : `Vous avez ${score.points} points à jouer avec Femri.`}
+                  </p>
+                  {canChallenge && !challengeOpen && (
+                    <button
+                      type="button"
+                      className="challenge-offer__link"
+                      onClick={() => offerChallenge(floor.number, true)}
+                    >
+                      Voir la proposition de Femri
+                    </button>
+                  )}
+                </div>
+              )}
               {isLast && (
                 <p className="floor__note">Un dernier étage n'apparaît sur aucun plan du musée.</p>
               )}
@@ -363,8 +442,9 @@ export default function FloorGallery({
               <button
                 type="button"
                 className="floor__exit-btn"
+                disabled={challengeOpen}
                 onClick={() => {
-                  if (leftFloor.current) return
+                  if (leftFloor.current || challengeOpen) return
                   leftFloor.current = true
                   onChangeYear(floor.to + 1)
                 }}
@@ -386,7 +466,21 @@ export default function FloorGallery({
         to={floor.to}
         position={position}
         onPick={scrollToYear}
+        points={score.points}
       />
+
+      {challengeOpen && (
+        <ChallengeDialog
+          floorNumber={floor.number}
+          questions={floor.challenge.slice(0, CHALLENGE_QUESTIONS)}
+          onResult={onChallengeResult}
+          onFinish={(total) => {
+            finishChallenge(floor.number)
+            setChallengeTotal(total)
+            onChallengeFinish?.(total, score.points)
+          }}
+        />
+      )}
 
       {active && (
         <QuizDialog
@@ -396,6 +490,7 @@ export default function FloorGallery({
           chosen={answers[active.id]}
           onAnswer={(i) => {
             setAnswers((prev) => ({ ...prev, [active.id]: i }))
+            if (i === active.answer) rewardQuiz(active.id)
             onAnswer?.(active, i === active.answer)
           }}
           onClose={() => close(true)}

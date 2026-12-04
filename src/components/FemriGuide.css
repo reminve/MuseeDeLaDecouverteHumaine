@@ -277,6 +277,22 @@
     background-color 0.12s steps(2, end);
 }
 
+.femri-companion__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.femri-companion__action--secondary {
+  background: #fbf5e6;
+  color: #243852;
+}
+
+.femri-companion__action.femri-companion__action--secondary:hover {
+  background: #efe6d2;
+}
+
 .femri-companion__action:hover {
   background: #165c2e;
   transform: translate(-1px, -1px);

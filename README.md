@@ -56,6 +56,23 @@ Régler l'intrusion sur **Complet**, **Discret** ou **Minimal** dans les contrô
 **Couper** masque la mascotte ; **Rappeler Femri** la réactive. Le mode Complet active le
 bonus après une bonne réponse.
 
+## Défi CGI — Le défi de Femri
+
+Les bonnes réponses aux quiz rapportent 10 points. En fin d'étage, Femri propose dans sa bulle
+de les jouer (on peut refuser) : trois questions plus difficiles sur les découvertes de l'étage,
+avec une mise choisie avant chacune, toujours doublée en cas de bonne réponse et perdue sinon.
+À la fin de la visite, le score donne un rang : Bronze, Argent, Or ou Platine. Aucun argent réel.
+
+**À tester :**
+
+1. Réussir un ou deux quiz, puis aller au bout de l'étage : Femri propose son pari
+   (« Relever le défi » ou « Non merci »).
+2. Tout miser et perdre : Femri dépanne de 10 points, une seule fois. Retomber à zéro élimine
+   des défis pour le reste de la visite.
+3. Finir le casse-briques de l'étage mystère : le rang s'affiche sur l'écran de fin.
+
+Guide détaillé pour le jury : [CASINO.md](CASINO.md).
+
 ## Réalisation
 
 React, TypeScript et Vite ; contenu du musée dans des données JSON ; navigation et transitions
