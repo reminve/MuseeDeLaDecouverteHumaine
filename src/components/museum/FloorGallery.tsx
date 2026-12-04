@@ -8,7 +8,7 @@ type Props = {
   floor: Floor
   /** Demande à l'ascenseur d'aller à une autre année (étage). */
   onChangeYear: (year: number) => void
-  /** Dernier étage : pas d'étage supérieur, la visite se termine ici. */
+  /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
 }
 
@@ -168,7 +168,7 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
 
     // Butée de fin d'étage : la molette remplit la jauge de sortie.
     if (remaining <= 1) {
-      if (leftFloor.current || isLast) return
+      if (leftFloor.current) return
       // Ref plutôt que l'état : plusieurs crans peuvent arriver avant un rendu.
       const next = Math.min(1, leaveAmount.current + delta / LEAVE_THRESHOLD)
       leaveAmount.current = next
@@ -259,23 +259,22 @@ export default function FloorGallery({ floor, onChangeYear, isLast = false }: Pr
 
           <section className="floor__exit">
             <div className="floor__intro">
-              <p className="floor__kicker">
-                {isLast ? 'Fin de la visite' : `Fin de l'étage ${floor.number}`}
-              </p>
-              {isLast && <p className="floor__years">Merci !</p>}
+              <p className="floor__kicker">Fin de l'étage {floor.number}</p>
+              {isLast && <p className="floor__years">Étage ?</p>}
               <p className="floor__title">
                 {Object.keys(answers).length} sur {floor.inventions.length} inventions découvertes
               </p>
-              {isLast ? (
-                <p className="floor__hint">Vous avez traversé quarante ans d'inventions, de 2006 à 2046.</p>
-              ) : (
-                <>
-                  <p className="floor__hint">Scrollez pour passer à l'étage supérieur ↓</p>
-                  <div className="floor__leave" aria-hidden="true">
-                    <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
-                  </div>
-                </>
+              {isLast && (
+                <p className="floor__note">Un dernier étage n'apparaît sur aucun plan du musée.</p>
               )}
+              <p className="floor__hint">
+                {isLast
+                  ? "Scrollez pour monter à l'étage mystère ↓"
+                  : "Scrollez pour passer à l'étage supérieur ↓"}
+              </p>
+              <div className="floor__leave" aria-hidden="true">
+                <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
+              </div>
             </div>
           </section>
         </div>
