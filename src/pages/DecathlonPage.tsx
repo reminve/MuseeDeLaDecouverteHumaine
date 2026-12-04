@@ -101,9 +101,8 @@ export default function DecathlonPage({
   }
 
   /** Ouvre la fiche : le cadre se cale à gauche, la fiche à droite (comme les autres étages). */
-  function open(product: DecathlonProduct, frame: HTMLElement, fromHover = false) {
+  function open(product: DecathlonProduct, frame: HTMLElement) {
     if (product.id === activeId) return
-    if (fromHover && (activeId !== null || coolingDown.current)) return
     const floorEl = floorRef.current
     if (!floorEl) return
 
@@ -349,15 +348,6 @@ export default function DecathlonPage({
                   <span className="exhibit__mat">
                     <span className="exhibit__picture">
                       <ProductArtwork product={product} />
-                      {/* Zone de survol réduite, comme sur les autres étages. */}
-                      <span
-                        className="exhibit__hotspot"
-                        aria-hidden="true"
-                        onMouseEnter={(event) => {
-                          const frame = event.currentTarget.closest('button')
-                          if (frame) open(product, frame, true)
-                        }}
-                      />
                     </span>
                   </span>
                 </button>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getScore, rankFor } from '../game/score'
+import { playBallSound } from '../utils/museumAudio'
 import './Nuclear404Page.css'
 
 interface Particle {
@@ -356,6 +357,7 @@ export default function Nuclear404Page() {
                 hitOne = true
                 brokenRef.current.add(id)
                 setBroken(new Set(brokenRef.current))
+                playBallSound()
 
                 const color = el.dataset.color || '#ffffff'
                 spawnElementExplosion(rect, color)

@@ -53,9 +53,11 @@ export interface FemriGuideProps {
   panic?: boolean
   status: FemriStatus
   intrusion: FemriIntrusion
+  soundMuted?: boolean
   forceOpenKey?: number
   onStatusChange: (status: FemriStatus) => void
   onIntrusionChange: (intrusion: FemriIntrusion) => void
+  onToggleSoundMute?: () => void
   onRecall: () => void
   onRequestMessage?: () => void
 }
@@ -76,9 +78,11 @@ export function FemriGuide({
   panic = false,
   status,
   intrusion,
+  soundMuted = false,
   forceOpenKey = 0,
   onStatusChange,
   onIntrusionChange,
+  onToggleSoundMute,
   onRecall,
   onRequestMessage,
 }: FemriGuideProps) {
@@ -175,6 +179,36 @@ export function FemriGuide({
         avatars[0])
       : avatars[0]
 
+  const soundIcon = soundMuted ? (
+    <svg
+      className="femri-sound-icon"
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+    >
+      <path
+        fill="currentColor"
+        d="M2 6h3l4-3v10l-4-3H2V6zm9 1h1v1h1V7h1v1h-1v1h1v1h-1V9h-1v1h-1V9h1V8h-1V7z"
+      />
+    </svg>
+  ) : (
+    <svg
+      className="femri-sound-icon"
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden="true"
+      shapeRendering="crispEdges"
+    >
+      <path
+        fill="currentColor"
+        d="M2 6h3l4-3v10l-4-3H2V6zm9 0h1v4h-1V6zm2-2h1v8h-1V4z"
+      />
+    </svg>
+  )
+
   if (status === 'muted') {
     return (
       <div
@@ -191,6 +225,18 @@ export function FemriGuide({
           <span className="femri-recall__dot" aria-hidden="true" />
           <span>Rappeler Femri</span>
         </button>
+        {onToggleSoundMute && (
+          <button
+            type="button"
+            className={`femri-recall__sound${soundMuted ? ' femri-recall__sound--muted' : ''}`}
+            onClick={onToggleSoundMute}
+            aria-pressed={soundMuted}
+            title={soundMuted ? 'Activer le son' : 'Couper le son'}
+            aria-label={soundMuted ? 'Activer le son' : 'Couper le son'}
+          >
+            {soundIcon}
+          </button>
+        )}
       </div>
     )
   }
@@ -374,6 +420,19 @@ export function FemriGuide({
               aria-label={`Niveau d'intrusion : ${INTRUSION_LABELS[intrusion]}. Cliquer pour changer.`}
             >
               {INTRUSION_LABELS[intrusion]}
+            </button>
+          )}
+          {onToggleSoundMute && (
+            <button
+              type="button"
+              className={`femri-dock__btn femri-dock__btn--sound${soundMuted ? ' femri-dock__btn--muted' : ''}`}
+              onClick={onToggleSoundMute}
+              aria-pressed={soundMuted}
+              title={soundMuted ? 'Activer le son' : 'Couper le son'}
+              aria-label={soundMuted ? 'Activer le son' : 'Couper le son'}
+            >
+              {soundIcon}
+              <span>{soundMuted ? 'Muet' : 'Son'}</span>
             </button>
           )}
           {!locked && (

@@ -67,6 +67,9 @@ export default function ChatPage({ prompt, thinking, onSubmit, ghost }: Props) {
           </button>
         </form>
       </main>
+      <footer className="chat__credits">
+        Nuit de l&apos;Info · Équipe RFC9110 — Yanis, Matthieu et Rémi
+      </footer>
     </div>
   )
 }

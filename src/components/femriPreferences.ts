@@ -4,6 +4,7 @@ export type FemriIntrusion = 'high' | 'medium' | 'low'
 export interface FemriPreferences {
   status: FemriStatus
   intrusion: FemriIntrusion
+  soundMuted: boolean
 }
 
 const FEMRI_STORAGE_KEY = 'musee-femri-preferences-v1'
@@ -11,6 +12,7 @@ const FEMRI_STORAGE_KEY = 'musee-femri-preferences-v1'
 const DEFAULT_PREFERENCES: FemriPreferences = {
   status: 'active',
   intrusion: 'high',
+  soundMuted: false,
 }
 
 export function loadFemriPreferences(): FemriPreferences {
@@ -18,7 +20,11 @@ export function loadFemriPreferences(): FemriPreferences {
   try {
     const raw = window.localStorage.getItem(FEMRI_STORAGE_KEY)
     if (!raw) return DEFAULT_PREFERENCES
-    const parsed = JSON.parse(raw) as { status?: string; intrusion?: string }
+    const parsed = JSON.parse(raw) as {
+      status?: string
+      intrusion?: string
+      soundMuted?: unknown
+    }
     const status: FemriStatus =
       parsed.status === 'muted' || parsed.status === 'minimized'
         ? 'muted'
@@ -29,7 +35,8 @@ export function loadFemriPreferences(): FemriPreferences {
       parsed.intrusion === 'low'
         ? parsed.intrusion
         : DEFAULT_PREFERENCES.intrusion
-    return { status, intrusion }
+    const soundMuted = parsed.soundMuted === true
+    return { status, intrusion, soundMuted }
   } catch {
     return DEFAULT_PREFERENCES
   }

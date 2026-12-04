@@ -167,10 +167,8 @@ export default function FloorGallery({
     }
   }
 
-  function open(id: string, frame: HTMLElement, fromHover: boolean) {
+  function open(id: string, frame: HTMLElement) {
     if (challengeOpen || id === activeId) return
-    // Au survol, on ne passe pas d'une œuvre à l'autre pendant le zoom.
-    if (fromHover && (activeId !== null || coolingDown.current)) return
     const floorEl = floorRef.current
     if (!floorEl) return
 
@@ -418,7 +416,7 @@ export default function FloorGallery({
                 answered={answers[inv.id] !== undefined}
                 anticipation={floor.anticipation}
                 withBench={i % 2 === 0}
-                onOpen={(frame, fromHover) => open(inv.id, frame, fromHover)}
+                onOpen={(frame) => open(inv.id, frame)}
               />
               {i < floor.inventions.length - 1 && <FakeWindow />}
             </Fragment>
@@ -532,7 +530,7 @@ type ExhibitProps = {
   answered: boolean
   anticipation?: boolean
   withBench: boolean
-  onOpen: (frame: HTMLElement, fromHover: boolean) => void
+  onOpen: (frame: HTMLElement) => void
 }
 
 function Exhibit({ invention, active, answered, anticipation, withBench, onOpen }: ExhibitProps) {
@@ -541,7 +539,7 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
       <button
         type="button"
         className="exhibit__frame"
-        onClick={(e) => onOpen(e.currentTarget, false)}
+        onClick={(e) => onOpen(e.currentTarget)}
         onFocus={(e) => {
           if (active) return
           const reduced =
@@ -562,15 +560,6 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
             ) : (
               <span className="exhibit__placeholder">Illustration à venir</span>
             )}
-            {/* Zone de survol réduite au cœur de l'illustration : le zoom ne part pas au moindre frôlement. */}
-            <span
-              className="exhibit__hotspot"
-              aria-hidden="true"
-              onMouseEnter={(e) => {
-                const frame = e.currentTarget.closest('button')
-                if (frame) onOpen(frame, true)
-              }}
-            />
           </span>
         </span>
       </button>

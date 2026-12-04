@@ -468,6 +468,27 @@
   color: #fbf5e6;
 }
 
+.femri-dock__btn--sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.femri-dock__btn--muted {
+  background: #a8322d;
+  color: #fbf5e6;
+}
+
+.femri-dock__btn--muted:hover {
+  background: #872521;
+  color: #fbf5e6;
+}
+
+.femri-sound-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
 .femri-dock__btn:focus-visible {
   outline: 2px solid #141414;
   outline-offset: 2px;
@@ -546,6 +567,42 @@
   background: #a8322d;
   border: 2px solid #1e1e1e;
   display: inline-block;
+}
+
+.femri-recall__sound {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  border: 3px solid #1e1e1e;
+  border-left: 0;
+  background: #efe6cf;
+  color: #161d24;
+  padding: 0 8px;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #ddd0b3;
+}
+
+.femri-recall__sound:hover {
+  background: #243852;
+  color: #fbf5e6;
+}
+
+.femri-recall__sound--muted {
+  background: #a8322d;
+  color: #fbf5e6;
+}
+
+.femri-recall__sound--muted:hover {
+  background: #872521;
+}
+
+.femri-recall__sound:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
