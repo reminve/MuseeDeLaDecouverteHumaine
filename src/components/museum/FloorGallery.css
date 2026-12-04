@@ -219,7 +219,6 @@
 .exhibit--nuit-info .exhibit__image {
   object-fit: contain;
   background: #0d1d30;
-  filter: blur(2px);
 }
 
 .exhibit--nuit-info .exhibit__label {
