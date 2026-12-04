@@ -1,4 +1,5 @@
 import ballSoundUrl from '../assets/sounds/ballsound.mp3'
+import endMusicUrl from '../assets/sounds/endmusic.mp3'
 import errorSoundUrl from '../assets/sounds/errorsound.mp3'
 import floorMusicUrl from '../assets/sounds/floormusic.mp3'
 import glitchSoundUrl from '../assets/sounds/glitchsound.mp3'
@@ -15,6 +16,7 @@ let tracks: {
   floor: ManagedTrack
   glitch: ManagedTrack
   error: ManagedTrack
+  end: ManagedTrack
 } | null = null
 
 let ballPool: HTMLAudioElement[] | null = null
@@ -35,6 +37,7 @@ function getTracks() {
       floor: createTrack(floorMusicUrl, 0.24, true),
       glitch: createTrack(glitchSoundUrl, 0.55, false),
       error: createTrack(errorSoundUrl, 0.55, false),
+      end: createTrack(endMusicUrl, 0.3, true),
     }
   }
   return tracks
@@ -96,6 +99,7 @@ export function setMuseumAudioMuted(muted: boolean) {
     tracks.floor.audio.muted = muted
     tracks.glitch.audio.muted = muted
     tracks.error.audio.muted = muted
+    tracks.end.audio.muted = muted
   }
   if (ballPool) {
     for (const audio of ballPool) {
@@ -110,7 +114,7 @@ export function playBallSound() {
     ballPool = Array.from({ length: 4 }, () => {
       const audio = new Audio(ballSoundUrl)
       audio.preload = 'auto'
-      audio.volume = 0.6
+      audio.volume = 0.28
       audio.muted = audioMuted
       return audio
     })
@@ -161,8 +165,21 @@ export function stopErrorSound() {
   fadeOutTrack(t.error, 220, true)
 }
 
+export function playEndMusic(): Promise<boolean> {
+  const t = getTracks()
+  if (!t) return Promise.resolve(false)
+  return startTrack(t.end, true)
+}
+
+export function stopEndMusic() {
+  const t = getTracks()
+  if (!t) return
+  fadeOutTrack(t.end, 320, true)
+}
+
 export function stopAllMuseumAudio() {
   stopFloorMusic()
   stopGlitchSound()
   stopErrorSound()
+  stopEndMusic()
 }

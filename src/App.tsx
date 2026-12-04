@@ -33,11 +33,13 @@ import femri3 from './assets/femri/femri3.png'
 import femri4 from './assets/femri/femri4.png'
 import femri5 from './assets/femri/femri5.png'
 import {
+  playEndMusic,
   playErrorSound,
   playFloorMusic,
   playGlitchSound,
   setMuseumAudioMuted,
   stopAllMuseumAudio,
+  stopEndMusic,
   stopErrorSound,
   stopFloorMusic,
   stopGlitchSound,
@@ -745,11 +747,38 @@ function App() {
   }, [isFloorMusicActive])
 
   useEffect(() => {
-    if (isNotFound) {
-      playErrorSound()
-      return () => stopErrorSound()
+    if (!isNotFound) {
+      stopErrorSound()
+      stopEndMusic()
+      return
     }
-    stopErrorSound()
+
+    let cancelled = false
+    let unlockCleanup: (() => void) | null = null
+
+    playErrorSound()
+    void playEndMusic().then((started) => {
+      if (cancelled || started) return
+      const unlock = () => {
+        if (cancelled) return
+        void playEndMusic()
+        unlockCleanup?.()
+        unlockCleanup = null
+      }
+      window.addEventListener('pointerdown', unlock, { passive: true })
+      window.addEventListener('keydown', unlock)
+      unlockCleanup = () => {
+        window.removeEventListener('pointerdown', unlock)
+        window.removeEventListener('keydown', unlock)
+      }
+    })
+
+    return () => {
+      cancelled = true
+      unlockCleanup?.()
+      stopErrorSound()
+      stopEndMusic()
+    }
   }, [isNotFound])
 
   useEffect(() => {
