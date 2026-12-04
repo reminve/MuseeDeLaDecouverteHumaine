@@ -11,7 +11,9 @@ Elle fait partie du parcours du musée, sans page à part.
    par œuvre). Le total s'affiche à droite de la frise, en haut de l'étage.
 3. En arrivant au bout de l'étage, **Femri propose un pari** dans sa bulle : jouer vos points
    sur trois questions plus difficiles, portant sur les découvertes de l'étage. Répondez-lui
-   directement (« Relever le défi » ou « Non merci ») ; refuser garde vos points. Le panneau de
+   directement (« Relever le défi » ou « Non merci ») ; refuser garde vos points. Il le
+   propose même si vous n'avez pas consulté toutes les œuvres : tant que vous ne lui avez pas
+   répondu, on ne monte pas à l'étage suivant. Le panneau de
    fin d'étage permet de revoir sa proposition, même si Femri a été coupé.
 4. Avant chaque question, choisissez votre mise (10, 25, 50 ou tout). Bonne réponse : la mise
    est **toujours doublée**. Mauvaise réponse : elle est perdue. Une courte explication suit

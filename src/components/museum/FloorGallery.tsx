@@ -128,6 +128,23 @@ export default function FloorGallery({
     )
   }
 
+  /**
+   * Monter à l'étage suivant. Tant que le défi de l'étage est jouable et sans
+   * réponse, Femri le propose d'abord (même si toutes les œuvres n'ont pas été
+   * vues) : on ne monte qu'après « Relever le défi » ou « Non merci ».
+   */
+  function leaveUp() {
+    if (leftFloor.current || challengeOpen) return
+    if (canChallenge) {
+      leaveAmount.current = 0
+      setLeaving(0)
+      if (getScore().offer !== floor.number) offerChallenge(floor.number, true)
+      return
+    }
+    leftFloor.current = true
+    onChangeYear(floor.to + 1)
+  }
+
   function scrollToYear(year: number) {
     const el = scrollerRef.current
     if (!el || challengeOpen) return
@@ -247,8 +264,7 @@ export default function FloorGallery({
       setLeaving(next)
       window.clearTimeout(leaveTimer.current)
       if (next >= 1) {
-        leftFloor.current = true
-        onChangeYear(floor.to + 1)
+        leaveUp()
       } else {
         leaveTimer.current = window.setTimeout(() => {
           leaveAmount.current = 0
@@ -443,11 +459,7 @@ export default function FloorGallery({
                 type="button"
                 className="floor__exit-btn"
                 disabled={challengeOpen}
-                onClick={() => {
-                  if (leftFloor.current || challengeOpen) return
-                  leftFloor.current = true
-                  onChangeYear(floor.to + 1)
-                }}
+                onClick={leaveUp}
               >
                 {isLast
                   ? "Monter à l'étage mystère →"
