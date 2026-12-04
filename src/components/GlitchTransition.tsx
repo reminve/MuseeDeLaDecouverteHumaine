@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import ChatPage from './ChatPage'
+import ChatPage from '../pages/ChatPage'
+import { prefersReducedMotion } from '../utils/galleryZoom'
 import './GlitchTransition.css'
 
 const GLITCH_MS = 1400
@@ -12,9 +13,7 @@ type Props = {
 }
 
 export default function GlitchTransition({ prompt, onDone }: Props) {
-  const prefersReduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const prefersReduced = prefersReducedMotion()
 
   useEffect(() => {
     const duration = prefersReduced ? REDUCED_FADE_MS : GLITCH_MS + FADE_MS

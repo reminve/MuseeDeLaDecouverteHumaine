@@ -6,7 +6,7 @@ Défi CGI de la Nuit de l'Info 2026, Musée de la Découverte Humaine.
 
 Elle fait partie du parcours du musée, sans page à part.
 
-1. Entrez dans le musée (depuis l'accueil, ou directement sur `/musee`).
+1. Entrez dans le musée (depuis l'accueil, ou directement sur `/musee`) : Femri vous offre **30 points** pour démarrer.
 2. Répondez aux quiz des œuvres : chaque bonne réponse rapporte **10 points** (une seule fois
    par œuvre). Le total s'affiche à droite de la frise, en haut de l'étage.
 3. En arrivant au bout de l'étage, **Femri propose un pari** dans sa bulle : jouer vos points

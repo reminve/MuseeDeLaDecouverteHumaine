@@ -11,49 +11,33 @@ import {
   withdrawOffer,
   type ZeroEvent,
 } from '../../game/score'
+import {
+  computeExhibitZoom,
+  prefersReducedMotion,
+  type GalleryZoom,
+} from '../../utils/galleryZoom'
 import ChallengeDialog from './ChallengeDialog'
 import FloorTimeline from './FloorTimeline'
+import MuseumWindow from './MuseumWindow'
 import QuizDialog from './QuizDialog'
 import './FloorGallery.css'
 
 type Props = {
   floor: Floor
-  /** Demande à l'ascenseur d'aller à une autre année (étage). */
   onChangeYear: (year: number) => void
-  /** Réponse donnée à une question (pour les réactions de Femri). */
   onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
   onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
   onChallengeFinish?: (total: number, points: number) => void
-  /** Femri coupé : pas de défi (ni proposition, ni blocage en fin d'étage). */
   femriActive?: boolean
-  /** Dernier étage construit : la sortie mène à l'« étage mystère » (l'écran de fin). */
   isLast?: boolean
 }
 
-type Zoom = { scale: number; x: number; y: number }
-
-/** Doit correspondre au CSS de `.dialog` : marge à droite et largeur. */
-const DIALOG_RIGHT = 48
-const DIALOG_GAP = 32
-const dialogWidth = (w: number) => Math.min(460, Math.max(320, w * 0.34))
-const TARGET_Y = 0.48
-const MAX_SCALE = 2.2
-/** Délai après une fermeture pendant lequel le survol ne rouvre rien. */
-const REOPEN_COOLDOWN_MS = 500
-/** Sur les derniers pixels de l'étage, le défilement ralentit. */
 const SLOW_ZONE_PX = 500
 const MIN_SPEED = 0.3
-/** Molette à cumuler en butée de fin d'étage pour monter à l'étage suivant. */
 const LEAVE_THRESHOLD = 900
-/** Sans molette pendant ce délai, la jauge de sortie retombe. */
 const LEAVE_RESET_MS = 900
 
-/**
- * Un étage du musée vu de face : la molette fait défiler l'étage
- * horizontalement. Survoler un cadre zoome dessus (cadre à gauche)
- * et ouvre la question à droite.
- */
 export default function FloorGallery({
   floor,
   onChangeYear,
@@ -69,37 +53,26 @@ export default function FloorGallery({
   const hasChallenge = floor.challenge.length >= CHALLENGE_QUESTIONS
   const challengeAvailable =
     hasChallenge && challengeStatus === undefined && canPlayChallenge(score)
-  // Seul Femri propose le défi : coupé, il ne le propose pas et ne retient pas le visiteur.
   const canChallenge = challengeAvailable && femriActive
-  // Le défi est proposé et accepté dans la bulle de Femri ; l'étage ne fait que l'afficher.
   const challengeOpen = score.active === floor.number
   const [challengeTotal, setChallengeTotal] = useState<number | null>(null)
-  // Bout du défilement atteint, juste avant la transition d'étage (jauge de sortie) :
-  // c'est là que Femri propose son défi.
   const [atEnd, setAtEnd] = useState(false)
-  // Proposition en attente ou défi en cours : l'étage est figé (ni défilement, ni œuvre).
   const frozen = challengeOpen || score.offer === floor.number
 
-  // En quittant l'étage sans avoir répondu, la proposition tombe.
   useEffect(() => () => withdrawOffer(floor.number), [floor.number])
+
   const floorRef = useRef<HTMLElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
-  const coolingDown = useRef(false)
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [zoom, setZoom] = useState<Zoom | null>(null)
+  const [zoom, setZoom] = useState<GalleryZoom | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [position, setPosition] = useState<number>(floor.from)
-  // Jauge (0 -> 1) de sortie vers l'étage supérieur, remplie en scrollant en fin d'étage.
   const [leaving, setLeaving] = useState(0)
   const leaveTimer = useRef<number | undefined>(undefined)
   const leftFloor = useRef(false)
   const leaveAmount = useRef(0)
 
-  /**
-   * Points de repère « défilement -> année » : début de l'étage, chaque œuvre
-   * centrée à l'écran, fin de l'étage. Entre deux repères, on interpole.
-   */
   function anchors(): [number, number][] {
     const el = scrollerRef.current
     if (!el) return []
@@ -136,18 +109,6 @@ export default function FloorGallery({
     setPosition(floor.to)
   }
 
-  function prefersReducedMotion(): boolean {
-    return (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-  }
-
-  /**
-   * Monter à l'étage suivant. Tant que le défi de l'étage est jouable et sans
-   * réponse, Femri le propose d'abord (même si toutes les œuvres n'ont pas été
-   * vues) : on ne monte qu'après « Relever le défi » ou « Non merci ».
-   */
   function leaveUp() {
     if (leftFloor.current || frozen) return
     if (canChallenge) {
@@ -181,38 +142,12 @@ export default function FloorGallery({
     const floorEl = floorRef.current
     if (!floorEl) return
 
-    // Zone à cadrer : le cadre et son cartel.
-    const box = frame.getBoundingClientRect()
-    const label = frame.parentElement?.querySelector('.exhibit__label')?.getBoundingClientRect()
-    const bottom = label ? label.bottom : box.bottom
-    const area = floorEl.getBoundingClientRect()
-
-    // Position dans le mur (non zoomé), en tenant compte du défilement
-    // et du zoom courant si on passe d'une œuvre à l'autre.
-    const scroll = scrollerRef.current?.scrollLeft ?? 0
-    const cur = zoom ?? { scale: 1, x: 0, y: 0 }
-    const left = (box.left - area.left + scroll - cur.x) / cur.scale
-    const top = (box.top - area.top - cur.y) / cur.scale
-    const width = box.width / cur.scale
-    const height = (bottom - box.top) / cur.scale
-
-    // L'œuvre se cale dans l'espace libre à gauche de la boîte de dialogue.
-    const freeWidth = area.width - DIALOG_RIGHT - dialogWidth(area.width) - DIALOG_GAP
-    const scale = Math.min(MAX_SCALE, (area.height * 0.7) / height, (freeWidth * 0.85) / width)
-    // Le mur zoomé doit toujours couvrir tout l'écran en hauteur.
-    const y = area.height * TARGET_Y - (top + height / 2) * scale
     openerRef.current = frame
-    setZoom({
-      scale,
-      x: freeWidth / 2 + scroll - (left + width / 2) * scale,
-      y: Math.min(0, Math.max(area.height * (1 - scale), y)),
-    })
+    setZoom(computeExhibitZoom(frame, floorEl, scrollerRef.current?.scrollLeft ?? 0, zoom))
     setActiveId(id)
   }
 
   function close(restoreFocus = true) {
-    coolingDown.current = true
-    window.setTimeout(() => (coolingDown.current = false), REOPEN_COOLDOWN_MS)
     setActiveId(null)
     setZoom(null)
     if (restoreFocus && openerRef.current) {
@@ -221,27 +156,22 @@ export default function FloorGallery({
     }
   }
 
-  // Molette -> défilement horizontal (et dézoom si une œuvre est ouverte).
-  // On arrête la propagation pour que la roulette des années (écoute
-  // globale sur window) ne change pas d'étage.
   const onWheel = useEffectEvent((e: WheelEvent) => {
     const el = scrollerRef.current
     if (!el || e.ctrlKey) return
     e.preventDefault()
     e.stopPropagation()
-    // Pendant la proposition et le défi de Femri, l'étage ne bouge pas.
     if (frozen) return
-    // Molette au-dessus de la question : on ne bouge pas.
     if ((e.target as Element).closest('.dialog')) return
     if (activeId !== null) {
       close(false)
       return
     }
+
     const raw = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
     const delta = e.deltaMode === 1 ? raw * 40 : raw
     const remaining = el.scrollWidth - el.clientWidth - el.scrollLeft
 
-    // Retour en arrière dans l'étage avant de remonter à l'époque précédente.
     if (delta <= 0) {
       if (el.scrollLeft > 1 || floor.from <= FLOORS[0].from) {
         window.clearTimeout(leaveTimer.current)
@@ -268,15 +198,12 @@ export default function FloorGallery({
       return
     }
 
-    // Butée de fin d'étage : la molette remplit la jauge de sortie.
     if (remaining <= 1) {
       if (leftFloor.current) return
-      // Défi pas encore proposé : Femri parle avant que la jauge de sortie démarre.
       if (canChallenge) {
         offerChallenge(floor.number)
         return
       }
-      // Ref plutôt que l'état : plusieurs crans peuvent arriver avant un rendu.
       const next = Math.min(1, leaveAmount.current + delta / LEAVE_THRESHOLD)
       leaveAmount.current = next
       setLeaving(next)
@@ -292,7 +219,6 @@ export default function FloorGallery({
       return
     }
 
-    // Ralentissement progressif à l'approche de la fin.
     window.clearTimeout(leaveTimer.current)
     leaveAmount.current = 0
     setLeaving(0)
@@ -339,7 +265,6 @@ export default function FloorGallery({
     if (!el) return
     const wheel = (e: WheelEvent) => onWheel(e)
     const key = (e: KeyboardEvent) => onKey(e)
-    // Étage plus court que l'écran, ou redimensionnement : le bout peut être atteint sans défiler.
     const scroller = scrollerRef.current
     const resize = new ResizeObserver(() => {
       setAtEnd(isAtEnd())
@@ -355,22 +280,18 @@ export default function FloorGallery({
     }
   }, [])
 
-  // Le défi démarre (accepté dans la bulle de Femri) : une question ouverte se referme.
   if (challengeOpen && activeId !== null) {
     setActiveId(null)
     setZoom(null)
   }
 
   const active = floor.inventions.find((i) => i.id === activeId) ?? null
-
-  // Au bout de l'étage, quiz refermé, avec des points : Femri propose son défi.
-  // Réévalué à chaque changement (points gagnés au dernier quiz, retour au bout…),
-  // et non sur le seul événement de défilement, qui pouvait être manqué.
   const wantsOffer = canChallenge && atEnd && activeId === null && !challengeOpen
+
   useEffect(() => {
     if (wantsOffer && getScore().offer !== floor.number) offerChallenge(floor.number)
   }, [wantsOffer, floor.number])
-  // Femri coupé pendant qu'une proposition attendait (quiz ouvert) : elle tombe.
+
   useEffect(() => {
     if (!femriActive) withdrawOffer(floor.number)
   }, [femriActive, floor.number])
@@ -396,7 +317,11 @@ export default function FloorGallery({
       >
         <div
           className="floor__track"
-          style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` } : undefined}
+          style={
+            zoom
+              ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }
+              : undefined
+          }
         >
           <section className="floor__entrance">
             <div className="floor__intro">
@@ -409,14 +334,14 @@ export default function FloorGallery({
               </h1>
               <p className="floor__title">{floor.title}</p>
               {floor.anticipation && (
-                <p className="floor__note">À partir d'ici, l'histoire est imaginée.</p>
+                <p className="floor__note">À partir d&apos;ici, l&apos;histoire est imaginée.</p>
               )}
               <p className="floor__hint">
-                Faites défiler ou utilisez ← → pour visiter l'étage
+                Faites défiler ou utilisez ← → pour visiter l&apos;étage
               </p>
               {floor.from > FLOORS[0].from && (
                 <p className="floor__note">
-                  Scrollez vers le haut au début de l'étage pour revenir à l'époque précédente.
+                  Scrollez vers le haut au début de l&apos;étage pour revenir à l&apos;époque précédente.
                 </p>
               )}
             </div>
@@ -432,13 +357,13 @@ export default function FloorGallery({
                 withBench={i % 2 === 0}
                 onOpen={(frame) => open(inv.id, frame)}
               />
-              {i < floor.inventions.length - 1 && <FakeWindow />}
+              {i < floor.inventions.length - 1 && <MuseumWindow />}
             </Fragment>
           ))}
 
           <section className="floor__exit">
             <div className="floor__intro">
-              <p className="floor__kicker">Fin de l'étage {floor.number}</p>
+              <p className="floor__kicker">Fin de l&apos;étage {floor.number}</p>
               {isLast && <p className="floor__years">Étage ?</p>}
               <p className="floor__title">
                 {Object.keys(answers).length} sur{' '}
@@ -458,10 +383,10 @@ export default function FloorGallery({
                             : challengeAvailable && !femriActive
                               ? 'Femri est coupé : rappelez-le pour qu’il vous propose son défi.'
                               : score.points === 0
-                              ? canChallenge
-                                ? 'Aucun point ? Femri vous en prête 10 pour jouer, une seule fois.'
-                                : 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
-                              : `Vous avez ${score.points} points à jouer avec Femri.`}
+                                ? canChallenge
+                                  ? 'Aucun point ? Femri vous en prête 10 pour jouer, une seule fois.'
+                                  : 'Gagnez des points aux quiz : Femri vous proposera ensuite de les jouer.'
+                                : `Vous avez ${score.points} points à jouer avec Femri.`}
                   </p>
                   {canChallenge && !challengeOpen && (
                     <button
@@ -475,7 +400,7 @@ export default function FloorGallery({
                 </div>
               )}
               {isLast && (
-                <p className="floor__note">Un dernier étage n'apparaît sur aucun plan du musée.</p>
+                <p className="floor__note">Un dernier étage n&apos;apparaît sur aucun plan du musée.</p>
               )}
               <p className="floor__hint">
                 {isLast
@@ -560,13 +485,10 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
         onClick={(e) => onOpen(e.currentTarget)}
         onFocus={(e) => {
           if (active) return
-          const reduced =
-            typeof window !== 'undefined' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
           e.currentTarget.scrollIntoView({
             inline: 'center',
             block: 'nearest',
-            behavior: reduced ? 'auto' : 'smooth',
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
           })
         }}
         aria-label={`${invention.name}, ${formatYear(invention.year, anticipation)} : ${invention.infoOnly ? 'ouvrir la présentation' : 'ouvrir la question'}`}
@@ -593,22 +515,6 @@ function Exhibit({ invention, active, answered, anticipation, withBench, onOpen 
           <span className="bench__leg" />
         </div>
       )}
-    </section>
-  )
-}
-
-/** Fausse fenêtre entre deux œuvres : ciel de nuit, quelques étoiles. */
-function FakeWindow() {
-  return (
-    <section className="bay" aria-hidden="true">
-      <div className="window">
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__planet" />
-      </div>
-      <div className="window__sill" />
     </section>
   )
 }

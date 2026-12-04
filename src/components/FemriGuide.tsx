@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { FemriIntrusion, FemriStatus } from './femriPreferences'
+import { prefersReducedMotion } from '../utils/galleryZoom'
+import type { FemriIntrusion, FemriStatus } from '../utils/femriPreferences'
 import './FemriGuide.css'
 
 const INTRUSION_OPTIONS: ReadonlyArray<{
@@ -39,14 +40,9 @@ export interface FemriGuideProps {
   avatars: string[]
   actionLabel?: string
   onAction?: () => void
-  /** Second choix (ex. « Non merci »), affiché à côté de l'action principale. */
   secondaryActionLabel?: string
   onSecondaryAction?: () => void
   dismissible?: boolean
-  /**
-   * Femri attend une réponse (défi du casino) : la bulle reste ouverte, sans
-   * croix ni moyen de la masquer ou de couper Femri, jusqu'au choix du visiteur.
-   */
   locked?: boolean
   clearRightTimeline?: boolean
   side?: 'right' | 'left'
@@ -125,11 +121,7 @@ export function FemriGuide({
       return
     }
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (reducedMotion || intrusion === 'low') {
+    if (prefersReducedMotion() || intrusion === 'low') {
       const id = window.requestAnimationFrame(() => {
         setTypedState({
           token,

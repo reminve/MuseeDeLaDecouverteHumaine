@@ -10,7 +10,6 @@
   min-height: 100%;
   width: 100%;
   overflow: hidden;
-  /* Même structure de mur que la première décennie, en palette rouge / violet néon */
   background:
     radial-gradient(circle at 50% 94%, rgba(255, 30, 86, 0.34) 0%, rgba(181, 23, 158, 0.16) 45%, transparent 78%),
     linear-gradient(to top, var(--base) 0 12%, transparent 12%),
@@ -48,7 +47,6 @@
   pointer-events: none;
 }
 
-/* ---------- Frise en haut façon FloorTimeline ---------- */
 .nuke-timeline {
   position: absolute;
   top: 16px;
@@ -76,7 +74,6 @@
   background: var(--frame);
 }
 
-/* ---------- Galerie statique ---------- */
 .nuke-gallery {
   position: relative;
   height: 88%;
@@ -89,7 +86,6 @@
   z-index: 10;
 }
 
-/* Fenêtres (style .window) */
 .nuke-bay {
   display: flex;
   flex-direction: column;
@@ -125,7 +121,6 @@
   border-top: none;
 }
 
-/* Cadres d'exposition + cartels + bancs */
 .nuke-exhibit {
   position: relative;
   display: flex;
@@ -190,7 +185,6 @@
   right: 16px;
 }
 
-/* 404_ central */
 .nuke-code {
   margin: 0;
   display: flex;
@@ -215,7 +209,6 @@
   animation: nuke-blink 1s steps(1, end) infinite;
 }
 
-/* Barre de scroll en bas */
 .nuke-scrollbar {
   position: absolute;
   left: 50%;
@@ -323,7 +316,6 @@
   outline-offset: 2px;
 }
 
-/* ---------- Message de fin (partie gagnée) ---------- */
 .nuke-end {
   position: absolute;
   inset: 0;
@@ -347,7 +339,6 @@
   font-size: 32px;
   line-height: 1.15;
 }
-/* Rang final : médaille pixel aux couleurs du rang. */
 .nuke-rank {
   display: flex;
   align-items: center;

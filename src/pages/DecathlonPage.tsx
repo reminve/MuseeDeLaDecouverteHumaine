@@ -7,33 +7,36 @@ import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
+import GravelSheet from '../components/decathlon/GravelSheet'
+import SocksSheet from '../components/decathlon/SocksSheet'
+import MuseumWindow from '../components/museum/MuseumWindow'
 import { DECATHLON_PRODUCTS, type DecathlonProduct } from '../data/decathlonProducts'
-import GravelSheet from './decathlon/GravelSheet'
-import SocksSheet from './decathlon/SocksSheet'
+import {
+  computeExhibitZoom,
+  prefersReducedMotion,
+  type GalleryZoom,
+} from '../utils/galleryZoom'
 import './DecathlonPage.css'
 
-/** Éléments atteignables au clavier, pour garder le focus dans la fiche. */
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
 
-/** Tailles de texte proposées dans la fiche (ajustement typographique). */
 const TEXT_SCALES = [
   { id: 1, label: 'A', name: 'Texte normal' },
   { id: 1.15, label: 'A+', name: 'Texte grand' },
   { id: 1.3, label: 'A++', name: 'Texte très grand' },
 ]
 
-// Photos produits retravaillées comme les autres étages (7:5, palette réduite).
 const PRODUCT_IMAGES = import.meta.glob<string>('../assets/decathlon/*.png', {
   eager: true,
   query: '?url',
   import: 'default',
 })
+
 function productImage(product: DecathlonProduct): string | undefined {
   return PRODUCT_IMAGES[`../assets/decathlon/${product.id}.png`]
 }
 
-// Libellés courts de la frise.
 const SHORT_LABELS: Record<DecathlonProduct['id'], string> = {
   tent: 'Tente',
   easybreath: 'Masque',
@@ -42,14 +45,6 @@ const SHORT_LABELS: Record<DecathlonProduct['id'], string> = {
   rcrf: 'Vélo route',
   kipsta: 'Ballon',
 }
-
-// Mêmes réglages de zoom que les autres étages (FloorGallery).
-const DIALOG_RIGHT = 48
-const DIALOG_GAP = 32
-const dialogWidth = (w: number) => Math.min(460, Math.max(320, w * 0.34))
-const TARGET_Y = 0.48
-const MAX_SCALE = 2.2
-const REOPEN_COOLDOWN_MS = 500
 
 type Props = {
   onChangeYear: (year: number) => void
@@ -67,9 +62,12 @@ export default function DecathlonPage({
 }: Props) {
   const floorRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
   const leaveTimer = useRef<number | undefined>(undefined)
   const leaveAmount = useRef(0)
   const leftFloor = useRef(false)
+
   const [activeId, setActiveId] = useState<DecathlonProduct['id'] | null>(null)
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>('discovery')
   const [selectedSize, setSelectedSize] = useState('')
@@ -77,18 +75,14 @@ export default function DecathlonPage({
   const [highContrast, setHighContrast] = useState(false)
   const [textScale, setTextScale] = useState(1)
   const [readableFont, setReadableFont] = useState(false)
-  const dialogRef = useRef<HTMLElement>(null)
   const [leaving, setLeaving] = useState(0)
-  const [zoom, setZoom] = useState<{ scale: number; x: number; y: number } | null>(null)
+  const [zoom, setZoom] = useState<GalleryZoom | null>(null)
   const [position, setPosition] = useState(0)
   const [seen, setSeen] = useState<Set<DecathlonProduct['id']>>(() => new Set())
-  const coolingDown = useRef(false)
-  const openerRef = useRef<HTMLElement | null>(null)
+
   const active = DECATHLON_PRODUCTS.find((product) => product.id === activeId) ?? null
 
   function close(restoreFocus = true) {
-    coolingDown.current = true
-    window.setTimeout(() => (coolingDown.current = false), REOPEN_COOLDOWN_MS)
     setActiveId(null)
     setZoom(null)
     setSelectedSize('')
@@ -100,48 +94,25 @@ export default function DecathlonPage({
     }
   }
 
-  /** Ouvre la fiche : le cadre se cale à gauche, la fiche à droite (comme les autres étages). */
   function open(product: DecathlonProduct, frame: HTMLElement) {
     if (product.id === activeId) return
     const floorEl = floorRef.current
     if (!floorEl) return
 
-    const box = frame.getBoundingClientRect()
-    const label = frame.parentElement?.querySelector('.exhibit__label')?.getBoundingClientRect()
-    const bottom = label ? label.bottom : box.bottom
-    const area = floorEl.getBoundingClientRect()
-    const scroll = scrollerRef.current?.scrollLeft ?? 0
-    const cur = zoom ?? { scale: 1, x: 0, y: 0 }
-    const left = (box.left - area.left + scroll - cur.x) / cur.scale
-    const top = (box.top - area.top - cur.y) / cur.scale
-    const width = box.width / cur.scale
-    const height = (bottom - box.top) / cur.scale
-
-    const freeWidth = area.width - DIALOG_RIGHT - dialogWidth(area.width) - DIALOG_GAP
-    const scale = Math.min(MAX_SCALE, (area.height * 0.7) / height, (freeWidth * 0.85) / width)
-    const y = area.height * TARGET_Y - (top + height / 2) * scale
     openerRef.current = frame
-    setZoom({
-      scale,
-      x: freeWidth / 2 + scroll - (left + width / 2) * scale,
-      y: Math.min(0, Math.max(area.height * (1 - scale), y)),
-    })
+    setZoom(computeExhibitZoom(frame, floorEl, scrollerRef.current?.scrollLeft ?? 0, zoom))
     setActiveId(product.id)
     setSeen((prev) => new Set(prev).add(product.id))
     setSelectedSize('')
-    // Géométrie variable : le gravel s'adresse d'abord à un public confirmé.
     setReadingLevel(product.id === 'gravel' ? 'technical' : 'discovery')
     onProductDetailsChange?.(true)
   }
 
-  // À l'ouverture d'une fiche, le focus passe sur son titre (annoncé par les lecteurs
-  // d'écran) ; il revient au cadre à la fermeture (voir `close`).
   useEffect(() => {
     if (activeId === null) return
     dialogRef.current?.querySelector<HTMLElement>('.dialog__name')?.focus({ preventScroll: true })
   }, [activeId])
 
-  /** Piège à focus : Tab et Maj+Tab bouclent dans la fiche ouverte. */
   function trapFocus(event: ReactKeyboardEvent<HTMLElement>) {
     if (event.key !== 'Tab' || !dialogRef.current) return
     const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
@@ -160,7 +131,6 @@ export default function DecathlonPage({
     }
   }
 
-  /** Position dans la frise : 0 = premier produit, 5 = dernier (interpolé au défilement). */
   function anchors(): number[] {
     const el = scrollerRef.current
     if (!el) return []
@@ -190,8 +160,7 @@ export default function DecathlonPage({
     const pts = anchors()
     if (!el || pts[index] === undefined) return
     if (activeId !== null) close(false)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollTo({ left: pts[index], behavior: reduced ? 'auto' : 'smooth' })
+    el.scrollTo({ left: pts[index], behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }
 
   useEffect(() => () => onProductDetailsChange?.(false), [onProductDetailsChange])
@@ -315,10 +284,13 @@ export default function DecathlonPage({
       >
         <div
           className="floor__track"
-          style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` } : undefined}
+          style={
+            zoom
+              ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }
+              : undefined
+          }
         >
           <section className="floor__entrance">
-            {/* Enseigne suspendue au-dessus de l'accueil de l'étage. */}
             <div className="decathlon__sign" role="img" aria-label="Decathlon, 50 ans">
               <span className="decathlon__sign-logo" />
             </div>
@@ -330,7 +302,11 @@ export default function DecathlonPage({
                 Six objets, six façons de réinventer le mouvement.
               </p>
               <p className="floor__hint">Faites défiler pour visiter l’étage →</p>
-              <button className="decathlon__floor-link" type="button" onClick={() => onChangeYear(2025)}>
+              <button
+                className="decathlon__floor-link"
+                type="button"
+                onClick={() => onChangeYear(2025)}
+              >
                 ↑ Redescendre en 2016–2025
               </button>
             </div>
@@ -365,7 +341,7 @@ export default function DecathlonPage({
                   </div>
                 )}
               </section>
-              {index < DECATHLON_PRODUCTS.length - 1 && <DecathlonWindow />}
+              {index < DECATHLON_PRODUCTS.length - 1 && <MuseumWindow />}
             </Fragment>
           ))}
 
@@ -379,7 +355,11 @@ export default function DecathlonPage({
               <div className="floor__leave" aria-hidden="true">
                 <span className="floor__leave-bar" style={{ width: `${leaving * 100}%` }} />
               </div>
-              <button className="decathlon__floor-link" type="button" onClick={() => onChangeYear(2027)}>
+              <button
+                className="decathlon__floor-link"
+                type="button"
+                onClick={() => onChangeYear(2027)}
+              >
                 Monter en 2027–2035 ↓
               </button>
             </div>
@@ -422,23 +402,39 @@ export default function DecathlonPage({
           <header className="dialog__header">
             <div>
               <p className="dialog__year">{active.milestone}</p>
-              <p className="decathlon__brand">{active.brand} · {active.category}</p>
-              <h2 className="dialog__name" id="product-name" tabIndex={-1}>{active.name}</h2>
+              <p className="decathlon__brand">
+                {active.brand} · {active.category}
+              </p>
+              <h2 className="dialog__name" id="product-name" tabIndex={-1}>
+                {active.name}
+              </h2>
             </div>
-            <button type="button" className="dialog__close" onClick={() => close()} aria-label="Fermer la fiche">
+            <button
+              type="button"
+              className="dialog__close"
+              onClick={() => close()}
+              aria-label="Fermer la fiche"
+            >
               ×
             </button>
           </header>
 
-          {/* Réglages de lecture en tête de fiche : accessibles avant le contenu. */}
           <div className="decathlon__accessibility" role="group" aria-label="Confort de lecture">
-            <button type="button" aria-pressed={calmMode} onClick={() => setCalmMode((value) => !value)}>
+            <button type="button" aria-pressed={calmMode} onClick={() => setCalmMode((v) => !v)}>
               Lecture épurée
             </button>
-            <button type="button" aria-pressed={highContrast} onClick={() => setHighContrast((value) => !value)}>
+            <button
+              type="button"
+              aria-pressed={highContrast}
+              onClick={() => setHighContrast((v) => !v)}
+            >
               Contraste renforcé
             </button>
-            <button type="button" aria-pressed={readableFont} onClick={() => setReadableFont((value) => !value)}>
+            <button
+              type="button"
+              aria-pressed={readableFont}
+              onClick={() => setReadableFont((v) => !v)}
+            >
               Police lisible
             </button>
             {TEXT_SCALES.map((scale) => (
@@ -466,7 +462,11 @@ export default function DecathlonPage({
             </p>
           )}
 
-          <div className="decathlon__personalisation" role="group" aria-label="Adapter la description à mon niveau">
+          <div
+            className="decathlon__personalisation"
+            role="group"
+            aria-label="Adapter la description à mon niveau"
+          >
             <span>Votre niveau</span>
             <button
               type="button"
@@ -508,7 +508,11 @@ export default function DecathlonPage({
                     onChange={(event) => setSelectedSize(event.target.value)}
                   >
                     <option value="">Choisir</option>
-                    {active.sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+                    {active.sizes.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
                   </select>
                   {selectedSize && (
                     <span className="decathlon__size-hint" role="status">
@@ -550,12 +554,22 @@ export default function DecathlonPage({
           )}
 
           {active.innovationUrl && (
-            <a className="decathlon__story" href={active.innovationUrl} target="_blank" rel="noreferrer">
+            <a
+              className="decathlon__story"
+              href={active.innovationUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
               L’histoire de cette innovation ↗
             </a>
           )}
 
-          <a className="decathlon__buy" href={active.productUrl} target="_blank" rel="noreferrer">
+          <a
+            className="decathlon__buy"
+            href={active.productUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
             {active.price} · Voir chez Decathlon ↗
           </a>
         </section>
@@ -570,21 +584,5 @@ function ProductArtwork({ product }: { product: DecathlonProduct }) {
     <img className="exhibit__image" src={src} alt="" />
   ) : (
     <span className="exhibit__placeholder">Illustration à venir</span>
-  )
-}
-
-/** Fenêtre ouverte sur la montagne (clin d’œil aux Alpes, berceau de Quechua). */
-function DecathlonWindow() {
-  return (
-    <section className="bay" aria-hidden="true">
-      <div className="window">
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__pane" />
-        <span className="window__planet" />
-      </div>
-      <div className="window__sill" />
-    </section>
   )
 }

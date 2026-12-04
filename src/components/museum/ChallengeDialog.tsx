@@ -5,19 +5,12 @@ import { BAILOUT_POINTS, PAYOUT, settleChallenge, useScore, type ZeroEvent } fro
 type Props = {
   floorNumber: number
   questions: ChallengeQuestion[]
-  /** Résultat d'une question, pour les réactions de Femri. */
   onResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
-  /** Fin du défi (ou élimination), avec le gain net total des mises. */
   onFinish: (total: number) => void
 }
 
 const STAKES = [10, 25, 50]
 
-/**
- * Défi de Femri en fin d'étage : trois questions plus difficiles. Avant
- * chacune, le visiteur mise une partie de ses points ; une bonne réponse
- * rapporte toujours deux fois la mise, une mauvaise la fait perdre.
- */
 export default function ChallengeDialog({ floorNumber, questions, onResult, onFinish }: Props) {
   const titleId = useId()
   const { points } = useScore()

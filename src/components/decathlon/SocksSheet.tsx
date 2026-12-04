@@ -1,12 +1,6 @@
 import { useId, useState } from 'react'
 import { SOCKS, euros, type SockSize } from '../../data/decathlonSmart'
-
-/*
- * Fiche « chaussettes » : un achat rapide et quotidien. L'interface va droit au
- * but (pointure → lot, couleur, nombre de lots) et reste ludique : on choisit
- * son sport et son rythme de jeu, la fiche en déduit le nombre de lots utile et
- * place ce rythme sur la jauge de résistance du produit.
- */
+import AccessoriesList from './AccessoriesList'
 
 type Sport = (typeof SOCKS.sports)[number]
 type Rhythm = 'low' | 'mid' | 'high'
@@ -23,19 +17,29 @@ function lotFor(shoe: number): SockSize {
   return shoe <= 38 ? '35/38' : shoe <= 42 ? '39/42' : '43/46'
 }
 
-/** Une paire par séance, une lessive par semaine : de quoi tenir jusqu'au lavage. */
 function suggestedLots(rhythm: Rhythm): number {
   const sessions = RHYTHMS.find((r) => r.id === rhythm)!.sessions
   return Math.max(1, Math.ceil(sessions / SOCKS.pairsPerLot))
 }
 
-/** Accessoires proposés selon le sport et le rythme choisis. */
 function accessoriesFor(sport: Sport, rhythm: Rhythm): { name: string; reason: string }[] {
   const bySport: Record<Sport, { name: string; reason: string }> = {
-    Tennis: { name: 'Poignets éponge', reason: 'Sur le court, la transpiration descend vers la raquette : le poignet l’arrête avant le grip.' },
-    Padel: { name: 'Chaussures à semelle chevrons', reason: 'Le padel se joue sur gazon synthétique sablé : la semelle accroche, la chaussette renforcée protège le talon.' },
-    Badminton: { name: 'Chaussures indoor à semelle gomme', reason: 'Les fentes répétées sollicitent la pointe : une bonne semelle limite le glissement du pied dans la chaussure.' },
-    Squash: { name: 'Lunettes de protection', reason: 'En squash, la balle rebondit vite et près du visage : c’est l’accessoire conseillé en priorité.' },
+    Tennis: {
+      name: 'Poignets éponge',
+      reason: 'Sur le court, la transpiration descend vers la raquette : le poignet l’arrête avant le grip.',
+    },
+    Padel: {
+      name: 'Chaussures à semelle chevrons',
+      reason: 'Le padel se joue sur gazon synthétique sablé : la semelle accroche, la chaussette renforcée protège le talon.',
+    },
+    Badminton: {
+      name: 'Chaussures indoor à semelle gomme',
+      reason: 'Les fentes répétées sollicitent la pointe : une bonne semelle limite le glissement du pied dans la chaussure.',
+    },
+    Squash: {
+      name: 'Lunettes de protection',
+      reason: 'En squash, la balle rebondit vite et près du visage : c’est l’accessoire conseillé en priorité.',
+    },
   }
   const list = [bySport[sport]]
   if (rhythm !== 'low') {
@@ -65,7 +69,6 @@ export default function SocksSheet() {
 
   return (
     <div className="smart smart--socks">
-      {/* 1. Pointure → taille du lot */}
       <fieldset className="smart__block">
         <legend className="smart__title">1. Ma pointure</legend>
         <div className="smart__chips smart__chips--sizes">
@@ -88,7 +91,6 @@ export default function SocksSheet() {
         </p>
       </fieldset>
 
-      {/* 2. Couleur */}
       <fieldset className="smart__block">
         <legend className="smart__title">2. Couleur</legend>
         <div className="smart__chips">
@@ -114,36 +116,56 @@ export default function SocksSheet() {
         )}
       </fieldset>
 
-      {/* 3. Mise en situation : sport et rythme */}
       <fieldset className="smart__block">
         <legend className="smart__title">3. Mon jeu</legend>
         <div className="smart__chips" role="group" aria-label="Mon sport">
           {SOCKS.sports.map((s) => (
-            <button key={s} type="button" className="smart__chip" aria-pressed={sport === s} onClick={() => setSport(s)}>
+            <button
+              key={s}
+              type="button"
+              className="smart__chip"
+              aria-pressed={sport === s}
+              onClick={() => setSport(s)}
+            >
               {s}
             </button>
           ))}
         </div>
         <div className="smart__chips" role="group" aria-label="Je joue">
           {RHYTHMS.map((r) => (
-            <button key={r.id} type="button" className="smart__chip" aria-pressed={rhythm === r.id} onClick={() => setRhythm(r.id)}>
+            <button
+              key={r.id}
+              type="button"
+              className="smart__chip"
+              aria-pressed={rhythm === r.id}
+              onClick={() => setRhythm(r.id)}
+            >
               {r.label}
             </button>
           ))}
         </div>
       </fieldset>
 
-      {/* 4. Nombre de lots */}
       <div className="smart__block">
         <p className="smart__title" id={`${uid}-lots`}>4. Nombre de lots</p>
         <div className="smart__stepper" role="group" aria-labelledby={`${uid}-lots`}>
-          <button type="button" onClick={() => setLots((n) => Math.max(1, n - 1))} disabled={lots <= 1} aria-label="Un lot de moins">
+          <button
+            type="button"
+            onClick={() => setLots((n) => Math.max(1, n - 1))}
+            disabled={lots <= 1}
+            aria-label="Un lot de moins"
+          >
             −
           </button>
           <output aria-live="polite">
             {lots} lot{lots > 1 ? 's' : ''} · {pairs} paires
           </output>
-          <button type="button" onClick={() => setLots((n) => Math.min(10, n + 1))} disabled={lots >= 10} aria-label="Un lot de plus">
+          <button
+            type="button"
+            onClick={() => setLots((n) => Math.min(10, n + 1))}
+            disabled={lots >= 10}
+            aria-label="Un lot de plus"
+          >
             +
           </button>
         </div>
@@ -158,7 +180,6 @@ export default function SocksSheet() {
         )}
       </div>
 
-      {/* Jauge de résistance : intensité prévue par Decathlon vs rythme choisi */}
       <div className="smart__block">
         <p className="smart__title">Jauge de résistance</p>
         <div
@@ -167,7 +188,10 @@ export default function SocksSheet() {
           aria-label={`Conçue pour une intensité faible. Votre rythme : ${RHYTHMS[rhythmIndex].label}.`}
         >
           {['Faible', 'Moyenne', 'Élevée'].map((level, i) => (
-            <span key={level} className={`smart__gauge-cell${i === 0 ? ' smart__gauge-cell--rated' : ''}`}>
+            <span
+              key={level}
+              className={`smart__gauge-cell${i === 0 ? ' smart__gauge-cell--rated' : ''}`}
+            >
               {level}
               {i === rhythmIndex && <span className="smart__gauge-you">vous</span>}
             </span>
@@ -185,7 +209,6 @@ export default function SocksSheet() {
         </p>
       </div>
 
-      {/* Entretien (careSymbols) */}
       <details className="smart__block smart__details">
         <summary className="smart__title">Entretien et composition</summary>
         <ul className="smart__care">
@@ -199,7 +222,7 @@ export default function SocksSheet() {
         <p className="smart__note">{SOCKS.firstWash} {SOCKS.composition}.</p>
       </details>
 
-      <Accessories items={accessoriesFor(sport, rhythm)} />
+      <AccessoriesList items={accessoriesFor(sport, rhythm)} />
 
       <section className="smart__block smart__second-life" aria-label="Seconde vie">
         <p className="smart__title">Seconde vie</p>
@@ -218,20 +241,5 @@ export default function SocksSheet() {
         </ul>
       </section>
     </div>
-  )
-}
-
-export function Accessories({ items }: { items: { name: string; reason: string }[] }) {
-  return (
-    <section className="smart__block decathlon__advice" aria-label="Accessoires conseillés">
-      <p className="smart__title">À associer, d’après vos choix</p>
-      <ul>
-        {items.map((item) => (
-          <li key={item.name}>
-            <strong>{item.name}</strong> · {item.reason}
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

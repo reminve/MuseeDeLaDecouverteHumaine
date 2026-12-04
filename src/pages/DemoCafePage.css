@@ -76,24 +76,8 @@
   background: #3b4a40;
 }
 
-.demo-cafe__back {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: #9bc9ad;
-  font-family: inherit;
-  font-size: 1.1rem;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.demo-cafe__back:hover {
-  color: #fef6ec;
-}
-
 .demo-cafe__label-field input:focus-visible,
-.demo-cafe__actions button:focus-visible,
-.demo-cafe__back:focus-visible {
+.demo-cafe__actions button:focus-visible {
   outline: 3px solid #f2ee72;
   outline-offset: 3px;
 }

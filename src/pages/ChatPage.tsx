@@ -3,12 +3,9 @@ import logo from '../assets/logo.png'
 import './ChatPage.css'
 
 type Props = {
-  /** Prompt déjà envoyé (null = écran d'accueil vierge). */
   prompt: string | null
-  /** L'IA "réfléchit". */
   thinking: boolean
   onSubmit: (value: string) => void
-  /** Copie décorative (utilisée par l'effet de glitch) : non interactive. */
   ghost?: boolean
 }
 
@@ -60,15 +57,30 @@ export default function ChatPage({ prompt, thinking, onSubmit, ghost }: Props) {
             disabled={locked}
             autoFocus={!ghost}
           />
-          <button type="submit" disabled={locked || !value.trim()} aria-label="Envoyer" tabIndex={ghost ? -1 : 0}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <button
+            type="submit"
+            disabled={locked || !value.trim()}
+            aria-label="Envoyer"
+            tabIndex={ghost ? -1 : 0}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <path d="M12 20V5M5 12l7-7 7 7" />
             </svg>
           </button>
         </form>
       </main>
       <footer className="chat__credits">
-        Nuit de l&apos;Info · Équipe RFC9110 — Yanis, Matthieu et Rémi
+        Nuit de l&apos;Info · Équipe RFC9110 - Yanis, Matthieu et Rémi
       </footer>
     </div>
   )

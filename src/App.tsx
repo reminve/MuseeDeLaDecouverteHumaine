@@ -1,49 +1,52 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { LithaCoffeeComponent } from 'litha-coffee-component/react'
-import ChatPage from './components/ChatPage'
 import { FemriGuide } from './components/FemriGuide'
+import GlitchTransition from './components/GlitchTransition'
+import { YearRoulette } from './components/YearRoulette'
+import {
+  FEMRI_AVATARS,
+  FEMRI_FLOOR_AVATARS,
+  FEMRI_INTRO_AVATARS,
+  FEMRI_INTRO_MESSAGE,
+  FEMRI_PANIC_2047_MESSAGE,
+  FEMRI_PANIC_AVATARS,
+  FEMRI_RIGHT_BONUS_CHANCE,
+  FEMRI_RIGHT_CHANCE,
+  FEMRI_RIGHT_EXCLAMATIONS,
+  FEMRI_WRONG_EXCLAMATIONS,
+  getMuseumGuideLine,
+  pickRandomIndex,
+} from './data/femriDialogues'
+import { getFloor, type Invention } from './data/floors'
+import {
+  BAILOUT_POINTS,
+  STARTING_POINTS,
+  acceptChallenge,
+  getScore,
+  offerChallenge,
+  rankFor,
+  refuseChallenge,
+  resetScore,
+  subscribeOffers,
+  useScore,
+  type ZeroEvent,
+} from './game/score'
+import { useDocumentTitle } from './hooks/useDocumentTitle'
+import { useFemriIdle } from './hooks/useFemriIdle'
+import { useMuseumAudio } from './hooks/useMuseumAudio'
+import { usePath } from './hooks/usePath'
+import ChatPage from './pages/ChatPage'
+import DemoCafePage from './pages/DemoCafePage'
+import MuseePage from './pages/MuseePage'
+import Nuclear404Page from './pages/Nuclear404Page'
 import {
   loadFemriPreferences,
   saveFemriPreferences,
   type FemriIntrusion,
   type FemriPreferences,
   type FemriStatus,
-} from './components/femriPreferences'
-import GlitchTransition from './components/GlitchTransition'
-import { YearRoulette } from './components/YearRoulette'
-import { getFloor, type Invention } from './data/floors'
-import {
-  acceptChallenge,
-  resetScore,
-  BAILOUT_POINTS,
-  getScore,
-  offerChallenge,
-  rankFor,
-  refuseChallenge,
-  subscribeOffers,
-  useScore,
-  type ZeroEvent,
-} from './game/score'
-import MuseePage from './pages/MuseePage'
-import DemoCafePage from './pages/DemoCafePage'
-import Nuclear404Page from './pages/Nuclear404Page'
-import femri1 from './assets/femri/femri1.png'
-import femri2 from './assets/femri/femri2.png'
-import femri3 from './assets/femri/femri3.png'
-import femri4 from './assets/femri/femri4.png'
-import femri5 from './assets/femri/femri5.png'
-import {
-  playEndMusic,
-  playErrorSound,
-  playFloorMusic,
-  playGlitchSound,
-  setMuseumAudioMuted,
-  stopAllMuseumAudio,
-  stopEndMusic,
-  stopErrorSound,
-  stopFloorMusic,
-  stopGlitchSound,
-} from './utils/museumAudio'
+} from './utils/femriPreferences'
+import { setMuseumAudioMuted, stopAllMuseumAudio } from './utils/museumAudio'
 import './App.css'
 
 const FINAL_SCROLL_YEAR = 2047
@@ -58,128 +61,6 @@ const INTRO_ELEVATOR_EXTRACTION_MS = 4400
 const INTRO_AUTO_OPEN_DELAY_MS = 5500
 const FLOOR_ELEVATOR_MS = 1500
 const FINAL_ELEVATOR_MS = 3800
-const IDLE_TIMEOUT_MS = 30000
-
-const FEMRI_INTRO_MESSAGE =
-  "Salut, moi c'est Femri ! Bienvenue au Musée de la Découverte Humaine, bâti en un peu moins de 15h22 par les ingénieux Rémi, Yanis et Matthieu. Utilisez la molette de votre souris pour voyager d'époque en époque !"
-
-const FEMRI_PANIC_2047_MESSAGE =
-  "Heu… il y a un problème ! On n'a pas encore découvert cette époque… 2047 n'existe pas sur nos plans ! Attendez, l'ascenseur s'emballe !!"
-
-const FEMRI_INTRO_AVATARS = [femri1, femri2, femri3, femri4]
-const FEMRI_PANIC_AVATARS = [femri2, femri5, femri2, femri5]
-const FEMRI_FLOOR_AVATARS = [femri4, femri2, femri3, femri5, femri1]
-
-const FEMRI_IDLE_LINES: ReadonlyArray<{
-  text: (year: number) => string
-  avatars: string[]
-}> = [
-  {
-    text: () => "Eh oh… t'es toujours là ?",
-    avatars: [femri2],
-  },
-  {
-    text: () => "Hey, c'est bizarre… plus rien ne bouge depuis un moment.",
-    avatars: [femri2],
-  },
-  {
-    text: () => "Allô ? Y'a quelqu'un derrière l'écran ?",
-    avatars: [femri5],
-  },
-  {
-    text: (y) => `Tu fais une sieste ou tu es resté bloqué en ${y} ?`,
-    avatars: [femri5],
-  },
-  {
-    text: () => "Je ne voudrais pas te presser, mais j'ai un os à ronger moi…",
-    avatars: [femri3],
-  },
-  {
-    text: () => 'Bon… je m’appuie sur le panneau en t’attendant alors.',
-    avatars: [femri5],
-  },
-  {
-    text: () => 'Psst… bouge la souris que je sache que tu es encore là !',
-    avatars: [femri2],
-  },
-]
-
-const FEMRI_RETURN_LINES: ReadonlyArray<{
-  text: string
-  avatars: string[]
-}> = [
-  {
-    text: "Ah ! Je croyais t'avoir perdu dans une faille temporelle !",
-    avatars: [femri1],
-  },
-  {
-    text: "Ouf, te revoilà ! J'allais lancer une alerte au musée…",
-    avatars: [femri1],
-  },
-  {
-    text: "Aaah, te voilà ! J'ai failli me sentir tout seul sur mon socle.",
-    avatars: [femri3],
-  },
-  {
-    text: "Haha, tu m'as fait peur ! Allez, on reprend la visite ?",
-    avatars: [femri4],
-  },
-  {
-    text: "De retour ! Tu vois, j'ai gardé l'époque bien au chaud.",
-    avatars: [femri1],
-  },
-]
-
-const FEMRI_WRONG_EXCLAMATIONS = [
-  'Aïe, raté !',
-  'Oups, pas tout à fait !',
-  'Oh là là, presque !',
-  'Aïe aïe aïe, loupé !',
-  'Mince, pas celle-là !',
-]
-
-// Réactions de Femri quand le visiteur répond juste (pas à chaque fois).
-const FEMRI_RIGHT_EXCLAMATIONS = [
-  'Bien joué !',
-  'Bravo, en plein dans le mille !',
-  'Exactement !',
-  "Tu m'impressionnes !",
-  'Parfait, rien à redire !',
-  "Je n'aurais pas mieux dit !",
-]
-
-// Probabilité qu'il réagisse à une bonne réponse, et qu'il y ajoute une anecdote.
-const FEMRI_RIGHT_CHANCE = { high: 0.6, medium: 0.25 } as const
-const FEMRI_RIGHT_BONUS_CHANCE = 0.5
-
-function pickRandomIndex(length: number, exclude: number): number {
-  if (length <= 1) return 0
-  let idx = Math.floor(Math.random() * length)
-  if (idx === exclude) {
-    idx = (idx + 1 + Math.floor(Math.random() * (length - 1))) % length
-  }
-  return idx
-}
-
-function getMuseumGuideLine(year: number): { message: string; avatars: string[] } {
-  if (year === 2026) {
-    return {
-      message: 'Étage spécial Decathlon (2026) ! Faites défiler pour découvrir les produits et leurs innovations sportives.',
-      avatars: [femri4],
-    }
-  }
-  const floor = getFloor(year)
-  if (floor) {
-    return {
-      message: `Étage ${floor.number} (${year}) — ${floor.title} ! Cliquez sur les cadres pour explorer, ou changez d'époque.`,
-      avatars: [femri4],
-    }
-  }
-  return {
-    message: `L'étage ${year} est encore en chantier… Scrollez pour découvrir les autres époques !`,
-    avatars: [femri5],
-  }
-}
 
 type Phase = 'chat' | 'thinking' | 'glitch' | 'elevator-closing' | 'museum'
 type RoulettePhase =
@@ -192,35 +73,6 @@ type RoulettePhase =
   | 'opening-doors'
   | 'interactive'
 
-const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '')
-
-function getAppPath(pathname: string): string {
-  if (!APP_BASE_PATH) return pathname
-  if (pathname === APP_BASE_PATH) return '/'
-  if (pathname.startsWith(`${APP_BASE_PATH}/`)) {
-    return pathname.slice(APP_BASE_PATH.length)
-  }
-  return pathname
-}
-
-function getAppHref(path: string): string {
-  return `${APP_BASE_PATH}${path === '/' ? '/' : path}`
-}
-
-function usePath() {
-  const [path, setPath] = useState(() => getAppPath(window.location.pathname))
-  useEffect(() => {
-    const onPop = () => setPath(getAppPath(window.location.pathname))
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-  const navigate = useCallback((to: string) => {
-    window.history.pushState(null, '', getAppHref(to))
-    setPath(getAppPath(window.location.pathname))
-  }, [])
-  return { path, navigate }
-}
-
 function App() {
   const { path, navigate } = usePath()
   const normalizedPath = path.replace(/\/+$/, '') || '/'
@@ -230,30 +82,22 @@ function App() {
   const startsOnNotFound =
     normalizedPath !== '/' && !startsDirectlyOnMuseum && !startsOnDecathlon && !startsOnDemoCafe
 
+  const initialYear = startsOnNotFound
+    ? FINAL_SCROLL_YEAR
+    : startsOnDecathlon
+      ? 2026
+      : startsDirectlyOnMuseum
+        ? 2006
+        : 2046
+
   const [phase, setPhase] = useState<Phase>(
     startsDirectlyOnMuseum || startsOnDecathlon || startsOnNotFound ? 'museum' : 'chat',
   )
   const [prompt, setPrompt] = useState<string | null>(null)
   const [elevatorExploding, setElevatorExploding] = useState(false)
 
-  const [year, setYear] = useState(
-    startsOnNotFound
-      ? FINAL_SCROLL_YEAR
-      : startsOnDecathlon
-        ? 2026
-        : startsDirectlyOnMuseum
-          ? 2006
-          : 2046,
-  )
-  const [liveYear, setLiveYear] = useState(
-    startsOnNotFound
-      ? FINAL_SCROLL_YEAR
-      : startsOnDecathlon
-        ? 2026
-        : startsDirectlyOnMuseum
-          ? 2006
-          : 2046,
-  )
+  const [year, setYear] = useState(initialYear)
+  const [liveYear, setLiveYear] = useState(initialYear)
   const [pageYear, setPageYear] = useState(
     startsOnNotFound ? FINAL_SCROLL_YEAR : startsOnDecathlon ? 2026 : 2006,
   )
@@ -265,18 +109,22 @@ function App() {
 
   const [elevatorLoading, setElevatorLoading] = useState(false)
   const [elevatorProgress, setElevatorProgress] = useState<number | null>(null)
-  const [extractionDurationMs, setExtractionDurationMs] = useState(
-    INTRO_ELEVATOR_EXTRACTION_MS,
-  )
+  const [extractionDurationMs, setExtractionDurationMs] = useState(INTRO_ELEVATOR_EXTRACTION_MS)
   const [quizOpen, setQuizOpen] = useState(false)
-  const [femriPrefs, setFemriPrefs] = useState<FemriPreferences>(
-    loadFemriPreferences,
-  )
+  const [femriPrefs, setFemriPrefs] = useState<FemriPreferences>(loadFemriPreferences)
   const [femriForceOpenKey, setFemriForceOpenKey] = useState(0)
 
-  const initialGuide = startsDirectlyOnMuseum || startsOnDecathlon
-    ? getMuseumGuideLine(startsOnDecathlon ? 2026 : 2006)
-    : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
+  const initialGuide =
+    startsDirectlyOnMuseum || startsOnDecathlon
+      ? (() => {
+          const base = getMuseumGuideLine(startsOnDecathlon ? 2026 : 2006)
+          return {
+            ...base,
+            message: `Je t'offre ${STARTING_POINTS} points pour démarrer ! ${base.message}`,
+          }
+        })()
+      : { message: null as string | null, avatars: FEMRI_INTRO_AVATARS }
+
   const [guideState, setGuideState] = useState<{
     message: string | null
     avatars: string[]
@@ -291,16 +139,11 @@ function App() {
   const floorTimerRef = useRef<number | undefined>(undefined)
   const autoOpenTimerRef = useRef<number | undefined>(undefined)
   const pageYearTimerRef = useRef<number | undefined>(undefined)
-  const idleTimerRef = useRef<number | undefined>(undefined)
   const isIdleRef = useRef(false)
-  const lastIdleIdxRef = useRef(-1)
-  const lastReturnIdxRef = useRef(-1)
   const lastWrongIdxRef = useRef(-1)
   const lastRightIdxRef = useRef(-1)
-  // Dernière anecdote racontée par découverte, pour ne pas se répéter.
   const lastFactIdxRef = useRef<Record<string, number>>({})
   const hadActiveQuizRef = useRef(false)
-  const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
   const yearRef = useRef(year)
   const femriPrefsRef = useRef(femriPrefs)
 
@@ -315,29 +158,15 @@ function App() {
   }, [femriPrefs])
 
   const showGuideLine = useCallback((message: string | null, avatars: string[]) => {
-    setGuideState((prev) => ({
-      message,
-      avatars,
-      key: prev.key + 1,
-    }))
+    setGuideState((prev) => ({ message, avatars, key: prev.key + 1 }))
   }, [])
 
   const clearTimers = useCallback(() => {
-    if (dropTimerRef.current !== undefined) {
-      window.clearTimeout(dropTimerRef.current)
-      dropTimerRef.current = undefined
-    }
-    if (floorTimerRef.current !== undefined) {
-      window.clearTimeout(floorTimerRef.current)
-      floorTimerRef.current = undefined
-    }
-    if (autoOpenTimerRef.current !== undefined) {
-      window.clearTimeout(autoOpenTimerRef.current)
-      autoOpenTimerRef.current = undefined
-    }
-    if (pageYearTimerRef.current !== undefined) {
-      window.clearTimeout(pageYearTimerRef.current)
-      pageYearTimerRef.current = undefined
+    for (const ref of [dropTimerRef, floorTimerRef, autoOpenTimerRef, pageYearTimerRef]) {
+      if (ref.current !== undefined) {
+        window.clearTimeout(ref.current)
+        ref.current = undefined
+      }
     }
   }, [])
 
@@ -349,18 +178,11 @@ function App() {
   }, [clearTimers])
 
   useEffect(() => {
-    if (phase === 'glitch') {
-      playGlitchSound()
-      return () => stopGlitchSound()
-    }
-    stopGlitchSound()
-  }, [phase])
-
-  useEffect(() => {
     if (!elevatorExploding) return
     const t = window.setTimeout(() => setElevatorExploding(false), 900)
     return () => window.clearTimeout(t)
   }, [elevatorExploding])
+
   useEffect(() => {
     if (phase !== 'thinking') return
     const t = window.setTimeout(() => {
@@ -395,8 +217,16 @@ function App() {
     }
   }, [elevatorLoading, extractionDurationMs])
 
+  useEffect(() => {
+    if (phase !== 'elevator-closing') return
+    const t = window.setTimeout(() => {
+      navigate('/musee')
+      setPhase('museum')
+    }, ELEVATOR_DOOR_CLOSE_MS)
+    return () => window.clearTimeout(t)
+  }, [navigate, phase])
+
   const openElevatorDoors = useCallback(() => {
-    // Entrée dans le musée depuis l'accueil : nouvelle visite, le score repart de zéro.
     resetScore()
     clearTimers()
     setElevatorProgress(100)
@@ -411,15 +241,6 @@ function App() {
     setElevatorProgress(0)
     setElevatorLoading(true)
   }, [showGuideLine])
-
-  useEffect(() => {
-    if (phase !== 'elevator-closing') return
-    const t = window.setTimeout(() => {
-      navigate('/musee')
-      setPhase('museum')
-    }, ELEVATOR_DOOR_CLOSE_MS)
-    return () => window.clearTimeout(t)
-  }, [navigate, phase])
 
   const handleUserYearChange = useCallback(
     (nextYear: number) => {
@@ -446,7 +267,7 @@ function App() {
         const pose = FEMRI_FLOOR_AVATARS[nextYear % FEMRI_FLOOR_AVATARS.length]
         showGuideLine(`Direction l'époque ${nextYear}…`, [pose])
       } else {
-        showGuideLine(null, [femri4])
+        showGuideLine(null, [FEMRI_AVATARS.guide])
       }
 
       setExtractionDurationMs(rideDuration - ELEVATOR_DOOR_CLOSE_MS)
@@ -511,83 +332,66 @@ function App() {
       setQuizOpen(invention !== null)
       if (invention !== null) {
         hadActiveQuizRef.current = true
-        showGuideLine(null, [femri2])
+        showGuideLine(null, [FEMRI_AVATARS.curious])
       } else if (hadActiveQuizRef.current) {
         hadActiveQuizRef.current = false
-        // Une proposition de défi attendait : Femri la reformule.
         const pending = getScore().offer
         if (pending !== null) offerChallenge(pending)
-        else showGuideLine(null, [femri4])
+        else showGuideLine(null, [FEMRI_AVATARS.guide])
       }
     },
     [showGuideLine],
   )
 
-  /** Anecdote de Femri sur une découverte, différente de la précédente. */
   const pickFemriFact = useCallback((invention: Invention): string | null => {
     const facts = invention.femri
     if (facts.length === 0) return null
-    const idx = pickRandomIndex(
-      facts.length,
-      lastFactIdxRef.current[invention.id] ?? -1,
-    )
+    const idx = pickRandomIndex(facts.length, lastFactIdxRef.current[invention.id] ?? -1)
     lastFactIdxRef.current[invention.id] = idx
     return facts[idx]
   }, [])
 
-  // Réaction de Femri à une réponse, selon le mode de présence :
-  // - Complet : réagit à chaque erreur avec une anecdote, et souvent aux bonnes réponses ;
-  // - Discret : réagit aux erreurs, rarement (et brièvement) aux bonnes réponses ;
-  // - Minimal : ne s'ouvre jamais seul, l'anecdote d'une erreur reste lisible au clic.
   const handleAnswer = useCallback(
     (invention: Invention, correct: boolean) => {
       const prefs = femriPrefsRef.current
       if (prefs.status !== 'active') return
 
       if (!correct) {
-        const idx = pickRandomIndex(
-          FEMRI_WRONG_EXCLAMATIONS.length,
-          lastWrongIdxRef.current,
-        )
+        const idx = pickRandomIndex(FEMRI_WRONG_EXCLAMATIONS.length, lastWrongIdxRef.current)
         lastWrongIdxRef.current = idx
-        const fact =
-          pickFemriFact(invention) ?? 'Relis la fiche, tout y est expliqué !'
-        showGuideLine(`${FEMRI_WRONG_EXCLAMATIONS[idx]} ${fact}`, [femri2, femri3])
+        const fact = pickFemriFact(invention) ?? 'Relis la fiche, tout y est expliqué !'
+        showGuideLine(`${FEMRI_WRONG_EXCLAMATIONS[idx]} ${fact}`, [
+          FEMRI_AVATARS.curious,
+          FEMRI_AVATARS.playful,
+        ])
         return
       }
 
       if (prefs.intrusion === 'low') return
       if (Math.random() >= FEMRI_RIGHT_CHANCE[prefs.intrusion]) return
-      const idx = pickRandomIndex(
-        FEMRI_RIGHT_EXCLAMATIONS.length,
-        lastRightIdxRef.current,
-      )
+      const idx = pickRandomIndex(FEMRI_RIGHT_EXCLAMATIONS.length, lastRightIdxRef.current)
       lastRightIdxRef.current = idx
       const praise = FEMRI_RIGHT_EXCLAMATIONS[idx]
       const bonus =
         prefs.intrusion === 'high' && Math.random() < FEMRI_RIGHT_BONUS_CHANCE
           ? pickFemriFact(invention)
           : null
-      showGuideLine(bonus ? `${praise} Bonus : ${bonus}` : praise, [femri1, femri4])
+      showGuideLine(bonus ? `${praise} Bonus : ${bonus}` : praise, [
+        FEMRI_AVATARS.happy,
+        FEMRI_AVATARS.guide,
+      ])
     },
     [pickFemriFact, showGuideLine],
   )
 
-  // Défi de fin d'étage : Femri le propose dans sa bulle, avec les deux choix.
-  // La proposition s'affiche même en mode minimal : c'est une question posée au visiteur.
   const score = useScore()
   const showChallengeOffer = useEffectEvent(() => {
     const current = getScore()
-    if (current.offer === null) return
-    // Femri coupé : pas de défi (il n'est proposé qu'en complet, discret ou minimal).
-    if (femriPrefsRef.current.status !== 'active') return
-    // Rouvre la bulle, même si le visiteur avait fermé la réplique précédente.
+    if (current.offer === null || femriPrefsRef.current.status !== 'active') return
     setFemriForceOpenKey((prev) => prev + 1)
   })
   useEffect(() => subscribeOffers(() => showChallengeOffer()), [])
-  // Tant que le visiteur n'a pas répondu, la proposition reste dans la bulle :
-  // les autres répliques (inactivité, année, anecdotes…) ne peuvent plus l'écraser.
-  // Seul un quiz ouvert la met de côté ; elle revient quand il se referme.
+
   const challengeOfferOpen = score.offer !== null && !quizOpen
   const femriLine = challengeOfferOpen
     ? {
@@ -595,32 +399,37 @@ function App() {
           score.points > 0
             ? `Fin de l'étage ! Tu as ${score.points} points. Je te propose un pari : trois questions corsées sur cet étage, et chaque bonne réponse double ta mise. Tu relèves le défi ?`
             : `Fin de l'étage ! Tu n'as pas encore de points… Je t'en prête ${BAILOUT_POINTS} pour jouer, mais une seule fois : si tu retombes à zéro, tu seras éliminé. Trois questions corsées sur cet étage, chaque bonne réponse double ta mise. Tu relèves le défi ?`,
-        avatars: [femri1],
+        avatars: [FEMRI_AVATARS.happy],
         key: -score.offerKey,
       }
     : guideState
 
   const handleAcceptChallenge = useCallback(() => {
     acceptChallenge()
-    showGuideLine("C'est parti ! Choisis ta mise avant chaque question. Bonne chance !", [femri4])
+    showGuideLine("C'est parti ! Choisis ta mise avant chaque question. Bonne chance !", [
+      FEMRI_AVATARS.guide,
+    ])
   }, [showGuideLine])
 
   const handleRefuseChallenge = useCallback(() => {
     refuseChallenge()
-    showGuideLine('Pas de souci, tes points restent bien au chaud. Bonne suite de visite !', [femri4])
+    showGuideLine('Pas de souci, tes points restent bien au chaud. Bonne suite de visite !', [
+      FEMRI_AVATARS.guide,
+    ])
   }, [showGuideLine])
 
   const handleChallengeResult = useCallback(
     (correct: boolean, net: number, event?: ZeroEvent) => {
       const prefs = femriPrefsRef.current
       if (prefs.status !== 'active') return
-      // Tomber à zéro est toujours annoncé, quel que soit le mode de présence.
       if (event) {
         showGuideLine(
           event === 'bailout'
             ? `Aïe, plus un seul point ! Allez, je te dépanne de ${BAILOUT_POINTS} points… mais une seule fois : si tu retombes à zéro, tu es éliminé des défis !`
             : "Zéro, encore… Je t'avais prévenu : tu es éliminé. Je ne te proposerai plus de défi, mais la visite continue !",
-          event === 'bailout' ? [femri3] : [femri2, femri5],
+          event === 'bailout'
+            ? [FEMRI_AVATARS.playful]
+            : [FEMRI_AVATARS.curious, FEMRI_AVATARS.surprised],
         )
         setFemriForceOpenKey((prev) => prev + 1)
         return
@@ -630,7 +439,9 @@ function App() {
         correct
           ? `Doublé ! +${net} points, j'en connais un qui a bien visité l'étage.`
           : `Aïe, ${-net} points de perdus… Même les meilleurs se font avoir.`,
-        correct ? [femri1, femri4] : [femri2, femri3],
+        correct
+          ? [FEMRI_AVATARS.happy, FEMRI_AVATARS.guide]
+          : [FEMRI_AVATARS.curious, FEMRI_AVATARS.playful],
       )
     },
     [showGuideLine],
@@ -640,42 +451,39 @@ function App() {
     (total: number, points: number) => {
       const prefs = femriPrefsRef.current
       if (prefs.status !== 'active' || prefs.intrusion === 'low') return
-      // L'élimination vient d'être annoncée : pas de bilan par-dessus.
       if (getScore().eliminated && total < 0 && points === 0) return
       const { rank, next } = rankFor(points)
       const verdict =
-        total > 0 ? `Bien joué, +${total} points !` : total < 0 ? `Le défi t'a coûté ${-total} points.` : 'Opération blanche.'
+        total > 0
+          ? `Bien joué, +${total} points !`
+          : total < 0
+            ? `Le défi t'a coûté ${-total} points.`
+            : 'Opération blanche.'
       showGuideLine(
         `${verdict} Tu as ${points} points : rang ${rank.label} pour l'instant${next ? ` (${next.label} à partir de ${next.min})` : ', le plus haut !'}.`,
-        [femri4],
+        [FEMRI_AVATARS.guide],
       )
     },
     [showGuideLine],
   )
 
   const handleFemriStatusChange = useCallback((status: FemriStatus) => {
-    if (status !== 'active') {
-      isIdleRef.current = false
-    }
+    if (status !== 'active') isIdleRef.current = false
     setFemriPrefs((prev) => ({ ...prev, status }))
   }, [])
 
   const handleFemriIntrusionChange = useCallback(
     (intrusion: FemriIntrusion) => {
-      if (intrusion !== 'high') {
-        isIdleRef.current = false
-      }
+      if (intrusion !== 'high') isIdleRef.current = false
       setFemriPrefs((prev) => ({ ...prev, intrusion }))
       if (intrusion === 'high') {
-        showGuideLine(
-          "Mode complet activé : je t'accompagne à chaque étape !",
-          [femri1],
-        )
+        showGuideLine("Mode complet activé : je t'accompagne à chaque étape !", [
+          FEMRI_AVATARS.happy,
+        ])
       } else if (intrusion === 'medium') {
-        showGuideLine(
-          "Mode discret activé : je n'interviens plus que pour l'essentiel.",
-          [femri4],
-        )
+        showGuideLine("Mode discret activé : je n'interviens plus que pour l'essentiel.", [
+          FEMRI_AVATARS.guide,
+        ])
       }
     },
     [showGuideLine],
@@ -688,7 +496,7 @@ function App() {
   const handleRecallFemri = useCallback(() => {
     setFemriPrefs((prev) => ({ ...prev, status: 'active' }))
     const line = getMuseumGuideLine(yearRef.current)
-    showGuideLine(`Me revoilà ! ${line.message}`, [femri1])
+    showGuideLine(`Me revoilà ! ${line.message}`, [FEMRI_AVATARS.happy])
     setFemriForceOpenKey((prev) => prev + 1)
   }, [showGuideLine])
 
@@ -713,182 +521,24 @@ function App() {
   const isInteractive = roulettePhase === 'interactive'
   const isFloorMusicActive = isMuseum && isInteractive && !elevatorLoading
 
-  useEffect(() => {
-    if (!isFloorMusicActive) {
-      stopFloorMusic()
-      return
-    }
+  useMuseumAudio({
+    isGlitch: phase === 'glitch',
+    isFloorMusicActive,
+    isNotFound,
+  })
 
-    let cancelled = false
-    let unlockCleanup: (() => void) | null = null
+  useDocumentTitle({ isDemoCafe, isNotFound, isMuseum, pageYear })
 
-    void playFloorMusic().then((started) => {
-      if (cancelled || started) return
-      const unlock = () => {
-        if (cancelled) return
-        void playFloorMusic()
-        unlockCleanup?.()
-        unlockCleanup = null
-      }
-      window.addEventListener('pointerdown', unlock, { passive: true })
-      window.addEventListener('keydown', unlock)
-      window.addEventListener('wheel', unlock, { passive: true })
-      unlockCleanup = () => {
-        window.removeEventListener('pointerdown', unlock)
-        window.removeEventListener('keydown', unlock)
-        window.removeEventListener('wheel', unlock)
-      }
-    })
-
-    return () => {
-      cancelled = true
-      unlockCleanup?.()
-    }
-  }, [isFloorMusicActive])
-
-  useEffect(() => {
-    if (!isNotFound) {
-      stopErrorSound()
-      stopEndMusic()
-      return
-    }
-
-    let cancelled = false
-    let unlockCleanup: (() => void) | null = null
-
-    playErrorSound()
-    void playEndMusic().then((started) => {
-      if (cancelled || started) return
-      const unlock = () => {
-        if (cancelled) return
-        void playEndMusic()
-        unlockCleanup?.()
-        unlockCleanup = null
-      }
-      window.addEventListener('pointerdown', unlock, { passive: true })
-      window.addEventListener('keydown', unlock)
-      unlockCleanup = () => {
-        window.removeEventListener('pointerdown', unlock)
-        window.removeEventListener('keydown', unlock)
-      }
-    })
-
-    return () => {
-      cancelled = true
-      unlockCleanup?.()
-      stopErrorSound()
-      stopEndMusic()
-    }
-  }, [isNotFound])
-
-  useEffect(() => {
-    if (isDemoCafe) {
-      document.title = 'Démo Café — litha-coffee-component'
-      return
-    }
-    if (isNotFound) {
-      document.title = '404 — Étage introuvable | Musée de la Découverte Humaine'
-      return
-    }
-    if (isMuseum) {
-      if (pageYear === 2026) {
-        document.title = 'Étage spécial Decathlon (2026) | Musée de la Découverte Humaine'
-        return
-      }
-      const floor = getFloor(pageYear)
-      document.title = floor
-        ? `Étage ${floor.number} (${floor.from}–${floor.to}) — ${floor.title} | Musée`
-        : `Époque ${pageYear} — Musée de la Découverte Humaine`
-      return
-    }
-    document.title = 'Nuitudiants AI'
-  }, [isDemoCafe, isMuseum, isNotFound, pageYear])
-
-  const isFemriIdleEnabled =
-    isMuseum &&
-    isInteractive &&
-    femriPrefs.status === 'active' &&
-    femriPrefs.intrusion === 'high'
-
-  useEffect(() => {
-    if (!isFemriIdleEnabled) {
-      isIdleRef.current = false
-      if (idleTimerRef.current !== undefined) {
-        window.clearTimeout(idleTimerRef.current)
-        idleTimerRef.current = undefined
-      }
-      return
-    }
-
-    const scheduleIdle = () => {
-      if (idleTimerRef.current !== undefined) {
-        window.clearTimeout(idleTimerRef.current)
-      }
-      idleTimerRef.current = window.setTimeout(() => {
-        isIdleRef.current = true
-        const idx = pickRandomIndex(
-          FEMRI_IDLE_LINES.length,
-          lastIdleIdxRef.current,
-        )
-        lastIdleIdxRef.current = idx
-        const entry = FEMRI_IDLE_LINES[idx]
-        showGuideLine(entry.text(yearRef.current), entry.avatars)
-        scheduleIdle()
-      }, IDLE_TIMEOUT_MS)
-    }
-
-    const handleActivity = () => {
-      if (isIdleRef.current) {
-        isIdleRef.current = false
-        const idx = pickRandomIndex(
-          FEMRI_RETURN_LINES.length,
-          lastReturnIdxRef.current,
-        )
-        lastReturnIdxRef.current = idx
-        const entry = FEMRI_RETURN_LINES[idx]
-        showGuideLine(entry.text, entry.avatars)
-      }
-      scheduleIdle()
-    }
-
-    const handlePointerMove = (event: PointerEvent) => {
-      const prev = lastPointerRef.current
-      if (prev) {
-        const dist = Math.hypot(event.clientX - prev.x, event.clientY - prev.y)
-        if (dist < 8) return
-      }
-      lastPointerRef.current = { x: event.clientX, y: event.clientY }
-      handleActivity()
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        handleActivity()
-      }
-    }
-
-    scheduleIdle()
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('pointerdown', handleActivity, { passive: true })
-    window.addEventListener('keydown', handleActivity)
-    window.addEventListener('wheel', handleActivity, { passive: true })
-    window.addEventListener('touchstart', handleActivity, { passive: true })
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    return () => {
-      if (idleTimerRef.current !== undefined) {
-        window.clearTimeout(idleTimerRef.current)
-        idleTimerRef.current = undefined
-      }
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('pointerdown', handleActivity)
-      window.removeEventListener('keydown', handleActivity)
-      window.removeEventListener('wheel', handleActivity)
-      window.removeEventListener('touchstart', handleActivity)
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-    }
-  }, [isFemriIdleEnabled, showGuideLine])
+  useFemriIdle({
+    enabled:
+      isMuseum &&
+      isInteractive &&
+      femriPrefs.status === 'active' &&
+      femriPrefs.intrusion === 'high',
+    yearRef,
+    isIdleRef,
+    onLine: showGuideLine,
+  })
 
   const showRoulette =
     !isDemoCafe &&
@@ -907,8 +557,7 @@ function App() {
         : undefined
 
   const isFemriVisible = !isDemoCafe && (phase === 'elevator-closing' || isMuseum)
-  const isFemriPanicking =
-    year === FINAL_SCROLL_YEAR && roulettePhase === 'floor-transition'
+  const isFemriPanicking = year === FINAL_SCROLL_YEAR && roulettePhase === 'floor-transition'
   const rouletteSurface = isMuseum && !elevatorLoading ? 'light' : 'dark'
 
   let pageContent: React.ReactNode
@@ -930,13 +579,9 @@ function App() {
       />
     )
   } else if (phase === 'elevator-closing') {
-    pageContent = (
-      <div style={{ width: '100%', height: '100%', background: '#fff' }} />
-    )
+    pageContent = <div style={{ width: '100%', height: '100%', background: '#fff' }} />
   } else if (phase === 'glitch' && prompt) {
-    pageContent = (
-      <GlitchTransition prompt={prompt} onDone={handleGlitchDone} />
-    )
+    pageContent = <GlitchTransition prompt={prompt} onDone={handleGlitchDone} />
   } else {
     pageContent = (
       <ChatPage

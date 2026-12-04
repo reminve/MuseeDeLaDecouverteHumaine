@@ -1,13 +1,6 @@
 import { useId, useState } from 'react'
 import { GRAVEL, SNAPSHOT_DATE, recommendBikeSize, type BikeSize } from '../../data/decathlonSmart'
-import { Accessories } from './SocksSheet'
-
-/*
- * Fiche « gravel » : un achat réfléchi à plus de 1 000 €. L'interface rassure
- * et reste technique : taille calculée à partir de la taille du cycliste avec
- * la géométrie de chaque taille, charge maximale vérifiée, pression conseillée
- * selon la sortie prévue, composants regroupés par organe et passage en atelier.
- */
+import AccessoriesList from './AccessoriesList'
 
 type Ride = 'road' | 'rough' | 'bikepacking'
 
@@ -17,10 +10,6 @@ const RIDES: { id: Ride; label: string; luggageKg: number }[] = [
   { id: 'bikepacking', label: 'Bikepacking (plusieurs jours)', luggageKg: 12 },
 ]
 
-/**
- * Repère de pression dans la plage donnée par Decathlon (2,5 à 3,5 bar en
- * chambre à air) : plus de charge → plus de pression, terrain cassant → moins.
- */
 function pressureFor(totalKg: number, ride: Ride): number {
   const { minBar, maxBar } = GRAVEL.pressure
   const byLoad = minBar + ((Math.min(110, Math.max(60, totalKg)) - 60) / 50) * (maxBar - minBar)
@@ -31,22 +20,39 @@ function pressureFor(totalKg: number, ride: Ride): number {
 function accessoriesFor(ride: Ride): { name: string; reason: string }[] {
   const list = {
     road: [
-      { name: 'Pédales automatiques', reason: 'Conseillées par Decathlon pour exploiter pleinement le vélo (des pédales plates sont livrées).' },
-      { name: 'Garde-boue', reason: 'Le cadre et la fourche ont les fixations prévues : utile pour rouler toute l’année.' },
+      {
+        name: 'Pédales automatiques',
+        reason: 'Conseillées par Decathlon pour exploiter pleinement le vélo (des pédales plates sont livrées).',
+      },
+      {
+        name: 'Garde-boue',
+        reason: 'Le cadre et la fourche ont les fixations prévues : utile pour rouler toute l’année.',
+      },
     ],
     rough: [
-      { name: `Valves tubeless (réf. ${GRAVEL.refs.tubelessValves}) et liquide préventif (réf. ${GRAVEL.refs.sealant})`, reason: 'Les roues sont tubeless ready : sans chambre, on roule moins gonflé et on crève moins sur les silex.' },
-      { name: 'Kit de réparation', reason: 'Chambre de secours, démonte-pneus et mini-pompe : loin du bitume, c’est l’assurance de rentrer.' },
+      {
+        name: `Valves tubeless (réf. ${GRAVEL.refs.tubelessValves}) et liquide préventif (réf. ${GRAVEL.refs.sealant})`,
+        reason: 'Les roues sont tubeless ready : sans chambre, on roule moins gonflé et on crève moins sur les silex.',
+      },
+      {
+        name: 'Kit de réparation',
+        reason: 'Chambre de secours, démonte-pneus et mini-pompe : loin du bitume, c’est l’assurance de rentrer.',
+      },
     ],
     bikepacking: [
-      { name: 'Sacoches de fourche et de cadre', reason: 'La fourche carbone a trois inserts latéraux pour fixer sacoches ou porte-bidons.' },
-      { name: `Stickers de protection (réf. ${GRAVEL.refs.frameStickers})`, reason: 'Ils évitent que les sangles de sacoches marquent le cadre.' },
+      {
+        name: 'Sacoches de fourche et de cadre',
+        reason: 'La fourche carbone a trois inserts latéraux pour fixer sacoches ou porte-bidons.',
+      },
+      {
+        name: `Stickers de protection (réf. ${GRAVEL.refs.frameStickers})`,
+        reason: 'Ils évitent que les sangles de sacoches marquent le cadre.',
+      },
     ],
   }
   return list[ride]
 }
 
-/** Créneaux d'atelier de démonstration : les 3 prochains jours ouvrés, 2 horaires. */
 function demoSlots(): { id: string; label: string }[] {
   const slots: { id: string; label: string }[] = []
   const day = new Date()
@@ -54,7 +60,9 @@ function demoSlots(): { id: string; label: string }[] {
     day.setDate(day.getDate() + 1)
     if (day.getDay() === 0) continue
     const date = day.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-    for (const hour of ['10 h', '16 h']) slots.push({ id: `${day.toDateString()}-${hour}`, label: `${date}, ${hour}` })
+    for (const hour of ['10 h', '16 h']) {
+      slots.push({ id: `${day.toDateString()}-${hour}`, label: `${date}, ${hour}` })
+    }
   }
   return slots
 }
@@ -81,7 +89,6 @@ export default function GravelSheet() {
 
   return (
     <div className="smart smart--gravel">
-      {/* 1. Taille calculée */}
       <section className="smart__block" aria-labelledby={`${uid}-size`}>
         <h3 className="smart__title" id={`${uid}-size`}>1. Trouver ma taille</h3>
         <div className="smart__fields">
@@ -149,12 +156,17 @@ export default function GravelSheet() {
         </div>
       </section>
 
-      {/* 2. Mise en situation : sortie prévue et charge */}
       <section className="smart__block" aria-labelledby={`${uid}-ride`}>
         <h3 className="smart__title" id={`${uid}-ride`}>2. Ma sortie type</h3>
         <div className="smart__chips" role="group" aria-label="Type de sortie">
           {RIDES.map((r) => (
-            <button key={r.id} type="button" className="smart__chip" aria-pressed={ride === r.id} onClick={() => setRide(r.id)}>
+            <button
+              key={r.id}
+              type="button"
+              className="smart__chip"
+              aria-pressed={ride === r.id}
+              onClick={() => setRide(r.id)}
+            >
               {r.label}
             </button>
           ))}
@@ -190,7 +202,6 @@ export default function GravelSheet() {
         )}
       </section>
 
-      {/* 3. Composants regroupés */}
       <section className="smart__block" aria-labelledby={`${uid}-parts`}>
         <h3 className="smart__title" id={`${uid}-parts`}>3. Composants</h3>
         {GRAVEL.components.map((c) => (
@@ -213,7 +224,6 @@ export default function GravelSheet() {
         </details>
       </section>
 
-      {/* 4. Atelier : stock réel par taille, créneaux de démonstration */}
       <section className="smart__block" aria-labelledby={`${uid}-shop`}>
         <h3 className="smart__title" id={`${uid}-shop`}>4. Essai et réglage en atelier</h3>
         <p className="smart__note">
@@ -238,7 +248,12 @@ export default function GravelSheet() {
             ))}
           </select>
         </label>
-        <button type="button" className="smart__suggest" disabled={!slot} onClick={() => setBooked(true)}>
+        <button
+          type="button"
+          className="smart__suggest"
+          disabled={!slot}
+          onClick={() => setBooked(true)}
+        >
           Réserver l’essai{row ? ` en taille ${row.size}` : ''}
         </button>
         <p className="smart__note" role="status">
@@ -246,12 +261,17 @@ export default function GravelSheet() {
             ? 'Démonstration : le créneau est noté ici mais rien n’est envoyé à Decathlon. Pour une vraie réservation, passez par le service atelier.'
             : 'Créneaux fictifs pour la démonstration (pas d’API de réservation publique).'}
         </p>
-        <a className="decathlon__workshop-link" href="https://www.decathlon.fr/services/atelier" target="_blank" rel="noreferrer">
+        <a
+          className="decathlon__workshop-link"
+          href="https://www.decathlon.fr/services/atelier"
+          target="_blank"
+          rel="noreferrer"
+        >
           Service atelier Decathlon ↗
         </a>
       </section>
 
-      <Accessories items={accessoriesFor(ride)} />
+      <AccessoriesList items={accessoriesFor(ride)} />
 
       <section className="smart__block smart__second-life" aria-label="Seconde vie">
         <p className="smart__title">Seconde vie et réparabilité</p>

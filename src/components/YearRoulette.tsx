@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
+import { prefersReducedMotion } from '../utils/galleryZoom'
 import { RollingPixelDigit } from './PixelDigit'
 import './YearRoulette.css'
 
@@ -272,10 +273,6 @@ export function YearRoulette({
 
       cancelSpin()
 
-      const reducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
       if (options?.notifyChange) {
         const changed = clamped !== committedYearRef.current
         committedYearRef.current = clamped
@@ -286,7 +283,7 @@ export function YearRoulette({
 
       if (
         options?.instant ||
-        reducedMotion ||
+        prefersReducedMotion() ||
         Math.abs(scroller.scrollTop - endTop) < 0.5
       ) {
         scroller.scrollTop = endTop
@@ -449,11 +446,7 @@ export function YearRoulette({
     const supportsScrollDriven = CSS.supports(
       '(animation-timeline: view()) and (animation-range: entry)',
     )
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
-    if (supportsScrollDriven || prefersReducedMotion) return
+    if (supportsScrollDriven || prefersReducedMotion()) return
 
     const bars = Array.from(
       scroller.querySelectorAll<HTMLElement>('.year-roulette__bar'),

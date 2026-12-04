@@ -18,12 +18,12 @@
   gap: 28px;
 }
 
-/* Messages */
 .chat__messages {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 .msg--user {
   align-self: flex-end;
   max-width: 80%;
@@ -34,11 +34,13 @@
   font-size: 22px;
   overflow-wrap: anywhere;
 }
+
 .thinking {
   display: inline-flex;
   gap: 5px;
   padding: 4px 6px;
 }
+
 .thinking i {
   width: 8px;
   height: 8px;
@@ -46,16 +48,20 @@
   background: #9a9a9a;
   animation: thinking-pulse 1.2s ease-in-out infinite;
 }
+
 .thinking i:nth-child(2) {
   animation-delay: 0.2s;
 }
+
 .thinking i:nth-child(3) {
   animation-delay: 0.4s;
 }
+
 @keyframes thinking-pulse {
   0%, 100% { opacity: 0.25; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1); }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .thinking i {
     animation: none;
@@ -63,7 +69,6 @@
   }
 }
 
-/* Composer */
 .chat__composer {
   display: flex;
   align-items: center;
@@ -72,10 +77,12 @@
   border-radius: 26px;
   padding: 10px 10px 10px 20px;
 }
+
 .chat__composer:focus-within {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
+
 .chat__composer textarea {
   flex: 1;
   resize: none;
@@ -90,9 +97,11 @@
   field-sizing: content;
   font-size: 22px;
 }
+
 .chat__composer textarea::placeholder {
   color: #8e8e8e;
 }
+
 .chat__composer button {
   width: 36px;
   height: 36px;
@@ -106,17 +115,18 @@
   flex-shrink: 0;
   cursor: pointer;
 }
+
 .chat__composer button:disabled {
   background: #4a4a4a;
   color: #888;
   cursor: default;
 }
+
 .chat__composer button:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
-/* Logo de l'IA */
 .chat__logo {
   display: block;
   width: min(330px, 68vw);

@@ -1,19 +1,16 @@
 import FloorGallery from '../components/museum/FloorGallery'
-import type { ZeroEvent } from '../game/score'
 import { FLOORS, getFloor, type Invention } from '../data/floors'
+import type { ZeroEvent } from '../game/score'
 import DecathlonPage from './DecathlonPage'
 
 type Props = {
-  /** Année affichée par la roulette : détermine l'étage. */
   year: number
-  /** Demande un changement d'année (et donc d'étage) via l'ascenseur. */
   onChangeYear: (year: number) => void
   onAnswer?: (invention: Invention, correct: boolean) => void
   onActiveInventionChange?: (invention: Invention | null) => void
   onProductDetailsChange?: (open: boolean) => void
   onChallengeResult?: (correct: boolean, net: number, event?: ZeroEvent) => void
   onChallengeFinish?: (total: number, points: number) => void
-  /** Femri est actif (complet, discret ou minimal) : lui seul propose le défi. */
   femriActive?: boolean
 }
 
@@ -53,7 +50,6 @@ export default function MuseePage({
     )
   }
 
-  // Prototype : seuls les étages suivants restent à construire.
   return (
     <main
       style={{

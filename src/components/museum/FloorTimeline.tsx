@@ -1,14 +1,11 @@
 type Props = {
   from: number
   to: number
-  /** Année « continue » correspondant à la position dans l'étage. */
   position: number
   onPick: (year: number) => void
-  /** Points de la visite, affichés à droite de la frise. */
   points?: number
 }
 
-/** Frise horizontale de l'étage, en haut de l'écran, synchronisée avec le défilement. */
 export default function FloorTimeline({ from, to, position, onPick, points }: Props) {
   const years = Array.from({ length: to - from + 1 }, (_, i) => from + i)
   const current = Math.round(position)

@@ -1,40 +1,22 @@
-/*
- * Données détaillées des deux produits du défi « Description Produit Caméléon ».
- *
- * Source : fichiers `chaussettes.json` et `velo.json` fournis par Decathlon
- * (github.com/Weamix/nuit_info_2026_decathlon_smart_description), instantané du
- * 16/11/2026. On n'en garde que les champs utiles à l'interface (les JSON
- * complets pèsent ~370 Ko, surtout des identifiants de catégories).
- */
-
-/** Date de l'instantané (champ `freshness.loaderUpdateDate`). */
 export const SNAPSHOT_DATE = '16/11/2026'
 
 export type CareSymbol = { id: string; label: string }
 
-/* ---------------------------------------------------------------------
-   Chaussettes Artengo RS 100 — `chaussettes.json`
-   --------------------------------------------------------------------- */
+export type SockSize = '35/38' | '39/42' | '43/46'
 
 export type SockColor = {
   id: string
   label: string
   hex: string
-  /** Prix du lot de 3 paires (champ `skus[].price`). */
   price: number
-  /** Prix initial barré (`informativePrices` INITIAL). */
   initialPrice: number
-  /** Nombre de magasins ayant la taille en stock, par taille. */
   stores: Record<SockSize, number>
   online: boolean
 }
 
-export type SockSize = '35/38' | '39/42' | '43/46'
-
 export const SOCKS = {
   pairsPerLot: 3,
   sizes: ['35/38', '39/42', '43/46'] as SockSize[],
-  /** Modèles vendus en ligne (le modèle 962376 « noir » est en fin de série, sans stock). */
   colors: [
     {
       id: '8795952',
@@ -66,21 +48,17 @@ export const SOCKS = {
   ] as SockColor[],
   composition: '79 % coton, 18 % polyester, 2 % polyamide, 1 % élasthanne',
   weightKg: 0.112,
-  /** `structurationValues` */
   level: 'Débutant · tous niveaux',
   intensity: 'faible' as const,
   thickness: 'fine',
   height: 'mi-mollet (tige haute)',
   reinforcements: ['Talon renforcé', 'Pointe renforcée', 'Bouclette sous le talon, les orteils et la plante'],
-  /** `productBenefits` */
   benefits: [
     { label: 'Résistance au frottement', value: 'Talon et pointe renforcés pour plus de résistance.' },
     { label: 'Limitation des irritations', value: 'Renforts bouclette sur les zones de frottement. Confort du coton.' },
     { label: 'Maintien', value: 'Chaussette formée pour épouser le pied, élasthanne pour l’élasticité.' },
   ],
-  /** `sports` (extrait) */
   sports: ['Tennis', 'Padel', 'Badminton', 'Squash'] as const,
-  /** `careSymbols` + `careInstructions` */
   care: [
     { id: 'wash40', label: 'Lavage 40 °C maximum, programme délicat' },
     { id: 'dryer', label: 'Sèche-linge possible à basse température (60 °C max)' },
@@ -89,23 +67,16 @@ export const SOCKS = {
     { id: 'no-dry-clean', label: 'Pas de nettoyage à sec' },
   ] as CareSymbol[],
   firstWash: 'Laver avant la première utilisation.',
-  /** `labTests` (résumé) */
   labTests:
     'Tests en laboratoire (abrasion, vieillissement accéléré, lavages répétés, UV, toxicologie) puis tests terrain en conditions de jeu.',
-  /** `climateImpactKgCO2e.total`, pour le lot. */
   climateKgCO2e: 1.45,
   url: 'https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-noir-lot-de-3/300219/c1m962376',
 }
-
-/* ---------------------------------------------------------------------
-   Vélo gravel Van Rysel GRVL AF — `velo.json`
-   --------------------------------------------------------------------- */
 
 export type BikeSize = 'XS' | 'S' | 'M' | 'L' | 'XL'
 
 export type BikeSizeRow = {
   size: BikeSize
-  /** Taille du cycliste, en cm (« CHOISIR LA TAILLE DE MON VELO »). */
   minHeight: number
   maxHeight: number
   handlebarMm: number
@@ -113,7 +84,6 @@ export type BikeSizeRow = {
   crankMm: number
   seatpostMm: number
   weightKg: number
-  /** Magasins ayant la taille en stock (`skus[].availableInStores`). */
   stores: number
 }
 
@@ -129,7 +99,6 @@ export const GRAVEL = {
     { size: 'L', minHeight: 180, maxHeight: 188, handlebarMm: 440, stemMm: 90, crankMm: 172.5, seatpostMm: 350, weightKg: 10.95, stores: 18 },
     { size: 'XL', minHeight: 188, maxHeight: 200, handlebarMm: 460, stemMm: 100, crankMm: 175, seatpostMm: 350, weightKg: 10.98, stores: 6 },
   ] as BikeSizeRow[],
-  /** `functionalities`, regroupées par organe. */
   components: [
     {
       group: 'Transmission',
@@ -175,7 +144,6 @@ export const GRAVEL = {
       ],
     },
   ],
-  /** Pression des pneus montés avec chambre à air. */
   pressure: { minBar: 2.5, maxBar: 3.5 },
   inTheBox: [
     'Pédales plates',
@@ -192,7 +160,6 @@ export const GRAVEL = {
   manualUrl:
     'https://cdn.decathlon-share.com/product-user-guide/620278fb514df/world-usg-multilingual-bike-manual.pdf',
   sparePartsUrl: 'https://www.decathlon.fr/p-a/velo-gravel-sram-apex-1x12v-grvl-af-beige/_/N-0?mc=8766974',
-  /** Références d'accessoires citées dans la fiche (`functionalities`). */
   refs: {
     tubelessValves: '8551979',
     sealant: '8363393',
@@ -201,23 +168,20 @@ export const GRAVEL = {
   url: 'https://www.decathlon.fr/p/velo-gravel-sram-apex-1x12v-grvl-af-beige/342976/c296m8766974',
 }
 
-/** Taille conseillée pour une taille de cycliste donnée (cm). */
 export function recommendBikeSize(heightCm: number): {
   row: BikeSizeRow | null
-  /** Taille voisine quand on est à la limite entre deux tailles (± 2 cm). */
   between?: BikeSizeRow
 } {
   const rows = GRAVEL.sizes
-  const row = rows.find((r) => heightCm >= r.minHeight && heightCm < r.maxHeight)
-    ?? (heightCm === rows[rows.length - 1].maxHeight ? rows[rows.length - 1] : null)
+  const row =
+    rows.find((r) => heightCm >= r.minHeight && heightCm < r.maxHeight) ??
+    (heightCm === rows[rows.length - 1].maxHeight ? rows[rows.length - 1] : null)
   if (!row) return { row: null }
   const i = rows.indexOf(row)
-  // Juste au-dessus d'une limite : la consigne Decathlon est de prendre la plus petite.
   if (i > 0 && heightCm - row.minHeight < 2) return { row: rows[i - 1], between: row }
   return { row }
 }
 
-/** Formate un prix en euros à la française. */
 export function euros(value: number): string {
   return value.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
 }

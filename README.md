@@ -13,7 +13,7 @@ docker compose up -d --build
 
 Ouvrir http://localhost:5173. Pour lancer la version de production : `docker compose --profile prod up -d --build app-prod`, puis ouvrir http://localhost:8080. Pour couper la version de production : `docker compose --profile prod stop app-prod`
 
-**En local, sans Docker** — Node.js 22+ et npm requis :
+**En local, sans Docker** - Node.js 22+ et npm requis :
 
 ```sh
 npm ci
@@ -34,7 +34,7 @@ Vite indique l'adresse locale (généralement http://localhost:5173). Vérificat
 Le déploiement se lance automatiquement à chaque push sur `main`. Dans GitHub, choisir
 **Settings → Pages → Build and deployment → GitHub Actions**.
 
-## Défi Decathlon — Description produit caméléon
+## Défi Decathlon - Description produit caméléon
 
 L'étage 2026 présente six produits. Les fiches des chaussettes Artengo RS 100 et du gravel
 Van Rysel GRVL AF adaptent leur contenu au produit : guide de pointure ou de taille du cadre,
@@ -43,7 +43,7 @@ caractéristiques, conseils et accessoires contextuels. Les créneaux d'atelier 
 La galerie propose aussi une lecture épurée, contraste et texte ajustables, navigation clavier
 et synthèse vocale. Les descriptions sont locales : aucune API d'IA n'est utilisée.
 
-## Défi CESI — Mascotte
+## Défi CESI - Mascotte
 
 Femri est une mascotte pixelisée qui guide les visiteurs et réagit aux quiz et à leur
 navigation. Ses préférences sont conservées dans le navigateur.
@@ -61,9 +61,9 @@ Régler l'intrusion sur **Complet**, **Discret** ou **Minimal** dans les contrô
 **Couper** masque la mascotte ; **Rappeler Femri** la réactive. Le mode Complet active le
 bonus après une bonne réponse.
 
-## Défi CGI — Le défi de Femri
+## Défi CGI - Le défi de Femri
 
-Les bonnes réponses aux quiz rapportent 10 points. En fin d'étage, Femri propose dans sa bulle
+Femri offre 30 points au début de la visite, et les bonnes réponses aux quiz rapportent 10 points. En fin d'étage, Femri propose dans sa bulle
 de les jouer (on peut refuser) : trois questions plus difficiles sur les découvertes de l'étage,
 avec une mise choisie avant chacune, toujours doublée en cas de bonne réponse et perdue sinon.
 À la fin de la visite, le score donne un rang : Bronze, Argent, Or ou Platine. Aucun argent réel.
