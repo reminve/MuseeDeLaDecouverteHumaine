@@ -74,10 +74,9 @@ export default function FloorGallery({
   // Le défi est proposé et accepté dans la bulle de Femri ; l'étage ne fait que l'afficher.
   const challengeOpen = score.active === floor.number
   const [challengeTotal, setChallengeTotal] = useState<number | null>(null)
-  // Le panneau de sortie (« scrollez pour monter ») commence à entrer à l'écran :
-  // Femri propose son défi juste avant.
-  const [nearExit, setNearExit] = useState(false)
-  const exitRef = useRef<HTMLElement>(null)
+  // Bout du défilement atteint, juste avant la transition d'étage (jauge de sortie) :
+  // c'est là que Femri propose son défi.
+  const [atEnd, setAtEnd] = useState(false)
   // Proposition en attente ou défi en cours : l'étage est figé (ni défilement, ni œuvre).
   const frozen = challengeOpen || score.offer === floor.number
 
@@ -114,17 +113,16 @@ export default function FloorGallery({
     return points
   }
 
-  function isNearExit() {
+  function isAtEnd() {
     const el = scrollerRef.current
-    const exit = exitRef.current
-    if (!el || !exit) return false
-    return exit.getBoundingClientRect().left <= el.getBoundingClientRect().right
+    if (!el) return false
+    return el.scrollLeft >= el.scrollWidth - el.clientWidth - 2
   }
 
   function updatePosition() {
     const el = scrollerRef.current
     if (!el) return
-    setNearExit(isNearExit())
+    setAtEnd(isAtEnd())
     const pts = anchors()
     const x = el.scrollLeft
     for (let i = 1; i < pts.length; i++) {
@@ -273,6 +271,11 @@ export default function FloorGallery({
     // Butée de fin d'étage : la molette remplit la jauge de sortie.
     if (remaining <= 1) {
       if (leftFloor.current) return
+      // Défi pas encore proposé : Femri parle avant que la jauge de sortie démarre.
+      if (canChallenge) {
+        offerChallenge(floor.number)
+        return
+      }
       // Ref plutôt que l'état : plusieurs crans peuvent arriver avant un rendu.
       const next = Math.min(1, leaveAmount.current + delta / LEAVE_THRESHOLD)
       leaveAmount.current = next
@@ -339,7 +342,7 @@ export default function FloorGallery({
     // Étage plus court que l'écran, ou redimensionnement : le bout peut être atteint sans défiler.
     const scroller = scrollerRef.current
     const resize = new ResizeObserver(() => {
-      setNearExit(isNearExit())
+      setAtEnd(isAtEnd())
     })
     if (scroller) resize.observe(scroller)
     el.addEventListener('wheel', wheel, { passive: false })
@@ -363,7 +366,7 @@ export default function FloorGallery({
   // Au bout de l'étage, quiz refermé, avec des points : Femri propose son défi.
   // Réévalué à chaque changement (points gagnés au dernier quiz, retour au bout…),
   // et non sur le seul événement de défilement, qui pouvait être manqué.
-  const wantsOffer = canChallenge && nearExit && activeId === null && !challengeOpen
+  const wantsOffer = canChallenge && atEnd && activeId === null && !challengeOpen
   useEffect(() => {
     if (wantsOffer && getScore().offer !== floor.number) offerChallenge(floor.number)
   }, [wantsOffer, floor.number])
@@ -433,7 +436,7 @@ export default function FloorGallery({
             </Fragment>
           ))}
 
-          <section className="floor__exit" ref={exitRef}>
+          <section className="floor__exit">
             <div className="floor__intro">
               <p className="floor__kicker">Fin de l'étage {floor.number}</p>
               {isLast && <p className="floor__years">Étage ?</p>}
