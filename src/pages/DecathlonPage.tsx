@@ -1,6 +1,27 @@
-import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { DECATHLON_PRODUCTS, type DecathlonProduct } from '../data/decathlonProducts'
+import GravelSheet from './decathlon/GravelSheet'
+import SocksSheet from './decathlon/SocksSheet'
 import './DecathlonPage.css'
+
+/** Éléments atteignables au clavier, pour garder le focus dans la fiche. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+
+/** Tailles de texte proposées dans la fiche (ajustement typographique). */
+const TEXT_SCALES = [
+  { id: 1, label: 'A', name: 'Texte normal' },
+  { id: 1.15, label: 'A+', name: 'Texte grand' },
+  { id: 1.3, label: 'A++', name: 'Texte très grand' },
+]
 
 // Photos produits retravaillées comme les autres étages (7:5, palette réduite).
 const PRODUCT_IMAGES = import.meta.glob<string>('../assets/decathlon/*.png', {
@@ -52,10 +73,11 @@ export default function DecathlonPage({
   const [activeId, setActiveId] = useState<DecathlonProduct['id'] | null>(null)
   const [readingLevel, setReadingLevel] = useState<ReadingLevel>('discovery')
   const [selectedSize, setSelectedSize] = useState('')
-  const [shoeSize, setShoeSize] = useState('')
   const [calmMode, setCalmMode] = useState(false)
   const [highContrast, setHighContrast] = useState(false)
-  const [largeText, setLargeText] = useState(false)
+  const [textScale, setTextScale] = useState(1)
+  const [readableFont, setReadableFont] = useState(false)
+  const dialogRef = useRef<HTMLElement>(null)
   const [leaving, setLeaving] = useState(0)
   const [zoom, setZoom] = useState<{ scale: number; x: number; y: number } | null>(null)
   const [position, setPosition] = useState(0)
@@ -70,7 +92,7 @@ export default function DecathlonPage({
     setActiveId(null)
     setZoom(null)
     setSelectedSize('')
-    setShoeSize('')
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     onProductDetailsChange?.(false)
     if (restoreFocus && openerRef.current) {
       const opener = openerRef.current
@@ -108,8 +130,35 @@ export default function DecathlonPage({
     setActiveId(product.id)
     setSeen((prev) => new Set(prev).add(product.id))
     setSelectedSize('')
-    setShoeSize('')
+    // Géométrie variable : le gravel s'adresse d'abord à un public confirmé.
+    setReadingLevel(product.id === 'gravel' ? 'technical' : 'discovery')
     onProductDetailsChange?.(true)
+  }
+
+  // À l'ouverture d'une fiche, le focus passe sur son titre (annoncé par les lecteurs
+  // d'écran) ; il revient au cadre à la fermeture (voir `close`).
+  useEffect(() => {
+    if (activeId === null) return
+    dialogRef.current?.querySelector<HTMLElement>('.dialog__name')?.focus({ preventScroll: true })
+  }, [activeId])
+
+  /** Piège à focus : Tab et Maj+Tab bouclent dans la fiche ouverte. */
+  function trapFocus(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.key !== 'Tab' || !dialogRef.current) return
+    const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (el) => el.offsetParent !== null,
+    )
+    if (items.length === 0) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    const current = document.activeElement
+    if (event.shiftKey && (current === first || !dialogRef.current.contains(current))) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && current === last) {
+      event.preventDefault()
+      first.focus()
+    }
   }
 
   /** Position dans la frise : 0 = premier produit, 5 = dernier (interpolé au défilement). */
@@ -239,29 +288,20 @@ export default function DecathlonPage({
     window.speechSynthesis.cancel()
     const description =
       readingLevel === 'discovery' ? active.beginnerDescription : active.expertDescription
-    window.speechSynthesis.speak(
-      new SpeechSynthesisUtterance(`${active.name}. ${active.summary} ${description}`),
+    const features = active.benefits.map((b) => `${b.label} : ${b.value}`).join('. ')
+    const utterance = new SpeechSynthesisUtterance(
+      `${active.name}. ${active.summary} ${description} ${features}. Prix : ${active.price}.`,
     )
-  }
-
-  function chooseSize(value: string) {
-    setSelectedSize(value)
-    if (active?.id === 'socks') {
-      if (!value) {
-        setShoeSize('')
-        return
-      }
-      const size = Number(value)
-      setSelectedSize(size <= 38 ? '35/38' : size <= 42 ? '39/42' : '43/46')
-      setShoeSize(value)
-    }
+    utterance.lang = 'fr-FR'
+    window.speechSynthesis.speak(utterance)
   }
 
   const current = Math.round(position)
 
   return (
     <div
-      className={`floor floor--decathlon${calmMode ? ' decathlon--calm' : ''}${highContrast ? ' decathlon--contrast' : ''}${largeText ? ' decathlon--large-text' : ''}${active ? ' floor--zoomed' : ''}`}
+      className={`floor floor--decathlon${calmMode ? ' decathlon--calm' : ''}${highContrast ? ' decathlon--contrast' : ''}${readableFont ? ' decathlon--readable' : ''}${active ? ' floor--zoomed' : ''}`}
+      style={{ '--text-scale': textScale } as CSSProperties}
       ref={floorRef}
     >
       <div
@@ -279,6 +319,10 @@ export default function DecathlonPage({
           style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` } : undefined}
         >
           <section className="floor__entrance">
+            {/* Enseigne suspendue au-dessus de l'accueil de l'étage. */}
+            <div className="decathlon__sign" role="img" aria-label="Decathlon, 50 ans">
+              <span className="decathlon__sign-logo" />
+            </div>
             <div className="floor__intro">
               <p className="floor__kicker">Étage spécial · Decathlon</p>
               <h1 className="floor__years">2026</h1>
@@ -377,27 +421,62 @@ export default function DecathlonPage({
       </nav>
 
       {active && (
-        <section className="dialog decathlon__dialog" role="dialog" aria-modal="true" aria-labelledby="product-name">
+        <section
+          ref={dialogRef}
+          className={`dialog decathlon__dialog decathlon__dialog--${active.id}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="product-name"
+          onKeyDown={trapFocus}
+        >
           <header className="dialog__header">
             <div>
               <p className="dialog__year">{active.milestone}</p>
               <p className="decathlon__brand">{active.brand} · {active.category}</p>
-              <h2 className="dialog__name" id="product-name">{active.name}</h2>
+              <h2 className="dialog__name" id="product-name" tabIndex={-1}>{active.name}</h2>
             </div>
-            <button type="button" className="dialog__close" onClick={() => close()} aria-label="Fermer">
+            <button type="button" className="dialog__close" onClick={() => close()} aria-label="Fermer la fiche">
               ×
             </button>
           </header>
 
+          {/* Réglages de lecture en tête de fiche : accessibles avant le contenu. */}
+          <div className="decathlon__accessibility" role="group" aria-label="Confort de lecture">
+            <button type="button" aria-pressed={calmMode} onClick={() => setCalmMode((value) => !value)}>
+              Lecture épurée
+            </button>
+            <button type="button" aria-pressed={highContrast} onClick={() => setHighContrast((value) => !value)}>
+              Contraste renforcé
+            </button>
+            <button type="button" aria-pressed={readableFont} onClick={() => setReadableFont((value) => !value)}>
+              Police lisible
+            </button>
+            {TEXT_SCALES.map((scale) => (
+              <button
+                key={scale.id}
+                type="button"
+                aria-pressed={textScale === scale.id}
+                aria-label={scale.name}
+                onClick={() => setTextScale(scale.id)}
+              >
+                {scale.label}
+              </button>
+            ))}
+            <button type="button" onClick={readDescription} disabled={!('speechSynthesis' in window)}>
+              Écouter
+            </button>
+          </div>
+
           <p className="decathlon__product-summary">{active.summary}</p>
           {active.rating && active.reviewCount && (
             <p className="decathlon__rating">
-              <span aria-label={`${active.rating} sur 5`}>★ {active.rating}</span>
+              <span aria-hidden="true">★ {active.rating}</span>
+              <span className="decathlon__sr-only">Note de {active.rating} sur 5</span>
               <span> · {active.reviewCount} avis</span>
             </p>
           )}
 
-          <div className="decathlon__personalisation" aria-label="Adapter la description">
+          <div className="decathlon__personalisation" role="group" aria-label="Adapter la description à mon niveau">
             <span>Votre niveau</span>
             <button
               type="button"
@@ -418,98 +497,73 @@ export default function DecathlonPage({
             {readingLevel === 'discovery' ? active.beginnerDescription : active.expertDescription}
           </p>
 
-          {active.sizes && (
-            <div className="decathlon__size">
-              <label htmlFor="product-size">
-                {active.id === 'socks'
-                  ? 'Ma pointure'
-                  : active.id === 'easybreath'
-                    ? 'Taille du masque'
-                    : active.id === 'kipsta'
-                      ? 'Taille du ballon'
-                      : 'Taille du cadre'}
-              </label>
-              <select
-                id="product-size"
-                value={active.id === 'socks' ? shoeSize : selectedSize}
-                onChange={(event) => chooseSize(event.target.value)}
-              >
-                <option value="">Choisir</option>
-                {active.id === 'socks'
-                  ? Array.from({ length: 12 }, (_, index) => String(index + 35)).map((size) => (
-                      <option key={size} value={size}>{size}</option>
-                    ))
-                  : active.sizes.map((size) => <option key={size} value={size}>{size}</option>)}
-              </select>
-              {selectedSize && (
-                <span className="decathlon__size-hint" role="status">
-                  {active.id === 'socks'
-                    ? `Votre pointure ${shoeSize} correspond au lot ${selectedSize}.`
-                    : `Taille ${selectedSize} sélectionnée.`}
-                </span>
-              )}
-              {active.id === 'gravel' && (
-                <a className="decathlon__workshop-link" href="https://www.decathlon.fr/store-locator">
-                  Essayer et demander conseil en atelier ↗
-                </a>
-              )}
-            </div>
-          )}
-
-          <div className="decathlon__features">
-            <h3>Ce qui change tout</h3>
-            <ul>
-              {active.benefits.map((benefit) => (
-                <li key={benefit.label}>
-                  <strong>{benefit.label}</strong>
-                  <span>{benefit.value}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <details className="decathlon__specs">
-            <summary>Voir les caractéristiques</summary>
-            <dl>
-              {active.specs.map((spec) => (
-                <div key={spec.label}>
-                  <dt>{spec.label}</dt>
-                  <dd>{spec.value}</dd>
+          {active.id === 'socks' ? (
+            <SocksSheet key={active.id} />
+          ) : active.id === 'gravel' ? (
+            <GravelSheet key={active.id} />
+          ) : (
+            <>
+              {active.sizes && (
+                <div className="decathlon__size">
+                  <label htmlFor="product-size">
+                    {active.id === 'easybreath'
+                      ? 'Taille du masque'
+                      : active.id === 'kipsta'
+                        ? 'Taille du ballon'
+                        : 'Taille du cadre'}
+                  </label>
+                  <select
+                    id="product-size"
+                    value={selectedSize}
+                    onChange={(event) => setSelectedSize(event.target.value)}
+                  >
+                    <option value="">Choisir</option>
+                    {active.sizes.map((size) => <option key={size} value={size}>{size}</option>)}
+                  </select>
+                  {selectedSize && (
+                    <span className="decathlon__size-hint" role="status">
+                      Taille {selectedSize} sélectionnée.
+                    </span>
+                  )}
                 </div>
-              ))}
-            </dl>
-          </details>
+              )}
 
-          <aside className="decathlon__advice">
-            <strong>À associer : {active.accessory.name}</strong>
-            <p>{active.accessory.reason}</p>
-            {active.id === 'gravel' && (
-              <a href="https://www.decathlon.fr/services/atelier" target="_blank" rel="noreferrer">
-                Découvrir l’entretien en atelier ↗
-              </a>
-            )}
-          </aside>
+              <div className="decathlon__features">
+                <h3>Ce qui change tout</h3>
+                <ul>
+                  {active.benefits.map((benefit) => (
+                    <li key={benefit.label}>
+                      <strong>{benefit.label}</strong>
+                      <span>{benefit.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <details className="decathlon__specs">
+                <summary>Voir les caractéristiques</summary>
+                <dl>
+                  {active.specs.map((spec) => (
+                    <div key={spec.label}>
+                      <dt>{spec.label}</dt>
+                      <dd>{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+
+              <aside className="decathlon__advice">
+                <strong>À associer : {active.accessory.name}</strong>
+                <p>{active.accessory.reason}</p>
+              </aside>
+            </>
+          )}
 
           {active.innovationUrl && (
             <a className="decathlon__story" href={active.innovationUrl} target="_blank" rel="noreferrer">
               L’histoire de cette innovation ↗
             </a>
           )}
-
-          <div className="decathlon__accessibility">
-            <button type="button" aria-pressed={calmMode} onClick={() => setCalmMode((value) => !value)}>
-              {calmMode ? 'Quitter lecture épurée' : 'Lecture épurée'}
-            </button>
-            <button type="button" aria-pressed={highContrast} onClick={() => setHighContrast((value) => !value)}>
-              Contraste renforcé
-            </button>
-            <button type="button" aria-pressed={largeText} onClick={() => setLargeText((value) => !value)}>
-              Texte agrandi
-            </button>
-            <button type="button" onClick={readDescription} disabled={!('speechSynthesis' in window)}>
-              Écouter
-            </button>
-          </div>
 
           <a className="decathlon__buy" href={active.productUrl} target="_blank" rel="noreferrer">
             {active.price} · Voir chez Decathlon ↗
