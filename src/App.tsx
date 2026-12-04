@@ -114,35 +114,19 @@ const FEMRI_WRONG_EXCLAMATIONS = [
   'Mince, pas celle-là !',
 ]
 
-const FEMRI_WRONG_EXPLANATIONS: Record<string, string> = {
-  smartphone:
-    "Avant 2007 et l'iPhone, on tapait encore sur un bon vieux clavier à touches.",
-  'deep-learning':
-    "En 2012, AlexNet a révolutionné l'IA en reconnaissant des images avec une précision inédite.",
-  crispr:
-    "CRISPR-Cas9 sert de ciseaux génétiques capables de découper et modifier l'ADN.",
-  higgs:
-    'Le boson de Higgs a été observé en 2012 au CERN, dans le grand collisionneur près de Genève.',
-  'reusable-rocket':
-    "En 2015, le premier étage de la Falcon 9 a marqué l'histoire en revenant se poser à la verticale.",
-  'black-hole':
-    'Les astronomes ont relié des radiotélescopes partout sur Terre pour former un télescope géant virtuel.',
-  mrna:
-    'Un vaccin à ARN messager donne à nos cellules les instructions pour fabriquer une protéine du virus.',
-  jwst:
-    'Le télescope James Webb observe à 1,5 million de kilomètres de la Terre, bien au froid.',
-  'generative-ai':
-    "ChatGPT a battu tous les records en atteignant 100 millions d'utilisateurs en environ 2 mois.",
-  fusion:
-    'La fusion nucléaire vise à reproduire la réaction qui alimente le Soleil et les étoiles.',
-}
+// Réactions de Femri quand le visiteur répond juste (pas à chaque fois).
+const FEMRI_RIGHT_EXCLAMATIONS = [
+  'Bien joué !',
+  'Bravo, en plein dans le mille !',
+  'Exactement !',
+  "Tu m'impressionnes !",
+  'Parfait, rien à redire !',
+  "Je n'aurais pas mieux dit !",
+]
 
-function getWrongAnswerExplanation(invention: Invention): string {
-  const custom = FEMRI_WRONG_EXPLANATIONS[invention.id]
-  if (custom) return custom
-  const firstSentence = invention.text.split(/(?<=[.!?])\s+/)[0] ?? invention.text
-  return firstSentence
-}
+// Probabilité qu'il réagisse à une bonne réponse, et qu'il y ajoute une anecdote.
+const FEMRI_RIGHT_CHANCE = { high: 0.6, medium: 0.25 } as const
+const FEMRI_RIGHT_BONUS_CHANCE = 0.5
 
 function pickRandomIndex(length: number, exclude: number): number {
   if (length <= 1) return 0
@@ -252,6 +236,9 @@ function App() {
   const lastIdleIdxRef = useRef(-1)
   const lastReturnIdxRef = useRef(-1)
   const lastWrongIdxRef = useRef(-1)
+  const lastRightIdxRef = useRef(-1)
+  // Dernière anecdote racontée par découverte, pour ne pas se répéter.
+  const lastFactIdxRef = useRef<Record<string, number>>({})
   const hadActiveQuizRef = useRef(false)
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
   const yearRef = useRef(year)
@@ -458,20 +445,54 @@ function App() {
     [showGuideLine],
   )
 
-  const handleWrongAnswer = useCallback(
-    (invention: Invention) => {
+  /** Anecdote de Femri sur une découverte, différente de la précédente. */
+  const pickFemriFact = useCallback((invention: Invention): string | null => {
+    const facts = invention.femri
+    if (facts.length === 0) return null
+    const idx = pickRandomIndex(
+      facts.length,
+      lastFactIdxRef.current[invention.id] ?? -1,
+    )
+    lastFactIdxRef.current[invention.id] = idx
+    return facts[idx]
+  }, [])
+
+  // Réaction de Femri à une réponse, selon le mode de présence :
+  // - Complet : réagit à chaque erreur avec une anecdote, et souvent aux bonnes réponses ;
+  // - Discret : réagit aux erreurs, rarement (et brièvement) aux bonnes réponses ;
+  // - Minimal : ne s'ouvre jamais seul, l'anecdote d'une erreur reste lisible au clic.
+  const handleAnswer = useCallback(
+    (invention: Invention, correct: boolean) => {
       const prefs = femriPrefsRef.current
-      if (prefs.status !== 'active' || prefs.intrusion === 'low') return
+      if (prefs.status !== 'active') return
+
+      if (!correct) {
+        const idx = pickRandomIndex(
+          FEMRI_WRONG_EXCLAMATIONS.length,
+          lastWrongIdxRef.current,
+        )
+        lastWrongIdxRef.current = idx
+        const fact =
+          pickFemriFact(invention) ?? 'Relis la fiche, tout y est expliqué !'
+        showGuideLine(`${FEMRI_WRONG_EXCLAMATIONS[idx]} ${fact}`, [femri2, femri3])
+        return
+      }
+
+      if (prefs.intrusion === 'low') return
+      if (Math.random() >= FEMRI_RIGHT_CHANCE[prefs.intrusion]) return
       const idx = pickRandomIndex(
-        FEMRI_WRONG_EXCLAMATIONS.length,
-        lastWrongIdxRef.current,
+        FEMRI_RIGHT_EXCLAMATIONS.length,
+        lastRightIdxRef.current,
       )
-      lastWrongIdxRef.current = idx
-      const exclamation = FEMRI_WRONG_EXCLAMATIONS[idx]
-      const explanation = getWrongAnswerExplanation(invention)
-      showGuideLine(`${exclamation} ${explanation}`, [femri2, femri3])
+      lastRightIdxRef.current = idx
+      const praise = FEMRI_RIGHT_EXCLAMATIONS[idx]
+      const bonus =
+        prefs.intrusion === 'high' && Math.random() < FEMRI_RIGHT_BONUS_CHANCE
+          ? pickFemriFact(invention)
+          : null
+      showGuideLine(bonus ? `${praise} Bonus : ${bonus}` : praise, [femri1, femri4])
     },
-    [showGuideLine],
+    [pickFemriFact, showGuideLine],
   )
 
   const handleFemriStatusChange = useCallback((status: FemriStatus) => {
@@ -677,7 +698,7 @@ function App() {
       <MuseePage
         year={pageYear}
         onChangeYear={handleUserYearChange}
-        onWrongAnswer={handleWrongAnswer}
+        onAnswer={handleAnswer}
         onActiveInventionChange={handleActiveInventionChange}
       />
     )
